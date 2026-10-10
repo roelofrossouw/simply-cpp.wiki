@@ -1,0 +1,365 @@
+# REST server
+
+`sc-rest-server` is a small HTTP/REST server for C++20 services, built on
+[oatpp](https://oatpp.io/). You give it a `host:port`, register GET and POST routes as
+lambdas that take an `sc::rest_request` and return an `sc::rest_response`, and call `run()`.
+It handles response content types (text, JSON, CSV, binary or any `Content-Type` string),
+gives every handler the client's IP address, and has optional JWT bearer authentication:
+one call adds login and refresh endpoints, and `bearer_get()`/`bearer_post()` routes then
+require a valid access token and receive its verified claims. No oatpp types appear in the
+public API.
+
+For the matching HTTP *client*, see [Networking](Networking) (`sc::rest`, `sc::ip_endpoint`).
+Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-server).
+
+## Contents
+
+- [Install](#install)
+- [A first server](#a-first-server)
+- [Requests](#requests)
+- [Responses and content types](#responses-and-content-types)
+- [JSON in, JSON out](#json-in-json-out)
+- [Errors and status codes](#errors-and-status-codes)
+- [JWT bearer authentication](#jwt-bearer-authentication)
+- [Running on a thread: wait_until_running and stop](#running-on-a-thread-wait_until_running-and-stop)
+- [The demo](#the-demo)
+- [Limits](#limits)
+
+## Install
+
+On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
+
+```bash
+sudo apt install simply-cpp-rest-server-dev   # headers and CMake files
+sudo apt install simply-cpp-rest-server       # runtime library and sc-rest-server-demo
+```
+
+The development package pulls in `simply-cpp-dev` (sc-core), `simply-cpp-oatpp-dev` (oatpp),
+`nlohmann-json3-dev` and `libssl-dev`. There is no Homebrew formula for this module; on macOS,
+build it from source with CMake.
+
+In CMake:
+
+```cmake
+find_package(sc-rest-server CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-rest-server)          # static
+# or: target_link_libraries(myapp PRIVATE sc::sc-rest-server-shared)
+```
+
+The target requires C++20 and brings sc-core, oatpp, nlohmann_json and OpenSSL (libcrypto)
+along with it. The header is `#include <rest_server.h>`.
+
+## A first server
+
+```cpp
+#include <rest_server.h>
+
+int main() {
+    sc::rest_server server{{"127.0.0.1", 8080}};
+
+    server.get("/health", [](const sc::rest_request &) {
+        return sc::rest_response{200, "ready"};
+    });
+    server.post("/echo", [](const sc::rest_request &request) {
+        return sc::rest_response{201, request.body, sc::content_type::json};
+    });
+
+    server.run(); // blocks until stop() is called from another thread
+}
+```
+
+```bash
+curl http://127.0.0.1:8080/health                       # ready
+curl -X POST -d '{"a":1}' http://127.0.0.1:8080/echo    # {"a":1}
+```
+
+Things to know:
+
+- The constructor takes an `sc::ip_endpoint` (`{"host", port}`, or
+  `sc::ip_endpoint::parse("127.0.0.1:8080")`). The host must not be empty and the port must be
+  1 to 65535, or it throws `std::invalid_argument`. The server listens on **IPv4**; use
+  `"0.0.0.0"` to listen on all interfaces.
+- Register all routes (and `configure_jwt()`) **before** `run()`. Adding them while the server
+  is running throws `std::logic_error`.
+- A path must start with `/`, and the handler must not be empty, or `std::invalid_argument` is
+  thrown.
+- Routes are matched on method and path; a request for anything else gets oatpp's
+  `404 Not Found`. The query string does not take part in matching: `/echo?one=1` reaches the
+  `/echo` route.
+- Only GET and POST routes can be registered.
+
+## Requests
+
+Each handler receives a `const sc::rest_request &`:
+
+| Field | What it holds |
+|---|---|
+| `method` | `"GET"` or `"POST"` |
+| `path` | The request target as sent, **including the query string**, e.g. `/echo?one=abc&two=5` |
+| `body` | The request body. Read only when the request has a `Content-Length` header; otherwise empty |
+| `authorization` | The raw `Authorization` header, or empty |
+| `remote_address` | The client's IP address, e.g. `127.0.0.1` |
+| `claims` | For `bearer_` routes, the verified token's payload (`nlohmann::json`); `null` for other routes |
+
+```cpp
+server.get("/whoami", [](const sc::rest_request &request) {
+    return sc::rest_response{200, request.remote_address + " asked for " + request.path};
+});
+// curl 'http://127.0.0.1:8080/whoami?x=1'  ->  127.0.0.1 asked for /whoami?x=1
+```
+
+There is no built-in query-string parser or path parameters; split `request.path` yourself if
+you need them.
+
+## Responses and content types
+
+A handler returns an `sc::rest_response{status, body, content_type}`. The status defaults to
+`200` and the content type to `sc::content_type::text`. The body is a `std::string` of bytes,
+sent with its exact length, so binary bodies may contain zero bytes.
+
+| `sc::content_type` | `Content-Type` header |
+|---|---|
+| `text` (default) | `text/plain; charset=utf-8` |
+| `json` | `application/json` |
+| `csv` | `text/csv; charset=utf-8` |
+| `binary` | `application/octet-stream` |
+
+Any other type can be given as a string:
+
+```cpp
+server.get("/report.csv", [](const sc::rest_request &) {
+    return sc::rest_response{200, "name,kind\nsimply-cpp,library\n", sc::content_type::csv};
+});
+server.get("/blob", [](const sc::rest_request &) {
+    return sc::rest_response{200, std::string("a\0b\xff", 4), sc::content_type::binary};
+});
+// sc::file_get_contents() is in sc-core (#include <sc.h>)
+server.get("/logo.svg", [svg = sc::file_get_contents("logo.svg")](const sc::rest_request &) {
+    return sc::rest_response{200, svg, "image/svg+xml"};
+});
+```
+
+`sc::content_type_header(type)` returns the header string for a `content_type`, and
+`sc::content_type_headers` holds all four in the enum's order.
+
+## JSON in, JSON out
+
+The module uses [nlohmann/json](https://github.com/nlohmann/json), which is available to your
+code through the target:
+
+```cpp
+#include <nlohmann/json.hpp>
+#include <rest_server.h>
+
+server.post("/items", [](const sc::rest_request &request) {
+    const auto item = nlohmann::json::parse(request.body);   // malformed JSON -> 500
+    if (!item.contains("name")) {
+        return sc::rest_response{400, R"({"error":"name is required"})", sc::content_type::json};
+    }
+    const nlohmann::json created{{"created", item.at("name")}};
+    return sc::rest_response{201, created.dump(), sc::content_type::json};
+});
+```
+
+```bash
+curl -X POST -d '{"name":"pen"}' http://127.0.0.1:8080/items   # 201 {"created":"pen"}
+curl -X POST -d '{}'             http://127.0.0.1:8080/items   # 400 {"error":"name is required"}
+```
+
+## Errors and status codes
+
+- Return any status from 100 to 599 in `rest_response::status`.
+- If a handler throws a `std::exception` (including a JSON parse error), the client gets
+  `500` with the plain body `Internal Server Error`. Nothing else is reported, so log inside
+  the handler if you need the details.
+- A status outside 100-599 is treated the same way: `500 Internal Server Error`.
+- Catch input errors yourself and return a 4xx with a helpful body, as in the JSON example
+  above.
+
+## JWT bearer authentication
+
+`configure_jwt()` turns on HS256-signed JSON Web Tokens. Your application decides who may log
+in; the module issues and verifies the tokens.
+
+```cpp
+server.configure_jwt({
+    .secret = "change-me-not-a-real-secret",   // load from configuration in a real service
+    .access_token_lifetime = std::chrono::minutes{5},
+    .refresh_token_lifetime = std::chrono::hours{3},
+    // Return the subject for the tokens' "sub" claim (a user id, say), or "" to refuse the login.
+    .validate_credentials = [](std::string_view username, std::string_view password) -> std::string {
+        if (username == "alice" && password == "wonderland") return "user-1"; // check your user store
+        return {};
+    },
+});
+
+server.bearer_get("/account", [](const sc::rest_request &request) {
+    const auto user = request.claims.at("sub").get<std::string>();
+    return sc::rest_response{200, "Hello " + user};
+});
+server.bearer_post("/notes", [](const sc::rest_request &request) {
+    return sc::rest_response{201, request.claims.dump(), sc::content_type::json};
+});
+```
+
+### Configuration
+
+| `sc::jwt_configuration` field | Default | Notes |
+|---|---|---|
+| `secret` | (none) | HMAC-SHA256 signing key. Must not be empty |
+| `access_token_lifetime` | 15 minutes | Must be positive |
+| `refresh_token_lifetime` | 3 hours | Must be positive |
+| `validate_credentials` | (none) | Must be set |
+
+`configure_jwt()` throws `std::invalid_argument` for an empty secret or validator or a
+non-positive lifetime, and `std::logic_error` if JWT is already configured or the server has
+started. Call it before registering any `bearer_` route: `bearer_get()`/`bearer_post()` throw
+`std::logic_error` otherwise.
+
+Use a long, random secret that stays the same across restarts, so tokens issued before a
+restart remain valid.
+
+### The endpoints it adds
+
+`configure_jwt()` registers two POST routes.
+
+**`POST /create_token`** takes JSON `{"username": "...", "password": "..."}` and calls
+`validate_credentials`:
+
+```bash
+curl -X POST -d '{"username":"alice","password":"wonderland"}' http://127.0.0.1:8080/create_token
+```
+
+```json
+{"access_token":"eyJhbGci...","expires_in":300,"refresh_expires_in":10800,
+ "refresh_token":"eyJhbGci...","token_type":"Bearer"}
+```
+
+- `expires_in` and `refresh_expires_in` are in seconds.
+- An empty subject from the validator gives `401 {"error":"Invalid credentials"}`.
+- A body that is not JSON or lacks string `username`/`password` gives
+  `400 {"error":"Invalid token request"}`.
+
+**`POST /refresh_token`** takes JSON `{"refresh_token": "..."}` and returns the same shape: a
+new access token and the **same** refresh token, with `refresh_expires_in` counting down to the
+refresh token's original expiry (refreshing does not extend it). An invalid or expired refresh
+token gives `401 {"error":"Invalid refresh token"}`; a malformed body gives
+`400 {"error":"Invalid refresh request"}`.
+
+### Protected routes and claims
+
+A `bearer_` route needs an `Authorization: Bearer <access_token>` header. Without a valid,
+unexpired access token (a refresh token is not accepted) the client gets
+`401 {"error":"Unauthorized"}` and the handler is not called.
+
+```bash
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://127.0.0.1:8080/account   # Hello user-1
+```
+
+The handler gets the token's payload in `request.claims`:
+
+| Claim | Meaning |
+|---|---|
+| `sub` | What `validate_credentials` returned for the login |
+| `source` | The client IP address the token was issued to |
+| `type` | `"access"` |
+| `iat` | Issued at, Unix seconds |
+| `exp` | Expires at, Unix seconds |
+
+A refreshed access token gets the refreshing client's address as `source`; the refresh token
+keeps the address it was first issued to. `source` is information for your handler (for
+example, to log or compare with `request.remote_address`); the server does not enforce it.
+
+On plain `get()`/`post()` routes `request.claims` is `null`, even if the client sends a valid
+token.
+
+## Running on a thread: wait_until_running and stop
+
+`run()` blocks until `stop()` is called. A typical service runs it on a thread and stops it on
+shutdown; tests and tools often run a client in the same process.
+
+```cpp
+#include <rest_server.h>
+
+#include <iostream>
+#include <thread>
+
+int main() {
+    sc::rest_server server{{"127.0.0.1", 8080}};
+    server.get("/health", [](const sc::rest_request &) { return sc::rest_response{200, "ready"}; });
+
+    std::thread server_thread{[&server] {
+        try {
+            server.run();
+        } catch (const std::exception &error) {   // e.g. the port is already in use
+            std::cerr << error.what() << '\n';
+        }
+    }};
+
+    if (!server.wait_until_running()) {   // waits up to 5 seconds by default
+        std::cerr << "server did not start\n";
+        server_thread.join();
+        return 1;
+    }
+
+    // ... the server is accepting connections; do other work, wait for a signal, etc.
+
+    server.stop();
+    server_thread.join();
+}
+```
+
+- `wait_until_running(timeout)` returns `true` once `run()` has bound the endpoint, and
+  `false` as soon as `run()` fails or ends, or when the timeout (default 5 seconds) passes.
+  Before `run()` has ever been called it waits for the full timeout and returns `false`.
+- After a run has ended it keeps returning `false` until `run()` is called again.
+- `run()` throws `std::logic_error` if the server is already running, and rethrows oatpp's
+  error if it cannot bind (for example, the address is not local or the port is taken).
+- `stop()` is safe to call from any thread and does nothing if the server is not running.
+  The destructor calls it too, but you still need to join your thread before the
+  `rest_server` is destroyed.
+
+The [demo](#the-demo) wraps stop-and-join in a small RAII guard so an exception on the main
+thread cannot leave a joinable `std::thread` behind.
+
+## The demo
+
+`sc-rest-server-demo` (source: `examples/sc-rest-server-demo.cpp`, installed with the
+`simply-cpp-rest-server` package) runs a server and its client in one program. The server runs
+on a background thread; the main thread calls it with `sc::rest` and prints each request with
+the response it got:
+
+1. `GET /hello`, a plain text response.
+2. `POST /echo?one=abc&two=5` with a JSON body; the handler returns JSON with the path
+   (including the query string) and the parsed body.
+3. A JWT-protected `GET /account`: first without a token (401), then a refused login, then a
+   successful `POST /create_token`, then the call again with the access token. The handler
+   returns `sub`, `source` and the expiry time from `request.claims`.
+
+It shows `configure_jwt()` with a credential validator, `bearer_get()`, reading claims,
+`wait_until_running()`, and a guard that calls `stop()` and joins the thread. It generates a
+random signing secret on each run because it only verifies its own tokens.
+
+```bash
+sc-rest-server-demo                                           # listens on 127.0.0.1:18080
+SC_REST_SERVER_DEMO_SERVER=127.0.0.1:9090 sc-rest-server-demo
+```
+
+`SC_REST_SERVER_DEMO_SERVER` is the IPv4 `host[:port]` to listen on and query; unset or empty
+means `127.0.0.1:18080`, and an invalid value is an error.
+
+## Limits
+
+- GET and POST only; no PUT, PATCH or DELETE routes.
+- No path parameters or query-string parsing; `request.path` is the raw target.
+- Request headers other than `Authorization` (and `Content-Length`) are not exposed, and
+  responses cannot set headers other than `Content-Type`.
+- Request bodies are read only when `Content-Length` is present (chunked uploads arrive empty).
+- IPv4 listening only; plain HTTP (put TLS in a reverse proxy in front of it).
+- oatpp's OpenAPI/Swagger extension is not part of the API.
+
+## See also
+
+- [sc-rest-server reference](Reference-sc-rest-server)
+- [Networking](Networking): `sc::ip_endpoint` and the `sc::rest` HTTP client
+- [Configuration files](Configuration-Files): loading the listen address and JWT secret with `sc::config`

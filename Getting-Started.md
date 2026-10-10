@@ -1,0 +1,145 @@
+# Getting started
+
+Install the packages, point CMake at them with `find_package`, and include the headers. This page
+takes you from nothing to a small program that uses sc-core.
+
+## Install
+
+One command registers the package source: the apt repository on Ubuntu, or the Homebrew tap on
+macOS.
+
+```bash
+curl -fsSL https://apt.roelof.co.za/setup.sh | bash
+```
+
+Then install the development package of each module you use.
+
+### Ubuntu (jammy, noble, resolute)
+
+Each module's package pulls in sc-core and the other modules it needs.
+
+```bash
+sudo apt -y install simply-cpp-dev            # sc-core
+sudo apt -y install simply-cpp-db-dev         # sc-db: PostgreSQL
+sudo apt -y install simply-cpp-redis-dev      # sc-redis
+sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
+sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
+sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
+sudo apt -y install simply-cpp-rest-server-dev
+sudo apt -y install simply-cpp-teltonika-dev
+```
+
+A machine that only runs your program needs the runtime packages, without `-dev`
+(`simply-cpp`, `simply-cpp-db`, ...). These also install each module's demo programs.
+
+### macOS (Homebrew)
+
+```bash
+brew install simply-cpp                       # sc-core, needed by every module
+brew install simply-cpp simply-cpp-db         # sc-db
+brew install simply-cpp-image                 # sc-image
+brew install simply-cpp-ai                    # sc-ai
+```
+
+The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
+
+sc-redis, sc-kafka, sc-rest-server and sc-teltonika are currently packaged for apt only.
+
+## Your first program
+
+A project needs a C++20 compiler and CMake 3.22 or newer.
+
+`CMakeLists.txt`:
+
+```cmake
+cmake_minimum_required(VERSION 3.22)
+project(hello LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+
+find_package(sc-core CONFIG REQUIRED)
+
+add_executable(hello main.cpp)
+target_link_libraries(hello PRIVATE sc::sc-core)
+```
+
+`main.cpp`:
+
+```cpp
+#include <params.h>
+#include <sc.h>
+
+int main(int argc, char *argv[]) {
+    const sc::params args{argc, argv, {
+        {"description", "Greets someone and shows a few sc-core helpers."},
+        {"options", {{"times", {{"short", "n"}, {"type", "integer"}, {"default", 1}, {"help", "how often to greet"}}}}},
+        {"positional", {{"name", {{"default", "world"}, {"help", "who to greet"}}}}}}};
+
+    for (int i = 0; i < args["times"].get<int>(); ++i) std::cout << "Hello, " << args["name"].get<std::string>() << "!\n";
+
+    const auto endpoint = sc::ip_endpoint::parse("example.com:8080");
+    std::cout << endpoint.host << " port " << endpoint.port << '\n';
+    std::cout << sc::base64::encode("simply-cpp") << '\n';
+}
+```
+
+Build and run it:
+
+```bash
+cmake -S . -B build
+cmake --build build
+./build/hello -n 2 Alex
+```
+
+```text
+Hello, Alex!
+Hello, Alex!
+example.com port 8080
+c2ltcGx5LWNwcA==
+```
+
+`--help` comes for free:
+
+```text
+$ ./build/hello --help
+Usage: hello [OPTION]... [NAME]
+Greets someone and shows a few sc-core helpers.
+
+Arguments:
+  NAME               who to greet (default: world)
+
+Options:
+  -n, --times=TIMES  how often to greet (default: 1)
+  -h, --help         display this help and exit
+```
+
+## Using other modules
+
+Find each module and link its target. Each module's package finds sc-core for you.
+
+```cmake
+find_package(sc-db CONFIG REQUIRED)
+find_package(sc-rest-server CONFIG REQUIRED)
+
+target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
+```
+
+| Module | `find_package` | Target | Header(s) |
+|---|---|---|---|
+| sc-core | `sc-core` | `sc::sc-core` | `sc.h`, plus `config.h` and `params.h` |
+| sc-db | `sc-db` | `sc::sc-db` | `pgsql.h` |
+| sc-redis | `sc-redis` | `sc::sc-redis` | `redis.h` |
+| sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
+| sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
+| sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
+| sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `rest_server.h` |
+| sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
+
+Each module also has a shared-library target, `sc::sc-<module>-shared`. A program linked to it
+needs the module's runtime package installed wherever it runs.
+
+## Next steps
+
+- Read settings from a file: [Configuration files](Configuration-Files).
+- Take options on the command line: [Command-line parameters](Command-Line-Parameters).
+- Browse the [module list on the home page](Home) for databases, images, AI, Kafka, Redis and
+  REST servers.

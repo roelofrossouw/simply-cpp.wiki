@@ -1,0 +1,27 @@
+**[Home](Home)**
+
+**[Getting started](Getting-Started)**
+
+**Guides**
+- [Configuration files](Configuration-Files)
+- [Command-line parameters](Command-Line-Parameters)
+- [Core utilities](Core-Utilities)
+- [Geometry](Geometry)
+- [Networking](Networking)
+- [Database](Database)
+- [Redis](Redis)
+- [Kafka](Kafka)
+- [Images](Images)
+- [AI](AI)
+- [REST server](REST-Server)
+- [Teltonika](Teltonika)
+
+**Reference**
+- [sc-core](Reference-sc-core)
+- [sc-db](Reference-sc-db)
+- [sc-redis](Reference-sc-redis)
+- [sc-kafka](Reference-sc-kafka)
+- [sc-image](Reference-sc-image)
+- [sc-ai](Reference-sc-ai)
+- [sc-rest-server](Reference-sc-rest-server)
+- [sc-teltonika](Reference-sc-teltonika)

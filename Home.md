@@ -1,1 +1,50 @@
-Welcome to the simply-cpp wiki!
+# simply-cpp
+
+simply-cpp is a set of C++20 libraries that wrap common tools — PostgreSQL, OpenCV, ONNX Runtime,
+Kafka, Redis, an HTTP server — behind one simple, consistent API. Each module is small, installs
+from a package, and is found by CMake with one `find_package` line. The aim is that a typical
+service reads like a short description of what it does, not a page of library plumbing.
+
+```cpp
+#include <config.h>
+#include <params.h>
+#include <pgsql.h>
+
+int main(int argc, char *argv[]) {
+    const sc::params args{argc, argv, {
+        {"options", {{"config", {{"short", "c"}, {"default", "/etc/myapp/myapp.conf"}}}}}}};
+    const sc::config conf{args["config"].get<std::string>()};
+
+    sc::postgres db{conf.as<std::string>("database.host"), conf.as<std::string>("database.dbname"),
+                    conf.as<std::string>("database.user"), conf.as<std::string>("database.password")};
+    // ...
+}
+```
+
+## Start here
+
+- [Getting started](Getting-Started): install the packages and build your first program.
+
+## Modules
+
+| Module | What it does | Guide | Reference |
+|---|---|---|---|
+| **sc-core** | The base: configuration files, command-line parameters, text, dates and times, geometry, network endpoints, an HTTP client | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities), [Geometry](Geometry), [Networking](Networking) | [sc-core](Reference-sc-core) |
+| **sc-db** | PostgreSQL through libpq | [Database](Database) | [sc-db](Reference-sc-db) |
+| **sc-redis** | Redis Cluster client | [Redis](Redis) | [sc-redis](Reference-sc-redis) |
+| **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
+| **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
+| **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
+| **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
+| **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
+
+Every module depends on sc-core. Each has its own repository; this wiki covers them all.
+
+## Principles
+
+- **Simple to use.** Construct an object with what it needs, call what you want; sensible defaults
+  for the rest.
+- **One way of doing things.** Servers are always `host:port` endpoints, settings come from
+  `sc::config`, errors are exceptions with messages written for the person reading them.
+- **Packages first.** Everything installs with `apt` on Ubuntu (jammy, noble and resolute) and,
+  for the main modules, with Homebrew on macOS.

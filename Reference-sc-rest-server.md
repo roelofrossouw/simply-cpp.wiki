@@ -1,0 +1,398 @@
+# sc-rest-server reference
+
+Header: `#include <rest_server.h>` · Namespace: `sc` · CMake: `find_package(sc-rest-server CONFIG REQUIRED)`,
+target `sc::sc-rest-server` (static) or `sc::sc-rest-server-shared` · Packages:
+`simply-cpp-rest-server`, `simply-cpp-rest-server-dev`
+
+For a task-oriented introduction, see the [REST server guide](REST-Server).
+
+## Contents
+
+- [rest_request](#rest_request)
+- [content_type](#content_type)
+- [content_type_headers](#content_type_headers)
+- [content_type_header()](#content_type_header)
+- [rest_content_type](#rest_content_type)
+- [rest_response](#rest_response)
+- [rest_handler](#rest_handler)
+- [jwt_credential_validator](#jwt_credential_validator)
+- [jwt_configuration](#jwt_configuration)
+- [rest_server](#rest_server)
+  - [constructor and destructor](#constructor-and-destructor)
+  - [get(), post()](#get-post)
+  - [bearer_get(), bearer_post()](#bearer_get-bearer_post)
+  - [configure_jwt()](#configure_jwt)
+  - [run()](#run)
+  - [stop()](#stop)
+  - [wait_until_running()](#wait_until_running)
+- [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
+- [Built-in error responses](#built-in-error-responses)
+
+---
+
+## rest_request
+
+```cpp
+struct rest_request {
+    std::string method;
+    std::string path;
+    std::string body;
+    std::string authorization;
+    std::string remote_address;
+    nlohmann::json claims;
+};
+```
+
+What a handler receives for each request.
+
+| Member | Contents |
+|---|---|
+| `method` | The HTTP method, `"GET"` or `"POST"`. |
+| `path` | The request target as sent, including any query string (`/echo?one=abc&two=5`). |
+| `body` | The request body. Read only when the request has a `Content-Length` header; empty otherwise. |
+| `authorization` | The value of the `Authorization` header, or empty. |
+| `remote_address` | The client's IP address. |
+| `claims` | For [`bearer_get()`/`bearer_post()`](#bearer_get-bearer_post) routes, the verified access token's payload: `sub`, `source`, `type`, `iat`, `exp`. `null` for other routes. |
+
+## content_type
+
+```cpp
+enum class content_type { text, json, csv, binary };
+```
+
+The usual response content types. Any other can be given as a string through
+[`rest_content_type`](#rest_content_type).
+
+## content_type_headers
+
+```cpp
+inline constexpr std::array<std::string_view, 4> content_type_headers{
+    "text/plain; charset=utf-8",
+    "application/json",
+    "text/csv; charset=utf-8",
+    "application/octet-stream",
+};
+```
+
+The `Content-Type` header for each `content_type`, in the enum's order.
+
+## content_type_header()
+
+```cpp
+constexpr std::string_view content_type_header(const content_type type);
+```
+
+Returns `content_type_headers[type]`.
+
+```cpp
+static_assert(sc::content_type_header(sc::content_type::json) == "application/json");
+```
+
+## rest_content_type
+
+```cpp
+class rest_content_type {
+public:
+    rest_content_type(const content_type type = content_type::text);
+    rest_content_type(std::string value);
+    rest_content_type(const char *value);
+
+    [[nodiscard]] const std::string &value() const;
+    operator const std::string &() const;
+    friend bool operator==(const rest_content_type &, const rest_content_type &) = default;
+};
+```
+
+A response's `Content-Type` header value. The constructors are implicit, so a
+`content_type` enumerator and any string can be used wherever a `rest_content_type` is expected.
+
+- `rest_content_type(content_type)`: the header from [`content_type_header()`](#content_type_header);
+  default `content_type::text` (`text/plain; charset=utf-8`).
+- `rest_content_type(std::string)`, `rest_content_type(const char *)`: the given header value,
+  used as is.
+- `value()` and the conversion to `const std::string &`: the header value.
+- `operator==`: compares the header values.
+
+```cpp
+sc::rest_content_type a = sc::content_type::json;
+sc::rest_content_type b = "image/png";
+const std::string header = a;              // "application/json"
+bool same = (a == "application/json");     // true
+```
+
+## rest_response
+
+```cpp
+struct rest_response {
+    int status = 200;
+    std::string body; // bytes: binary bodies may contain zero bytes
+    rest_content_type content_type;
+};
+```
+
+What a handler returns.
+
+| Member | Default | Notes |
+|---|---|---|
+| `status` | `200` | Must be 100 to 599; anything else makes the server send `500 Internal Server Error` instead. |
+| `body` | empty | Sent with its exact length, so zero bytes are kept. |
+| `content_type` | `content_type::text` | Sent as the `Content-Type` header. |
+
+```cpp
+return sc::rest_response{201, R"({"id":7})", sc::content_type::json};
+return sc::rest_response{200, png_bytes, "image/png"};
+```
+
+## rest_handler
+
+```cpp
+using rest_handler = std::function<rest_response(const rest_request &)>;
+```
+
+A route handler. If it throws a `std::exception`, the client receives
+`500 Internal Server Error` (plain-text body `Internal Server Error`).
+
+## jwt_credential_validator
+
+```cpp
+using jwt_credential_validator = std::function<std::string(std::string_view username, std::string_view password)>;
+```
+
+Checks a login for `POST /create_token`. Returns the subject to put in the tokens' `sub` claim,
+such as the user's id (or simply the username); an empty string refuses the login.
+
+## jwt_configuration
+
+```cpp
+struct jwt_configuration {
+    std::string secret;
+    std::chrono::seconds access_token_lifetime{std::chrono::minutes{15}};
+    std::chrono::seconds refresh_token_lifetime{std::chrono::hours{3}};
+    jwt_credential_validator validate_credentials;
+};
+```
+
+Settings for [`configure_jwt()`](#configure_jwt). Tokens are signed with HMAC-SHA256 (`HS256`).
+
+| Member | Default | Requirement |
+|---|---|---|
+| `secret` | empty | Must not be empty. |
+| `access_token_lifetime` | 15 minutes | Must be positive. |
+| `refresh_token_lifetime` | 3 hours | Must be positive. |
+| `validate_credentials` | empty | Must be set. |
+
+## rest_server
+
+```cpp
+class rest_server {
+public:
+    explicit rest_server(ip_endpoint endpoint);
+    ~rest_server();
+
+    rest_server(const rest_server &) = delete;
+    rest_server &operator=(const rest_server &) = delete;
+
+    void get(std::string path, rest_handler handler);
+    void post(std::string path, rest_handler handler);
+    void bearer_get(std::string path, rest_handler handler);
+    void bearer_post(std::string path, rest_handler handler);
+    void configure_jwt(jwt_configuration configuration);
+
+    void run();
+    void stop();
+
+    [[nodiscard]] bool wait_until_running(std::chrono::milliseconds timeout = std::chrono::seconds{5}) const;
+};
+```
+
+An HTTP server on one IPv4 endpoint. Not copyable. Register routes and JWT first, then call
+`run()`.
+
+### constructor and destructor
+
+```cpp
+explicit rest_server(ip_endpoint endpoint);
+~rest_server();
+```
+
+Creates a server for `endpoint` (see `sc::ip_endpoint` in [Networking](Networking)). Nothing is
+bound until [`run()`](#run).
+
+- Throws `std::invalid_argument` if `endpoint.host` is empty or `endpoint.port` is not 1 to 65535.
+- The host is used as an IPv4 address; `"0.0.0.0"` listens on all interfaces.
+- The destructor calls `stop()`. Join any thread running `run()` before the server is destroyed.
+
+```cpp
+sc::rest_server server{{"127.0.0.1", 8080}};
+sc::rest_server other{sc::ip_endpoint::parse("0.0.0.0:9090")};
+```
+
+### get(), post()
+
+```cpp
+void get(std::string path, rest_handler handler);
+void post(std::string path, rest_handler handler);
+```
+
+Registers an unauthenticated GET or POST route. The query string is not part of route
+matching. `request.claims` is `null` in these handlers.
+
+Throws:
+- `std::invalid_argument` if `path` does not start with `/` or `handler` is empty.
+- `std::logic_error` if the server is running.
+
+### bearer_get(), bearer_post()
+
+```cpp
+void bearer_get(std::string path, rest_handler handler);
+void bearer_post(std::string path, rest_handler handler);
+```
+
+Registers a GET or POST route that requires an `Authorization: Bearer <access_token>` header
+with a valid, unexpired access token issued by this server's JWT configuration. Requests
+without one get `401` with `{"error":"Unauthorized"}` and the handler is not called. The
+handler receives the token's payload in `request.claims`:
+
+| Claim | Type | Meaning |
+|---|---|---|
+| `sub` | string | What the credential validator returned |
+| `source` | string | The client IP address the token was issued to (not enforced) |
+| `type` | string | `"access"` |
+| `iat` | integer | Issued at, Unix seconds |
+| `exp` | integer | Expires at, Unix seconds |
+
+Throws:
+- `std::invalid_argument` if `path` does not start with `/` or `handler` is empty.
+- `std::logic_error` if [`configure_jwt()`](#configure_jwt) has not been called, or the server
+  is running.
+
+```cpp
+server.bearer_get("/account", [](const sc::rest_request &request) {
+    return sc::rest_response{200, "Hello " + request.claims.at("sub").get<std::string>()};
+});
+```
+
+### configure_jwt()
+
+```cpp
+void configure_jwt(jwt_configuration configuration);
+```
+
+Enables JWT bearer authentication and registers `POST /create_token` and
+`POST /refresh_token` (see [below](#http-endpoints-added-by-configure_jwt)). Call it once,
+before any `bearer_` route.
+
+Throws:
+- `std::invalid_argument` if the secret is empty, either lifetime is not positive, or
+  `validate_credentials` is empty.
+- `std::logic_error` if JWT is already configured or the server is running.
+
+```cpp
+server.configure_jwt({
+    .secret = "change-me-not-a-real-secret",
+    .validate_credentials = [](std::string_view username, std::string_view password) {
+        return username == "alice" && password == "wonderland" ? std::string{"user-1"} : std::string{};
+    },
+});
+```
+
+### run()
+
+```cpp
+void run();
+```
+
+Binds the endpoint and serves requests until [`stop()`](#stop) is called, usually from another
+thread. Routes registered so far are the ones served.
+
+Throws:
+- `std::logic_error` if the server is already running.
+- Whatever oatpp throws if the endpoint cannot be bound (for example, an address that is not
+  local, or a port in use). [`wait_until_running()`](#wait_until_running) then returns `false`.
+
+### stop()
+
+```cpp
+void stop();
+```
+
+Stops a running server, making `run()` return. Safe to call from another thread; does nothing
+if the server is not running.
+
+### wait_until_running()
+
+```cpp
+[[nodiscard]] bool wait_until_running(std::chrono::milliseconds timeout = std::chrono::seconds{5}) const;
+```
+
+Waits until `run()`, usually started on another thread, has bound the endpoint, so requests
+will be accepted. Returns:
+
+- `true` once the current run is serving;
+- `false` as soon as `run()` fails or ends;
+- `false` after `timeout` (default 5 seconds) if neither happens, including when `run()` has
+  never been called.
+
+For a server that ran before, it reports that earlier run's end (`false`) until `run()` is
+called again.
+
+```cpp
+std::thread server_thread{[&server] { server.run(); }};
+if (!server.wait_until_running()) throw std::runtime_error{"server did not start"};
+// ...
+server.stop();
+server_thread.join();
+```
+
+## HTTP endpoints added by configure_jwt()
+
+Both accept a JSON body and answer with `Content-Type: application/json`.
+
+### POST /create_token
+
+Request: `{"username": "<string>", "password": "<string>"}`
+
+| Result | Status | Body |
+|---|---|---|
+| Validator returned a subject | 200 | token response (below) |
+| Validator returned `""` | 401 | `{"error":"Invalid credentials"}` |
+| Body not JSON, or fields missing / not strings | 400 | `{"error":"Invalid token request"}` |
+
+Token response:
+
+```json
+{
+  "access_token": "<JWT>",
+  "refresh_token": "<JWT>",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "refresh_expires_in": 10800
+}
+```
+
+`expires_in` is the access token lifetime and `refresh_expires_in` the seconds until the
+refresh token expires. Both tokens carry `sub`, `source` (the client's IP address), `type`
+(`"access"` or `"refresh"`), `iat` and `exp`.
+
+### POST /refresh_token
+
+Request: `{"refresh_token": "<JWT>"}`
+
+| Result | Status | Body |
+|---|---|---|
+| Valid, unexpired refresh token | 200 | token response |
+| Invalid, expired, or not a refresh token | 401 | `{"error":"Invalid refresh token"}` |
+| Body not JSON, or field missing / not a string | 400 | `{"error":"Invalid refresh request"}` |
+
+The response has a new access token (with the refreshing client's address as `source`) and the
+same refresh token as was sent; `refresh_expires_in` counts down to that token's original
+expiry, so refreshing never extends the session beyond `refresh_token_lifetime`.
+
+## Built-in error responses
+
+| Situation | Status | Body |
+|---|---|---|
+| No route for the method and path | 404 | oatpp's default |
+| `bearer_` route without a valid access token | 401 | `{"error":"Unauthorized"}` (JSON) |
+| Handler threw a `std::exception` | 500 | `Internal Server Error` |
+| Handler returned a status outside 100-599 | 500 | `Internal Server Error` |

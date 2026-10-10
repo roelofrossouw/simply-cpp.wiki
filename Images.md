@@ -1,0 +1,213 @@
+# Images (sc-image)
+
+sc-image is a small C++20 wrapper around OpenCV for loading, saving, displaying and preparing images, plus SVG-to-PNG rendering with LunaSVG. Its main type, `sc::image`, loads a file, resizes, crops, rotates and straightens it, draws sc-core geometry ([Geometry](Geometry)) on it, finds shapes in it, and turns it into the float "blob" a neural network expects (and back). `sc::svg2png` renders an SVG string or file to PNG bytes. sc-image is also the image layer that [sc-ai](AI) builds on.
+
+Full API: [Reference: sc-image](Reference-sc-image).
+
+## Install
+
+Both packages come from the simply-cpp apt repository / Homebrew tap (see [Getting started](Getting-Started)):
+
+```bash
+curl -fsSL https://apt.roelof.co.za/setup.sh | bash   # registers the apt repo or taps the Homebrew tap
+
+# Ubuntu
+sudo apt -y install simply-cpp-dev simply-cpp-image-dev
+
+# macOS
+brew install simply-cpp simply-cpp-image
+```
+
+Install sc-core (`simply-cpp-dev` / `simply-cpp`) explicitly as well: sc-image's CMake package depends on it, but the packages don't pull it in yet.
+
+Dependencies:
+
+- **OpenCV** (`libopencv-dev` on apt, `opencv` on brew), with the `core`, `ml`, `imgproc`, `imgcodecs`, `dnn`, `highgui` components (and `calib3d` on non-Apple platforms). It is linked dynamically, so it must also be present on any machine that runs your program.
+- **LunaSVG** comes with the packages (`simply-cpp-lunasvg`) or is fetched and built when building from source.
+
+CMake:
+
+```cmake
+find_package(sc-image CONFIG REQUIRED)
+
+add_executable(myapp main.cpp)
+target_link_libraries(myapp PRIVATE sc::sc-image)        # or sc::sc-image-shared
+```
+
+Requirements: CMake 3.22+, a C++20 compiler.
+
+Include `<image.h>` for everything, or `<opencv.h>` (`sc::image`) and `<svg2png.h>` (`sc::svg2png`) separately.
+
+## Loading, saving and displaying
+
+```cpp
+#include <image.h>
+
+sc::image photo{"input.jpg"};           // throws std::runtime_error if it can't be opened
+sc::size_i size = photo.size();         // width x height
+int channels = photo.channels();        // 3 for a colour image
+
+photo.save("output.png");               // format from the extension; returns false on failure
+
+sc::image blank;                        // an empty image
+blank.empty();                          // true
+```
+
+The string constructor also accepts PNG data in memory: a string that starts with the PNG signature is decoded instead of being treated as a file name. That makes rendered SVG directly usable:
+
+```cpp
+sc::image rendered{sc::svg2png::FromString(svg_text)};
+```
+
+`show()` opens a preview window and waits for a key:
+
+```cpp
+if (!photo.show(1000, "Preview")) {
+    // Escape was pressed
+}
+```
+
+A timeout of `0` (the default) waits until a key is pressed; a negative timeout doesn't wait. The window is only implemented on Apple platforms: elsewhere `show()` opens nothing and returns `true`.
+
+Copies are deep: copying an `sc::image` copies its pixels. Moving leaves the source empty.
+
+## Resizing, cropping and rotating
+
+Methods ending in `-ed` (`resized`, `cropped`, `deskewed`) return a new image; `resize_to`, `crop_to`, `rotate`, `dilate`, `mask`, `channels(int)` and `snap_to_size` change the image itself.
+
+```cpp
+const sc::image photo{"photo.jpg"};
+
+auto small = photo.resized({320, 180});        // exactly 320 x 180
+auto wide  = photo.resized({640, 0});          // height follows the aspect ratio
+auto part  = photo.cropped(sc::rect_i{100, 50, 200, 100});   // left, top, width, height
+
+auto turned = photo;
+turned.rotate(90);                             // clockwise, in steps of 90 degrees
+```
+
+- `resized` / `resize_to` compute a zero or negative width or height from the aspect ratio; when both are zero or negative they throw `std::invalid_argument`.
+- `cropped` throws `std::invalid_argument` if the area isn't fully inside the image.
+- `rotate` handles 90, 180 and 270 degrees (negative values count backwards); other angles leave the pixels as they are. For any angle, use `deskewed`.
+
+### Straightening a tilted area
+
+`deskewed()` cuts out a rotated rectangle and turns it level, as for a line of text photographed at an angle:
+
+```cpp
+const sc::rotated_rect banner{{320, 180}, {300, 60}, -15};   // centre, size, angle in degrees
+const auto level = photo.deskewed(banner);                     // about 300 x 60, level
+```
+
+### Grayscale and side by side
+
+```cpp
+auto gray = photo.resized({320, 180});
+gray.channels(1);               // to grayscale
+gray.channels(3);               // back to three channels (still gray)
+
+const auto pair = sc::image::side_by_side(photo.resized({320, 180}), gray);
+```
+
+`side_by_side` needs two non-empty images of the same height, and throws `std::invalid_argument` otherwise.
+
+## Drawing
+
+Drawing methods change the pixels in place (they are `const`, because they don't change the image's size or metadata). Shapes are drawn as 2-pixel outlines in blue, circles in green, and text in blue.
+
+```cpp
+sc::image canvas{"input.jpg"};
+canvas.rect(sc::rect{10, 10, 80, 40});                      // or canvas.draw(sc::rect{...})
+canvas.circle({50, 50}, 20);                                 // centre, radius
+canvas.text("label", {10, 24});                              // bottom-left of the text
+
+canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15});      // drawn as its polygon
+canvas.draw(sc::polygon{{10, 10}, {90, 10}, {90, 50}, {10, 50}});
+canvas.draw(sc::circle{{50, 50}, 20});
+canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}});
+canvas.save("annotated.jpg");
+```
+
+`draw()` takes any sc-core geometry that converts to `sc::polygon`, circles, rectangles, and vectors of any of these.
+
+## Finding shapes
+
+`find_contours()` returns the outer outline of each light shape on a dark background (colour images are converted to grayscale first; any non-zero pixel counts as part of a shape). `find_min_area_rects()` fits each outline with its smallest rotated rectangle:
+
+```cpp
+const sc::image shapes{"shapes.png"};          // white shapes on black
+
+const auto contours = shapes.find_contours();  // std::vector<std::vector<sc::point_i>>
+const auto fitted = shapes.find_min_area_rects(100);   // ignore rectangles under 100 square pixels
+
+shapes.draw(fitted);
+shapes.draw_contours(contours);
+```
+
+For a gray image, `mask(threshold)` turns it into black and white first (pixels above the threshold become 255), and `dilate()` thickens light areas so nearby shapes merge.
+
+## Preparing input for a neural network
+
+Networks usually take a fixed size, often in multiples of 32, as floats in `[batch, channels, height, width]` order.
+
+```cpp
+sc::image input{"photo.jpg"};
+input.snap_to_size(32);          // scale to fit, pad to multiples of 32 (letterbox)
+input.size();                    // the padded size, e.g. 640 x 448
+input.padding();                 // padding added on each side, e.g. 0 x 10
+input.cropped_size();            // the picture inside the padding
+
+input.generate_blob(1.0 / 255, 0, true);   // (pixel - 0) * 1/255, BGR swapped to RGB
+const float *data = input.blob();
+size_t count = input.blob_size();
+std::vector<int64_t> shape(input.blob_shape(), input.blob_shape() + input.blob_shape_size());
+// shape is {1, 3, height, width}
+```
+
+- `snap_to_size(stride, valid)` letterboxes: the picture keeps its aspect ratio and the rest is filled with gray (114, 114, 114). Pass a list of `valid` sizes to choose the smallest one the image fits in; `get_snap_size()` returns the size `snap_to_size()` would use, without changing anything. A stride of `0` doesn't round.
+- `crop()` removes the padding again.
+- `blob()`, `blob_size()`, `blob_shape()` and `blob_shape_size()` throw `std::runtime_error` until `generate_blob()` has been called. The pointers belong to the image and are invalidated by later processing.
+
+Going the other way, `from_blob()` turns a float blob (for example a model's output) back into an image. Pass the same scale, mean and channel swap that produced it:
+
+```cpp
+const auto back = sc::image::from_blob(input.blob(), input.size().width(), input.size().height(),
+                                       1.0 / 255, 0, true);
+
+// Single-channel output (a mask or probability map), values in [0, 1]:
+const auto map = sc::image::from_blob(probabilities, width, height, 1);
+```
+
+## Rendering SVG to PNG
+
+```cpp
+#include <svg2png.h>
+#include <fstream>
+
+const std::string png = sc::svg2png::FromString(
+    R"(<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200">)"
+    R"(<rect width="320" height="200" fill="#2a6f97"/></svg>)");
+std::ofstream{"out.png", std::ios::binary} << png;
+
+const std::string from_file = sc::svg2png::FromFile("logo.svg");
+```
+
+The PNG has the SVG's own width and height. A UTF-8 byte-order mark is ignored. Anything that can't be parsed or rendered (an empty string, text that isn't SVG, a missing file) throws `std::invalid_argument`. Text in an SVG needs a font installed on the system to show.
+
+## Demo programs
+
+The demos are installed with the runtime package (`simply-cpp-image`), so they also confirm an installation works. Each prints the calls it makes and what they returned, and writes only to the temporary directory.
+
+| Program | Shows |
+|---|---|
+| `sc-image-demo [image]` | renders a built-in SVG to PNG (or starts from your image), then loads, resizes, draws on and saves it |
+| `sc-image-shapes` | finding outlines (`find_contours`) and fitted rotated rectangles (`find_min_area_rects`) in rendered shapes, and drawing sc-core geometry back on |
+| `sc-image-transform [image]` | resizing, cropping, rotating, `deskewed`, grayscale, `side_by_side`, and preparing a network's input (`snap_to_size`, `generate_blob`, `from_blob`) |
+
+Their sources are in `examples/` in the module's repository.
+
+## See also
+
+- [Reference: sc-image](Reference-sc-image)
+- [Geometry](Geometry): the points, sizes, rectangles, rotated rectangles, polygons and circles used here
+- [AI](AI): object detection, faces and OCR on top of sc-image
