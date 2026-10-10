@@ -95,8 +95,12 @@ Each handler receives a `const sc::rest_request &`:
 | Field | What it holds |
 |---|---|
 | `method` | `"GET"` or `"POST"` |
-| `path` | The request target as sent, **including the query string**, e.g. `/echo?one=abc&two=5` |
+| `path` | The path, without the query string: `/echo` for `/echo?one=abc&two=5` |
+| `query` | The query string as a JSON object of decoded strings: `{"one": "abc", "two": "5"}` |
+| `query_string` | The raw query string, without the `?`: `one=abc&two=5` |
 | `body` | The request body. Read only when the request has a `Content-Length` header; otherwise empty |
+| `json` | The body as JSON, when it is JSON (see below); otherwise `null` |
+| `content_type` | The request's `Content-Type` header, or empty |
 | `authorization` | The raw `Authorization` header, or empty |
 | `remote_address` | The client's IP address, e.g. `127.0.0.1` |
 | `claims` | For `bearer_` routes, the verified token's payload (`nlohmann::json`); `null` for other routes |
@@ -105,11 +109,33 @@ Each handler receives a `const sc::rest_request &`:
 server.get("/whoami", [](const sc::rest_request &request) {
     return sc::rest_response{200, request.remote_address + " asked for " + request.path};
 });
-// curl 'http://127.0.0.1:8080/whoami?x=1'  ->  127.0.0.1 asked for /whoami?x=1
+// curl 'http://127.0.0.1:8080/whoami?x=1'  ->  127.0.0.1 asked for /whoami
 ```
 
-There is no built-in query-string parser or path parameters; split `request.path` yourself if
-you need them.
+### Query strings
+
+`request.query` holds the query string as a JSON object. Names and values are decoded (`%20`, and
+`+` as a space), and values stay strings, so convert them yourself. A name given more than once,
+or ending in `[]`, becomes a list; a name without `=` has the value `""`.
+
+```cpp
+server.get("/search", [](const sc::rest_request &request) {
+    // GET /search?q=red+shoes&page=2&tag=sale&tag=new
+    const auto q = request.query.value("q", "");                  // "red shoes"
+    const int page = std::stoi(request.query.value("page", "1"));  // 2
+    const auto tags = request.query.value("tag", nlohmann::json::array()); // ["sale", "new"]
+    // ...
+});
+```
+
+There are no path parameters; the route must match the path exactly.
+
+### JSON bodies
+
+`request.json` is the body as JSON when the request says it is JSON (`Content-Type:
+application/json`, or a `+json` type), or when it sends no `Content-Type` and the body is a JSON
+object or array. Otherwise, and when the body doesn't parse, it is `null`, and `body` still has
+the text.
 
 ## Responses and content types
 
@@ -152,8 +178,8 @@ code through the target:
 #include <rest_server.h>
 
 server.post("/items", [](const sc::rest_request &request) {
-    const auto item = nlohmann::json::parse(request.body);   // malformed JSON -> 500
-    if (!item.contains("name")) {
+    const auto &item = request.json; // null when the body isn't valid JSON
+    if (!item.is_object() || !item.contains("name")) {
         return sc::rest_response{400, R"({"error":"name is required"})", sc::content_type::json};
     }
     const nlohmann::json created{{"created", item.at("name")}};
@@ -330,8 +356,8 @@ on a background thread; the main thread calls it with `sc::rest` and prints each
 the response it got:
 
 1. `GET /hello`, a plain text response.
-2. `POST /echo?one=abc&two=5` with a JSON body; the handler returns JSON with the path
-   (including the query string) and the parsed body.
+2. `POST /echo?one=abc&two=5` with a JSON body; the handler returns JSON with the path, the
+   query (`request.query`) and the body (`request.json`).
 3. A JWT-protected `GET /account`: first without a token (401), then a refused login, then a
    successful `POST /create_token`, then the call again with the access token. The handler
    returns `sub`, `source` and the expiry time from `request.claims`.
@@ -351,8 +377,9 @@ means `127.0.0.1:18080`, and an invalid value is an error.
 ## Limits
 
 - GET and POST only; no PUT, PATCH or DELETE routes.
-- No path parameters or query-string parsing; `request.path` is the raw target.
-- Request headers other than `Authorization` (and `Content-Length`) are not exposed, and
+- No path parameters; routes match the path exactly.
+- Request headers other than `Authorization` and `Content-Type` (and `Content-Length`) are not
+  exposed, and
   responses cannot set headers other than `Content-Type`.
 - Request bodies are read only when `Content-Length` is present (chunked uploads arrive empty).
 - IPv4 listening only; plain HTTP (put TLS in a reverse proxy in front of it).

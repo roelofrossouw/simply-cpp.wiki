@@ -40,6 +40,10 @@ struct rest_request {
     std::string authorization;
     std::string remote_address;
     nlohmann::json claims;
+    std::string query_string;
+    nlohmann::json query = nlohmann::json::object();
+    std::string content_type;
+    nlohmann::json json;
 };
 ```
 
@@ -48,11 +52,15 @@ What a handler receives for each request.
 | Member | Contents |
 |---|---|
 | `method` | The HTTP method, `"GET"` or `"POST"`. |
-| `path` | The request target as sent, including any query string (`/echo?one=abc&two=5`). |
+| `path` | The path, without the query string: `/echo` for `/echo?one=abc&two=5`. (Before sc-rest-server 1.1.15 it included the query string.) |
 | `body` | The request body. Read only when the request has a `Content-Length` header; empty otherwise. |
 | `authorization` | The value of the `Authorization` header, or empty. |
 | `remote_address` | The client's IP address. |
 | `claims` | For [`bearer_get()`/`bearer_post()`](#bearer_get-bearer_post) routes, the verified access token's payload: `sub`, `source`, `type`, `iat`, `exp`. `null` for other routes. |
+| `query_string` | The query string as sent, without the `?`: `one=abc&two=5`. Empty when there is none. |
+| `query` | The query string as a JSON object of decoded strings (`%XX`, and `+` as a space): `{"one": "abc", "two": "5"}`. A name given more than once, or ending in `[]` (`tag[]=a`), is a list; a name without `=` is `""`; values are never converted to numbers. An empty object when there is no query string. |
+| `content_type` | The request's `Content-Type` header, or empty. |
+| `json` | The body as JSON when the `Content-Type` is JSON (`application/json`, or a `+json` type such as `application/problem+json`, with or without parameters), or when there is no `Content-Type` and the body is a JSON object or array. `null` for anything else, or when the body doesn't parse; `body` still holds the text. |
 
 ## content_type
 
