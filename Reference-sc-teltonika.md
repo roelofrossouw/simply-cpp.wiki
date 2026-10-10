@@ -76,8 +76,8 @@ public:
 
 A parsed Teltonika TCP frame. Supports Codec 8 Extended (`0x8E`) and Codec 12 (`0x0C`).
 
-Do not copy a `Teltonika`: it contains a [`BinaryParser`](#binaryparser) whose implicit copy
-shares and double-deletes its internal stream.
+A `Teltonika` can be moved but not copied, like the [`BinaryParser`](#binaryparser) it contains
+(since 1.0.3).
 
 #### Constructors
 
@@ -314,8 +314,9 @@ public:
 };
 ```
 
-Sequential reader for binary data. Do not copy it (the copy would share and double-delete the
-internal stream of the string constructor).
+Sequential reader for binary data. It can be moved, carrying on from where it was, but not copied
+(since 1.0.3): `BinaryParser(BinaryParser &&) noexcept`; the copy operations and move assignment
+are deleted.
 
 #### Constructors
 

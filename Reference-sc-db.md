@@ -35,8 +35,16 @@ namespace sc {
 One connection to a PostgreSQL server, made with libpq. The connection is opened by the
 constructor and closed by the destructor.
 
-The class does not delete its copy operations, but it owns a single connection: don't copy it.
-Hold it by reference, or in a `std::unique_ptr`/`std::shared_ptr` if it needs to be shared.
+It owns a single connection, so it can be moved but not copied (since 1.2.2): copying is a
+compile error. `exec()` on a moved-from object throws `std::logic_error`. Pass it by reference, or
+hold it in a `std::unique_ptr`/`std::shared_ptr` if it needs to be shared.
+
+```cpp
+postgres(const postgres &) = delete;
+postgres &operator=(const postgres &) = delete;
+postgres(postgres &&other) noexcept;
+postgres &operator=(postgres &&other) noexcept;
+```
 
 ### Constructor
 

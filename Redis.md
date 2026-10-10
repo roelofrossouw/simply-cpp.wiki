@@ -52,9 +52,12 @@ sc::redis listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
 ```
 
 The constructor connects and sends `PING` straight away, trying each seed in turn, and throws
-`sc::redis_unavailable` if none answers. After that, commands are sent to the **first** server in
-the list and follow Cluster redirections from there; connections to the other nodes are opened as
-redirections lead to them and kept open.
+`sc::redis_unavailable` if none answers. Commands then go to the seed that answered and follow
+Cluster redirections from there; connections to the other nodes are opened as redirections lead
+to them and kept open. If that seed later can't be connected to, the next seeds are tried in
+turn and the first that connects takes over (since sc-redis 1.1.13). A connection that breaks in
+the middle of a command isn't moved to another seed, because the command may already have run:
+it is retried once on the same node, and otherwise reported.
 
 ### Password, database and timeouts
 

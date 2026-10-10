@@ -226,9 +226,8 @@ with a corrupted CRC are rejected.
 - Only Codec 8 Extended and Codec 12 are parsed. Plain Codec 8 (`0x08`), Codec 16 and others
   are reported as unknown: `IsValid()` is still `true` (length and CRC were fine) but
   `Items()` is 0 and there is no data.
-- Do not copy `Teltonika` or `BinaryParser` objects. `BinaryParser` owns an internal stream
-  through a raw pointer, and the implicit copy would share and double-delete it. Construct
-  them where they are used, or hold them by `std::unique_ptr`.
+- `Teltonika` and `BinaryParser` objects can be moved but not copied (since sc-teltonika 1.0.3):
+  a parser has one read position, and owns the stream of the string it was given.
 - `AVLData()` is a non-const member function, so it cannot be called on a `const Teltonika`.
 - The header defines the global names `avl_record`, `timepoint`, `DataType` (an unused enum)
   and the class names above, which may clash with names in your code.

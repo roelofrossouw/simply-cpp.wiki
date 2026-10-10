@@ -259,6 +259,7 @@ A stopwatch on `std::chrono::steady_clock`. It starts running when constructed.
 | Signature | Description |
 |---|---|
 | `timer();` | Creates a running timer. |
+| `timer(const timer &other);` `timer &operator=(const timer &other);` | A copy has its own state, starting from the other timer's: a snapshot. (Since 1.5.28; copying before that shared the state and freed it twice.) |
 | `void reset();` | Zeroes the accumulated time and restarts the clock from now (does not change running/stopped state). |
 | `void start();` | Resumes a stopped timer; no effect if it is running. |
 | `void stop();` | Stops and adds the elapsed time to the total; no effect if already stopped. |

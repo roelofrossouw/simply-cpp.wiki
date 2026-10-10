@@ -98,7 +98,7 @@ The number of detections `N` when the model has a single `[1, N, 6]` output (YOL
 ```cpp
 [[nodiscard]] size_i image_size() const;
 ```
-For a model with a single `[1, 3, d2, d3]` input, returns `{d2, d3}` (the shape's dimensions 2 and 3, in that order); otherwise an empty size. Dynamic dimensions are reported as ONNX Runtime gives them (negative).
+For a model with a single RGB image input, `[batch, 3, height, width]` with a batch of 1 or a dynamic batch, returns `{width, height}`; otherwise an empty size. A dynamic height or width is not positive. (Before sc-ai 1.6.2 the two were swapped, and a dynamic batch gave an empty size.)
 
 ```cpp
 void show_shapes() const;
@@ -133,7 +133,7 @@ The shape as text, for example `[ 1 1000 ]`.
 ```cpp
 [[nodiscard]] int data_size() const;
 ```
-Returns the **sum** of the shape's dimensions (not their product, so it is not the element count of a multi-dimensional tensor).
+The number of values: the product of the shape's dimensions, 0 for an empty shape. (Before sc-ai 1.6.2 it was their sum.)
 
 ```cpp
 [[nodiscard]] int max_element() const;
@@ -177,10 +177,10 @@ void detect(const image &input) const;
 Runs detection, replacing the previous results. When the model has a fixed input size, a copy of the image is letterboxed to it first. Loading a file that can't be opened throws `std::runtime_error`.
 
 ```cpp
-nlohmann::ordered_json to_json();
+nlohmann::ordered_json to_json() const;
 operator nlohmann::ordered_json() const;
 ```
-The detections at or above the threshold, as an array of arrays: `[centre x %, centre y %, width %, height %, confidence %, type]`, positions and sizes as percentages of the image's width and height, `type` the COCO class index. `null` (not an empty array) when nothing passed.
+The detections at or above the threshold, as an array of arrays: `[centre x %, centre y %, width %, height %, confidence %, type]`, positions and sizes as percentages of the image's width and height, `type` the COCO class index. An empty array when nothing passed (`null` before sc-ai 1.6.2).
 
 ```cpp
 operator std::string() const;

@@ -120,7 +120,8 @@ redis(ip_endpoints seeds, redis_options options);
 use 6379. The first form uses default `redis_options`.
 
 Connects straight away: each seed is tried in order with `PING` (after `AUTH`/`SELECT` if set) until
-one replies `PONG`.
+one replies `PONG`. Commands go to that seed; if it can't be connected to later, the other seeds
+are tried in turn (since 1.1.13).
 
 **Throws**
 

@@ -176,8 +176,8 @@ try {
 ### Lifetime
 
 The connection is opened by the constructor and closed by the destructor. Create one object and
-keep it for as long as you need the database; don't copy it (hold it by reference or in a smart
-pointer). There is no automatic reconnect: if the connection is lost, `exec()` throws. A libpq
+keep it for as long as you need the database. It can be moved but not copied (since sc-db 1.2.2);
+pass it by reference, or hold it in a smart pointer to share it. There is no automatic reconnect: if the connection is lost, `exec()` throws. A libpq
 connection should not be used from several threads at the same time, so give each thread its own
 `sc::postgres` or guard a shared one.
 
