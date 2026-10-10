@@ -467,13 +467,13 @@ A small fixed-size matrix stored by value.
 | `matrix() = default;` | All zeros. |
 | `matrix(const T *data);` | From `rows * cols` values in row order. |
 | `matrix(std::initializer_list<T> values);` | Row order; extra values are ignored, missing ones stay zero. |
-| `matrix(const T *rdata, const T *cdata);` | Used by `transpose()`. |
+| `matrix(const T *rdata, const T *cdata);` | From the same `rows * cols` values twice: `rdata` in row order and `cdata` in column order. Used by `transpose()`. |
 | `[[nodiscard]] std::size_t size() const;` | `rows * cols`. |
 | `template<typename U, std::size_t V> static matrix<U, V, V> identity();` | A `V`x`V` identity matrix. |
 | `matrix<T, 1, cols> row(std::size_t r);` | Row `r`. |
 | `matrix<T, rows, 1> col(std::size_t c);` | Column `c`. |
 | `T operator[](std::size_t i) const;` | Element `i` in row order. |
-| `matrix<T, cols, rows> transpose();` | |
+| `matrix<T, cols, rows> transpose() const;` | The transpose: a `cols` x `rows` matrix whose rows are this matrix's columns. Since sc-core 1.5.27 (earlier versions returned the matrix unchanged). |
 | `T dot(const matrix<T, rows, 1> &vector);` | Dot product of two column vectors. **Throws** `std::invalid_argument` if this matrix has more than one column. |
 | `template<typename U> matrix &operator*=(U multiplier);` `operator*(U multiplier)` | Scales every element. |
 | `template<std::size_t U> matrix<T, rows, U> operator*(matrix<T, cols, U> &rhs);` | Matrix product. |

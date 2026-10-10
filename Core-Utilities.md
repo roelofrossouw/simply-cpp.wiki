@@ -226,7 +226,7 @@ std::cout << rotate * 2.5;          // [0 -2.5]
                                     // [2.5 0]
 ```
 
-It is constructed from a braced list or a pointer to `rows * cols` values. `m[i]` reads element `i` in row order, `row(r)` and `col(c)` give a row or column as a matrix, `size()` is the element count, and `identity<T, N>()` is a static factory. `*` multiplies by a scalar or by a matrix of matching size, `^` raises a square matrix to an unsigned power (note the `u` in `10u`), and `dot()` is the dot product of two column vectors. `<<` prints one bracketed line per row.
+It is constructed from a braced list or a pointer to `rows * cols` values. `m[i]` reads element `i` in row order, `row(r)` and `col(c)` give a row or column as a matrix, `transpose()` swaps rows and columns (a 2 x 3 matrix becomes 3 x 2), `size()` is the element count, and `identity<T, N>()` is a static factory. `*` multiplies by a scalar or by a matrix of matching size, `^` raises a square matrix to an unsigned power (note the `u` in `10u`), and `dot()` is the dot product of two column vectors. `<<` prints one bracketed line per row.
 
 ## dual.h: dual numbers
 
