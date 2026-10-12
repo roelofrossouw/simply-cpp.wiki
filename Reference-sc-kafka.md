@@ -115,8 +115,9 @@ stop. In detail:
    | `log_level` | `LogLevel()` |
 
    subscribes to the topics, and calls `seekToBeginning()` if `FromBeginning()` is set.
-3. Installs `SIGINT` and `SIGTERM` handlers that ask the loop to stop.
-4. Loops until a signal arrives or, when `MaxRecords()` is not 0, at least `MaxRecords()` records
+3. Makes sure `SIGINT` and `SIGTERM` handlers are installed that ask every running `consume()` to
+   stop (the first consumer to start installs them).
+4. Loops until a signal arrives, [`stop()`](#stop) is called, or, when `MaxRecords()` is not 0, at least `MaxRecords()` records
    have been received:
    - polls for up to `Poll()` ms; if nothing arrives and `PollAtEnd()` is 0 or less, the loop ends,
      otherwise it polls again for up to `PollAtEnd()` ms;
@@ -124,7 +125,20 @@ stop. In detail:
      error as `Message error: <topic>`. A `std::exception` thrown by `handler` is caught and
      reported as `Handler error: <what>`, and consuming continues;
    - commits the batch synchronously.
-5. Restores the previous signal handlers and closes the consumer.
+5. Closes the consumer; the last consumer to finish restores the previous signal handlers.
+
+Since sc-kafka 1.0.15 several `sc::kafka` objects may consume at the same time, each on its own
+thread: they share the signal handling, so `SIGINT`, `SIGTERM` or `stop()` ends them all.
+
+### stop
+
+```cpp
+static void stop();
+```
+
+Asks every `consume()` running in the process to finish after its current batch (and, when
+nothing is arriving, the current poll of up to `PollAtEnd()` ms). For example, a thread whose
+consumer fails can stop the others.
 
 `MaxRecords()` is checked between batches, so `handler` may see more records than the limit.
 

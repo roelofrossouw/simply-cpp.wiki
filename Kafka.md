@@ -175,6 +175,38 @@ automatic commit (`enable.auto.commit`); it is off by default.
 While `consume()` runs it installs its own `SIGINT` and `SIGTERM` handlers, which make it finish the
 current batch, commit, close the consumer and return; the previous handlers are restored afterwards.
 
+## Several consumers at once
+
+Since sc-kafka 1.0.15 you can run one `sc::kafka` per thread, for example one per topic. They
+share the signal handling: `SIGINT` or `SIGTERM` stops them all, and the previous handlers come
+back when the last one finishes. `sc::kafka::stop()` asks them all to stop, which is useful when
+one of them fails. Consumers in the same `GroupId()` may subscribe to different topics.
+
+```cpp
+#include <kafka.h>
+
+#include <thread>
+#include <vector>
+
+std::vector<std::thread> consumers;
+for (const std::string topic: {"orders", "payments"}) {
+    consumers.emplace_back([topic] {
+        try {
+            sc::kafka consumer{"127.0.0.1:9092"};
+            consumer.GroupId("my-service");
+            consumer.AddTopic(topic);
+            consumer.consume([](const sc::kafka_message &message) { /* ... */ });
+        } catch (const std::exception &) {
+            sc::kafka::stop(); // one failed: stop the rest too
+        }
+    });
+}
+for (auto &consumer: consumers) consumer.join();
+```
+
+Each handler runs on its consumer's thread, so anything handlers share needs to be safe to use from
+several threads (or be one per thread).
+
 ## Demo: sc-kafka-demo
 
 `sc-kafka-demo` is installed with the runtime package (`simply-cpp-kafka`), so it also checks that a
