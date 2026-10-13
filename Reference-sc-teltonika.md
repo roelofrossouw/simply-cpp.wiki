@@ -76,8 +76,10 @@ public:
 
 A parsed Teltonika TCP frame. Supports Codec 8 Extended (`0x8E`) and Codec 12 (`0x0C`).
 
-A `Teltonika` can be moved but not copied, like the [`BinaryParser`](#binaryparser) it contains
-(since 1.0.3).
+A `Teltonika` can be moved (constructed or assigned) but not copied. Since 2.0.0 its state is
+hidden behind one pointer, like `BinaryParser`'s and `Codec12`'s, so the classes' size never changes:
+a program built against 2.x keeps working with later 2.x libraries. 2.0.0 itself changed the layout,
+so programs built against 1.x must be rebuilt (the package declares `Breaks: streamvms (<< 1.0.29~)`).
 
 #### Constructors
 
@@ -314,9 +316,9 @@ public:
 };
 ```
 
-Sequential reader for binary data. It can be moved, carrying on from where it was, but not copied
-(since 1.0.3): `BinaryParser(BinaryParser &&) noexcept`; the copy operations and move assignment
-are deleted.
+Sequential reader for binary data. It can be moved (constructed or assigned), carrying on from
+where it was, but not copied. Since 2.0.0 its state is hidden behind one pointer, so its size never
+changes between versions.
 
 #### Constructors
 
