@@ -275,9 +275,11 @@ Throws:
   is running.
 
 ```cpp
-server.bearer_get("/account", [](const sc::rest_request &request) {
-    return sc::rest_response{200, "Hello " + request.claims.at("sub").get<std::string>()};
-});
+sc::rest_response account(const sc::rest_request &request) {
+    return {200, "Hello " + request.claims.at("sub").get<std::string>()};
+}
+
+server.bearer_get("/account", account);
 ```
 
 ### configure_jwt()
@@ -296,11 +298,13 @@ Throws:
 - `std::logic_error` if JWT is already configured or the server is running.
 
 ```cpp
+std::string login(const std::string_view username, const std::string_view password) {
+    return username == "alice" && password == "wonderland" ? std::string{"user-1"} : std::string{};
+}
+
 server.configure_jwt({
     .secret = "change-me-not-a-real-secret",
-    .validate_credentials = [](std::string_view username, std::string_view password) {
-        return username == "alice" && password == "wonderland" ? std::string{"user-1"} : std::string{};
-    },
+    .validate_credentials = login,
 });
 ```
 
@@ -345,7 +349,7 @@ For a server that ran before, it reports that earlier run's end (`false`) until 
 called again.
 
 ```cpp
-std::thread server_thread{[&server] { server.run(); }};
+std::thread server_thread{&sc::rest_server::run, &server}; // server.run() on its own thread
 if (!server.wait_until_running()) throw std::runtime_error{"server did not start"};
 // ...
 server.stop();

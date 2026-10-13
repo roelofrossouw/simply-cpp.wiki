@@ -54,16 +54,18 @@ along with it. The header is `#include <rest_server.h>`.
 ```cpp
 #include <rest_server.h>
 
+sc::rest_response health(const sc::rest_request &) {
+    return {200, "ready"};
+}
+
+sc::rest_response echo(const sc::rest_request &request) {
+    return {201, request.body, sc::content_type::json};
+}
+
 int main() {
     sc::rest_server server{{"127.0.0.1", 8080}};
-
-    server.get("/health", [](const sc::rest_request &) {
-        return sc::rest_response{200, "ready"};
-    });
-    server.post("/echo", [](const sc::rest_request &request) {
-        return sc::rest_response{201, request.body, sc::content_type::json};
-    });
-
+    server.get("/health", health);
+    server.post("/echo", echo);
     server.run(); // blocks until stop() is called from another thread
 }
 ```
@@ -106,9 +108,11 @@ Each handler receives a `const sc::rest_request &`:
 | `claims` | For `bearer_` routes, the verified token's payload (`nlohmann::json`); `null` for other routes |
 
 ```cpp
-server.get("/whoami", [](const sc::rest_request &request) {
-    return sc::rest_response{200, request.remote_address + " asked for " + request.path};
-});
+sc::rest_response whoami(const sc::rest_request &request) {
+    return {200, request.remote_address + " asked for " + request.path};
+}
+
+server.get("/whoami", whoami);
 // curl 'http://127.0.0.1:8080/whoami?x=1'  ->  127.0.0.1 asked for /whoami
 ```
 
@@ -119,13 +123,15 @@ server.get("/whoami", [](const sc::rest_request &request) {
 or ending in `[]`, becomes a list; a name without `=` has the value `""`.
 
 ```cpp
-server.get("/search", [](const sc::rest_request &request) {
-    // GET /search?q=red+shoes&page=2&tag=sale&tag=new
+// GET /search?q=red+shoes&page=2&tag=sale&tag=new
+sc::rest_response search(const sc::rest_request &request) {
     const auto q = request.query.value("q", "");                  // "red shoes"
     const int page = std::stoi(request.query.value("page", "1"));  // 2
     const auto tags = request.query.value("tag", nlohmann::json::array()); // ["sale", "new"]
     // ...
-});
+}
+
+server.get("/search", search);
 ```
 
 There are no path parameters; the route must match the path exactly.
@@ -153,16 +159,23 @@ sent with its exact length, so binary bodies may contain zero bytes.
 Any other type can be given as a string:
 
 ```cpp
-server.get("/report.csv", [](const sc::rest_request &) {
-    return sc::rest_response{200, "name,kind\nsimply-cpp,library\n", sc::content_type::csv};
-});
-server.get("/blob", [](const sc::rest_request &) {
-    return sc::rest_response{200, std::string("a\0b\xff", 4), sc::content_type::binary};
-});
+sc::rest_response report(const sc::rest_request &) {
+    return {200, "name,kind\nsimply-cpp,library\n", sc::content_type::csv};
+}
+
+sc::rest_response blob(const sc::rest_request &) {
+    return {200, std::string("a\0b\xff", 4), sc::content_type::binary};
+}
+
 // sc::file_get_contents() is in sc-core (#include <sc.h>)
-server.get("/logo.svg", [svg = sc::file_get_contents("logo.svg")](const sc::rest_request &) {
-    return sc::rest_response{200, svg, "image/svg+xml"};
-});
+sc::rest_response logo(const sc::rest_request &) {
+    static const auto svg = sc::file_get_contents("logo.svg"); // read once
+    return {200, svg, "image/svg+xml"};
+}
+
+server.get("/report.csv", report);
+server.get("/blob", blob);
+server.get("/logo.svg", logo);
 ```
 
 `sc::content_type_header(type)` returns the header string for a `content_type`, and
@@ -177,14 +190,16 @@ code through the target:
 #include <nlohmann/json.hpp>
 #include <rest_server.h>
 
-server.post("/items", [](const sc::rest_request &request) {
+sc::rest_response add_item(const sc::rest_request &request) {
     const auto &item = request.json; // null when the body isn't valid JSON
     if (!item.is_object() || !item.contains("name")) {
-        return sc::rest_response{400, R"({"error":"name is required"})", sc::content_type::json};
+        return {400, R"({"error":"name is required"})", sc::content_type::json};
     }
     const nlohmann::json created{{"created", item.at("name")}};
-    return sc::rest_response{201, created.dump(), sc::content_type::json};
-});
+    return {201, created.dump(), sc::content_type::json};
+}
+
+server.post("/items", add_item);
 ```
 
 ```bash
@@ -208,24 +223,29 @@ curl -X POST -d '{}'             http://127.0.0.1:8080/items   # 400 {"error":"n
 in; the module issues and verifies the tokens.
 
 ```cpp
+// The subject for the tokens' "sub" claim (a user id, say), or "" to refuse the login.
+std::string login(const std::string_view username, const std::string_view password) {
+    if (username == "alice" && password == "wonderland") return "user-1"; // check your user store
+    return {};
+}
+
+sc::rest_response account(const sc::rest_request &request) {
+    const auto user = request.claims.at("sub").get<std::string>();
+    return {200, "Hello " + user};
+}
+
+sc::rest_response add_note(const sc::rest_request &request) {
+    return {201, request.claims.dump(), sc::content_type::json};
+}
+
 server.configure_jwt({
     .secret = "change-me-not-a-real-secret",   // load from configuration in a real service
     .access_token_lifetime = std::chrono::minutes{5},
     .refresh_token_lifetime = std::chrono::hours{3},
-    // Return the subject for the tokens' "sub" claim (a user id, say), or "" to refuse the login.
-    .validate_credentials = [](std::string_view username, std::string_view password) -> std::string {
-        if (username == "alice" && password == "wonderland") return "user-1"; // check your user store
-        return {};
-    },
+    .validate_credentials = login,
 });
-
-server.bearer_get("/account", [](const sc::rest_request &request) {
-    const auto user = request.claims.at("sub").get<std::string>();
-    return sc::rest_response{200, "Hello " + user};
-});
-server.bearer_post("/notes", [](const sc::rest_request &request) {
-    return sc::rest_response{201, request.claims.dump(), sc::content_type::json};
-});
+server.bearer_get("/account", account);
+server.bearer_post("/notes", add_note);
 ```
 
 ### Configuration
@@ -307,20 +327,28 @@ shutdown; tests and tools often run a client in the same process.
 ```cpp
 #include <rest_server.h>
 
+#include <functional>
 #include <iostream>
 #include <thread>
 
+sc::rest_response health(const sc::rest_request &) {
+    return {200, "ready"};
+}
+
+// Serves until stop(). run() blocks, so this runs on a thread of its own.
+void serve(sc::rest_server &server) {
+    try {
+        server.run();
+    } catch (const std::exception &error) {   // e.g. the port is already in use
+        std::cerr << error.what() << '\n';
+    }
+}
+
 int main() {
     sc::rest_server server{{"127.0.0.1", 8080}};
-    server.get("/health", [](const sc::rest_request &) { return sc::rest_response{200, "ready"}; });
+    server.get("/health", health);
 
-    std::thread server_thread{[&server] {
-        try {
-            server.run();
-        } catch (const std::exception &error) {   // e.g. the port is already in use
-            std::cerr << error.what() << '\n';
-        }
-    }};
+    std::thread server_thread{serve, std::ref(server)};
 
     if (!server.wait_until_running()) {   // waits up to 5 seconds by default
         std::cerr << "server did not start\n";
