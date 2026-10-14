@@ -109,14 +109,18 @@ It has `center()`, `size()`, `width()`, `height()`, `area()`, `angle()` (with se
 
 ## Polygons
 
-`sc::polygon` is a list of `sc::point_i` (whole-pixel) corners. Most of its operations are for four-corner polygons, such as a rotated rectangle's corners or a detected text box.
+`sc::polygon` is a list of corner points. Like points and rectangles it comes in two kinds:
+`sc::polygon` (`polygon_<double>`) and `sc::polygon_i` (`polygon_<int>`, whole pixels, for image
+work). Most of its operations are for four-corner polygons, such as a rotated rectangle's corners
+or a detected text box.
 
 ```cpp
-const sc::polygon corners = tilted;          // corners, rounded to whole pixels
-// -> [(38,31), (72,51), (62,69), (28,49)]
+const sc::polygon corners = tilted;          // its corners, exactly
+// -> [(37.6795,31.3397), (72.3205,51.3397), (62.3205,68.6603), (27.6795,48.6603)]
 corners.is_rect();                           // -> true
-corners.expanded(0.5);                       // -> [(32,21), (82,52), (68,79), (18,48)]  half as big again
-static_cast<sc::rotated_rect>(corners);      // -> (50,50)x[39.4462,20.5913]@30.4655  and back
+corners.expanded(0.5);                       // -> [(31.5192,22.0096), (83.4808,52.0096), (68.4808,77.9904), (16.5192,47.9904)]
+static_cast<sc::rotated_rect>(corners);      // -> (50,50)x[40,20]@30  and back
+const sc::polygon_i pixels = static_cast<sc::polygon_i>(tilted);   // -> [(38,31), (72,51), (62,69), (28,49)]
 
 sc::polygon quad{{0, 0}, {10, 0}, {10, 5}, {0, 5}};
 quad.width();                                // -> 10 (the longer side)
@@ -124,13 +128,14 @@ quad.height();                               // -> 5  (the shorter side)
 static_cast<sc::rect>(quad);                 // -> (0,0)x[10,5]
 ```
 
-- Built from a braced list of points or a `std::vector<sc::point_i>`; a `rect` or `rotated_rect` converts to one. It behaves like a small container: `size()`, `empty()`, `[]`, `begin()`/`end()`, `==`. (It has no `<<`; print its points.)
+- Built from a braced list of points or a `std::vector` of them; a `rect` or `rotated_rect` converts to either kind.
+- A `polygon_i` converts to a `polygon` implicitly. The other way rounds each coordinate to the nearest whole number, so it's explicit: `sc::polygon_i{exact}` or a cast. It behaves like a small container: `size()`, `empty()`, `[]`, `begin()`/`end()`, `==`. (It has no `<<`; print its points.)
 - `is_rect()`: four corners with opposite sides within 5% of each other and corners within 10° of square.
 - `width()`, `height()`: the longer and shorter side of a four-corner rectangle; throw `std::invalid_argument` otherwise.
-- `expanded(amount)`, `expand_w(amount)`, `expand_h(amount)` grow both sides, the longer side or the shorter side. An `amount` up to 1 is a fraction (0.5 is half as big again); above 1 it is pixels added on each side. They keep the rotation.
+- `expanded(amount)`, `expand_w(amount)`, `expand_h(amount)` grow both sides, the longer side or the shorter side. An `amount` up to 1 is a fraction (0.5 is half as big again); above 1 it is points (pixels) added on each side. They keep the rotation and the polygon's kind: a `polygon_i` result is rounded.
 - Converts to a `rect` (its bounding box) and to a `rotated_rect` (four corners only; `std::invalid_argument` otherwise).
 
-Conversions to whole pixels throw `std::overflow_error` if a coordinate doesn't fit in an `int`.
+Conversions to whole pixels (`polygon_i`) throw `std::overflow_error` if a coordinate doesn't fit in an `int`.
 
 ## Circles
 

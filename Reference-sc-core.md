@@ -617,7 +617,7 @@ An axis-aligned rectangle (origin at left/top, plus a size). `using rect = rect_
 
 | Signature | Description |
 |---|---|
-| `[[nodiscard]] operator polygon() const;` | Four corners (left-top, right-top, right-bottom, left-bottom), rounded to `int`. **Throws** `std::overflow_error` if a coordinate doesn't fit an `int`. |
+| `template<Numeric U> [[nodiscard]] operator polygon_<U>() const;` | Four corners (left-top, right-top, right-bottom, left-bottom), as a `polygon` or, rounded, a `polygon_i`. **Throws** `std::overflow_error` if a rounded coordinate doesn't fit an `int`. |
 | `[[nodiscard]] operator rotated_rect_<T>() const;` | Same centre and size, angle 0. |
 
 **Grouping**
@@ -655,7 +655,7 @@ A rectangle given by centre, size and rotation angle in degrees. `using rotated_
 | `width()`, `height()`, `area()` | From the size. |
 | `left()`, `top()`, `right()`, `bottom()` | Edges of the axis-aligned bounding box. |
 | `[[nodiscard]] operator rect_<T>() const;` | The axis-aligned bounding box. |
-| `[[nodiscard]] operator polygon() const;` | The four rotated corners, rounded to `int`. **Throws** `std::overflow_error` if a coordinate doesn't fit an `int`. |
+| `template<Numeric U> [[nodiscard]] operator polygon_<U>() const;` | The four rotated corners, as a `polygon` or, rounded, a `polygon_i`. **Throws** `std::overflow_error` if a rounded coordinate doesn't fit an `int`. |
 | `bool operator==(const rotated_rect_ &) const = default;` | |
 | `operator<<` | `(x,y)x[w,h]@angle`. |
 
@@ -673,29 +673,30 @@ const sc::polygon corners = tilted;
 #include <polygon.h>   // included by sc.h (via geometry.h)
 ```
 
-### `class sc::polygon`
+### `template<Numeric T> class sc::polygon_`
 
-A list of integer points (`point_i`).
+A list of points (`point_<T>`). `using polygon = polygon_<double>;` `using polygon_i = polygon_<int>;`
 
 | Signature | Description |
 |---|---|
-| `polygon() = default;` | |
-| `polygon(std::initializer_list<point_i> points);` | |
-| `explicit polygon(std::vector<point_i> points);` | |
-| `size()`, `empty()`, `operator[]`, `begin()`, `end()` (const and non-const) | Container access; `iterator`/`const_iterator` are the `std::vector<point_i>` ones. |
+| `polygon_() = default;` | |
+| `polygon_(std::initializer_list<point_<T>> points);` | |
+| `explicit polygon_(std::vector<point_<T>> points);` | |
+| `template<Numeric U> explicit(std::integral<T> && std::floating_point<U>) polygon_(const polygon_<U> &other);` | From the other kind: `polygon_i` to `polygon` implicitly; `polygon` to `polygon_i` explicitly, rounding each coordinate. **Throws** `std::overflow_error` if a rounded coordinate doesn't fit an `int`. |
+| `size()`, `empty()`, `operator[]`, `begin()`, `end()` (const and non-const) | Container access; `iterator`/`const_iterator` are the `std::vector<point_<T>>` ones. |
 | `[[nodiscard]] bool is_rect() const noexcept;` | True for four points forming a (possibly rotated) rectangle: no zero-length sides, opposite sides within 5% of each other, and the corner at point 1 between 80 and 100 degrees. |
-| `template<Numeric T> [[nodiscard]] operator rect_<T>() const;` | Axis-aligned bounding box (empty rect for no points). |
-| `template<Numeric T> [[nodiscard]] operator rotated_rect_<T>() const;` | Recovers a rotated rectangle from four corners (angle in [-90, 90)). **Throws** `std::invalid_argument` if there aren't exactly four points or a side has zero length. |
+| `template<typename U> [[nodiscard]] operator rect_<U>() const;` | Axis-aligned bounding box (empty rect for no points). |
+| `template<Numeric U> [[nodiscard]] operator rotated_rect_<U>() const;` | Recovers a rotated rectangle from four corners (angle in [-90, 90)). **Throws** `std::invalid_argument` if there aren't exactly four points or a side has zero length. |
 | `[[nodiscard]] double width() const;` `height() const;` | The longer / shorter side of a rotated rectangle. **Throws** `std::invalid_argument` unless the polygon has four points and `is_rect()`. |
-| `[[nodiscard]] polygon expand_w(const double amount) const;` | Expands the longer dimension. `amount <= 1` is a fraction (0.5 is 50% bigger); `> 1` is pixels per side. |
-| `[[nodiscard]] polygon expand_h(const double amount) const;` | The same for the shorter dimension. |
-| `[[nodiscard]] polygon expanded(const double amount) const;` | Both dimensions. |
-| `bool operator==(const polygon &) const = default;` | |
+| `[[nodiscard]] polygon_ expand_w(const double amount) const;` | Expands the longer dimension. `amount <= 1` is a fraction (0.5 is 50% bigger); `> 1` is points per side. A `polygon_i` result is rounded. |
+| `[[nodiscard]] polygon_ expand_h(const double amount) const;` | The same for the shorter dimension. |
+| `[[nodiscard]] polygon_ expanded(const double amount) const;` | Both dimensions. |
+| `bool operator==(const polygon_ &) const = default;` | |
 
-The `expand_*` functions **throw** `std::invalid_argument` if `amount` is negative or not finite, or the polygon isn't a four-point rectangle, and `std::overflow_error` if a result doesn't fit an `int`.
+The `expand_*` functions **throw** `std::invalid_argument` if `amount` is negative or not finite, or the polygon isn't a four-point rectangle, and, for a `polygon_i`, `std::overflow_error` if a result doesn't fit an `int`.
 
 ```cpp
-sc::polygon corners{{0, 0}, {100, 0}, {100, 40}, {0, 40}};
+sc::polygon corners{{0, 0}, {100, 0}, {100, 40}, {0, 40}};   // or sc::polygon_i for whole pixels
 corners.is_rect();                       // true
 auto bigger = corners.expanded(0.5);
 auto box = static_cast<sc::rect_i>(bigger);

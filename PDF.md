@@ -114,8 +114,8 @@ pdf.draw(sc::polygon{{180, 440}, {230, 360}, {280, 440}}, sc::color{0.93, 0.42, 
 pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::color{0.85, 0.93, 0.98});
 ```
 
-A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page. An
-`sc::polygon` holds whole-number points.
+A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
+`sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too.
 Colours are `sc::color`s, written as CMYK. Their alpha is ignored: everything is opaque.
 
 ## Images and SVG

@@ -122,13 +122,13 @@ canvas.circle({50, 50}, 20);                                 // centre, radius
 canvas.text("label", {10, 24});                              // bottom-left of the text
 
 canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15});      // drawn as its polygon
-canvas.draw(sc::polygon{{10, 10}, {90, 10}, {90, 50}, {10, 50}});
+canvas.draw(sc::polygon_i{{10, 10}, {90, 10}, {90, 50}, {10, 50}});  // an sc::polygon is rounded to pixels
 canvas.draw(sc::circle{{50, 50}, 20});
 canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}});
 canvas.save("annotated.jpg");
 ```
 
-`draw()` takes any sc-core geometry that converts to `sc::polygon`, circles, rectangles, and vectors of any of these.
+`draw()` takes any sc-core geometry that converts to `sc::polygon_i` (whole pixels: a double `sc::polygon` or a rotated rectangle is rounded), circles, rectangles, and vectors of any of these.
 
 ## Finding shapes
 
