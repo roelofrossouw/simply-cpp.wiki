@@ -27,6 +27,7 @@ sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
 sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
 sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
+sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: PDFHummus, fontconfig
 ```
 
 A machine that only runs your program needs the runtime packages, without `-dev`
@@ -43,7 +44,7 @@ brew install simply-cpp-ai                    # sc-ai
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-kafka, sc-rest-server and sc-teltonika are currently packaged for apt only.
+sc-redis, sc-kafka, sc-rest-server, sc-teltonika and sc-pdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -133,6 +134,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
 | sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `rest_server.h` |
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
+| sc-pdf | `sc-pdf` | `sc::sc-pdf` | `pdf.h` |
 
 Each module also has a shared-library target, `sc::sc-<module>-shared`. A program linked to it
 needs the module's runtime package installed wherever it runs.

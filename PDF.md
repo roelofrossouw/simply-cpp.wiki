@@ -1,0 +1,159 @@
+# PDF
+
+`sc-pdf` writes PDF files: pages of text in any installed font, lines, rectangles (rounded if
+you like), JPEG/PNG/TIFF images, SVG drawings as vector graphics, and links. It's built on
+[PDFHummus](https://github.com/galkahana/PDF-Writer), which stays hidden behind `sc::pdf`: you
+work in points from the top-left corner of the page, with sc-core's `sc::rect`, `sc::point` and
+`sc::color`.
+
+Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
+
+## Contents
+
+- [Install](#install)
+- [A first PDF](#a-first-pdf)
+- [Coordinates](#coordinates)
+- [Text and fonts](#text-and-fonts)
+- [Lines and rectangles](#lines-and-rectangles)
+- [Images and SVG](#images-and-svg)
+- [Pages and links](#pages-and-links)
+- [Finishing the file and errors](#finishing-the-file-and-errors)
+- [Demo and tests](#demo-and-tests)
+- [Caveats](#caveats)
+
+## Install
+
+On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
+
+```bash
+sudo apt install simply-cpp-pdf-dev   # headers and CMake files
+sudo apt install simply-cpp-pdf       # runtime library and sc-pdf-demo only
+```
+
+PDFHummus isn't in Ubuntu or Homebrew, so the suite packages it as `simply-cpp-pdfhummus`
+(apt, and the `roelofrossouw/sc` Homebrew tap); the packages above pull it in. There is no
+Homebrew formula for sc-pdf itself yet; on macOS, build it from source with CMake, which installs
+`simply-cpp-pdfhummus`, `tinyxml2` and `fontconfig` through Homebrew when they're missing.
+
+```cmake
+find_package(sc-pdf CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or sc::sc-pdf (static)
+```
+
+## A first PDF
+
+```cpp
+#include <pdf.h>
+
+int main() {
+    sc::pdf pdf{"hello.pdf"};                       // A4, one page
+    pdf.draw_text("Hello, PDF", {72, 72}, 24);      // 24 point text, baseline 1 inch from the top
+    pdf.close();
+}
+```
+
+## Coordinates
+
+Everything is in **points**, 1/72 of an inch. Positions count from the **top-left** corner of the
+page, x to the right and y down, as on a screen or in SVG. (PDF itself counts y up from the bottom
+of the page; `sc::pdf` converts.) Page sizes are `sc::page_size::a4` (595 x 842, the default),
+`a5` (420 x 595), `letter` (612 x 792) and `legal` (612 x 1008); `page_width()` and
+`page_height()` give the current one.
+
+An `sc::rect` is `{left, top, width, height}`. sc-core's operators help with layout: `r + 2` grows
+a rect by 2 on every side, `r - 2` shrinks it, and `r += sc::rect{0, 20}` moves it down 20.
+
+## Text and fonts
+
+```cpp
+pdf.draw_text("Invoice", {50, 50, 0, 30}, 24, sc::font_spec::bold());
+pdf.draw_text("Total due", {50, 100}, 11, {"DejaVu Serif", 400, true}, sc::color{0.6, 0, 0});
+```
+
+The text's **baseline** runs along the rect's bottom edge, from its left edge; a rect without a
+height (`{50, 100}`) puts the baseline at y = 100.
+
+A `sc::font_spec` is what fontconfig looks fonts up by: a family (a name such as `"Roboto"`, or a
+generic `"sans-serif"`, `"serif"` or `"monospace"`), a CSS weight from 100 (thin) to 900 (black)
+with 400 regular and 700 bold, italic or not, and optionally a style name (`"Condensed Bold"`).
+The default is regular sans-serif. fontconfig picks the closest installed font, so an unknown
+family still gives you something; the font is embedded in the file, subset to the characters
+used, so readers don't need it.
+
+To lay text out, measure it:
+
+```cpp
+const double width = pdf.text_width("Total due", {}, 11);         // advance, in points
+const double right_aligned = 545 - width;
+const double x_height = pdf.text_x_height({}, 11);                // height of 'x'
+const double cap_height = pdf.text_cap_height({}, 11);            // height of 'H'
+```
+
+Text is drawn in one line: there is no wrapping. Use `text_width()` to break lines yourself.
+
+## Lines and rectangles
+
+```cpp
+pdf.draw_line({50, 110}, {545, 110}, 0.5);                                     // a hairline rule
+pdf.stroke_rect({50, 130, 200, 80}, 1.5, sc::color{0.16, 0.44, 0.59}, 8);      // outline, round corners
+pdf.fill_rect({50, 130, 200, 80}, sc::color{0.85, 0.93, 0.98}, 8);             // filled
+```
+
+Widths are in points; `radius` rounds the corners (it's limited to half the shorter side).
+Colours are `sc::color`s, written as CMYK. Their alpha is ignored: everything is opaque.
+
+## Images and SVG
+
+```cpp
+pdf.draw_image("logo.png", {400, 40, 150, 60});   // JPEG, PNG or TIFF
+pdf.draw_svg(svg_text, {50, 230, 100, 100});      // SVG text, not a file name
+```
+
+Both are scaled to fit the rect with their aspect ratio kept, and centred in it. SVG becomes
+vector graphics, so it stays sharp at any zoom. sc-pdf reads paths, `rect` (with `rx`/`ry`), `circle`, `polygon`, groups, `transform`s,
+clip paths, `<defs>`/`<use>`, and flat `fill`/`stroke` colours, which covers icons and logos.
+
+## Pages and links
+
+```cpp
+pdf.new_page();                  // adds a page and makes it current
+pdf.set_page(1);                 // back to the first page; set_page(5) adds pages up to 5
+pdf.draw_text("Page 1 of " + std::to_string(pdf.page_count()), {50, 820}, 8);
+pdf.add_link("https://example.com", {50, 30, 120, 25});   // on the current page
+```
+
+Pages stay open until the file is finished, so going back to fill in a page count or a total
+works. Each page is the size the `sc::pdf` was created with.
+
+## Finishing the file and errors
+
+`close()` writes the pages out and finishes the file. It throws `std::runtime_error` when that
+fails; after it, drawing throws `std::logic_error`, and another `close()` does nothing. The
+destructor closes an unclosed file too, but can only print a failure, so call `close()` when you
+want to know.
+
+Other mistakes throw as they happen: the constructor when the file can't be created
+(`std::runtime_error`), `draw_image()` for a file that isn't an image, `draw_svg()` for text that
+isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)` throws
+`std::out_of_range`.
+
+## Demo and tests
+
+`sc-pdf-demo` (installed with `simply-cpp-pdf`) writes a one-page PDF with a heading, centred
+text, lines, rounded rectangles, an SVG drawing and a link, showing each call:
+
+```bash
+sc-pdf-demo              # writes sc-pdf-demo.pdf in the temporary directory
+sc-pdf-demo out.pdf
+```
+
+The tests (`tests/pdf.cpp`) write PDFs into the temporary directory and check the files: page
+counts and sizes, links, embedded fonts, images and SVG forms, measurements, and the errors.
+
+## Caveats
+
+- No text wrapping, alignment or kerning helpers beyond `text_width()`.
+- SVG: no gradients, patterns, `<text>`, filters, opacity or CSS stylesheets.
+- Colours are opaque: `sc::color`'s alpha isn't used.
+- A machine that runs your program needs fonts installed (Ubuntu's fontconfig brings DejaVu).
+- `sc::pdf` isn't thread-safe; use one per thread.

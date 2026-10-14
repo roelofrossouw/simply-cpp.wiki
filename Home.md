@@ -37,6 +37,7 @@ int main(int argc, char *argv[]) {
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
+| **sc-pdf** | PDF files: text, shapes, images, SVG and links, on PDFHummus | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
 
 Every module depends on sc-core. Each has its own repository; this wiki covers them all.
 

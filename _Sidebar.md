@@ -15,6 +15,7 @@
 - [AI](AI)
 - [REST server](REST-Server)
 - [Teltonika](Teltonika)
+- [PDF](PDF)
 
 **Reference**
 - [sc-core](Reference-sc-core)
@@ -25,3 +26,4 @@
 - [sc-ai](Reference-sc-ai)
 - [sc-rest-server](Reference-sc-rest-server)
 - [sc-teltonika](Reference-sc-teltonika)
+- [sc-pdf](Reference-sc-pdf)
