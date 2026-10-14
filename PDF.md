@@ -119,7 +119,7 @@ pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::colo
 
 A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
 `sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too. Circles and
-rounded corners are real curves. Colours are `sc::color`s, written as CMYK. Their alpha is
+rounded corners are real curves. Colours are `sc::color`s, written as RGB. Their alpha is
 ignored: everything is opaque.
 
 Code written against `sc::canvas &` draws on a PDF page or an image alike.

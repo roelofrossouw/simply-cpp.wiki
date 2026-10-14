@@ -79,4 +79,4 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-core#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
 | `draw(...)` | From [`sc::canvas`](Reference-sc-core#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
-Colours are written as CMYK and their alpha isn't used.
+Colours are written as RGB and their alpha isn't used.
