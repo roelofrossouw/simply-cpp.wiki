@@ -159,7 +159,7 @@ const sc::line rule{{50, 110}, {545, 110}};
 rule.length();                               // -> 495
 ```
 
-A [canvas](Reference-sc-core#canvash) draws one with `draw(line, stroke, width)`: a line has no fill.
+A [canvas](Reference-sc-graphics#canvash) draws one with `draw(line, stroke, width)`: a line has no fill.
 
 ## DBSCAN clustering
 

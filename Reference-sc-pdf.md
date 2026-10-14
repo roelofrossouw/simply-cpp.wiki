@@ -13,7 +13,7 @@ For a task-oriented introduction, see the [PDF guide](PDF).
   - [pdf](#pdf)
 
 All positions are in points (1/72 inch) from the page's top-left corner, x to the right and y
-down. `pdf` is an [`sc::canvas`](Reference-sc-core#canvash): shapes and text are drawn with its
+down. `pdf` is an [`sc::canvas`](Reference-sc-graphics#canvash): shapes and text are drawn with its
 `draw()` calls, with sc-core's `rect`, `circle`, `polygon`, `rotated_rect`, `text`, `font` and
 `color`.
 
@@ -76,7 +76,7 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
-| `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-core#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
-| `draw(...)` | From [`sc::canvas`](Reference-sc-core#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
+| `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
+| `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
 Colours are written as RGB and their alpha isn't used.

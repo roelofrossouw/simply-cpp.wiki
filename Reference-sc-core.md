@@ -44,7 +44,6 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [polygon.h](#polygonh) - `sc::polygon`
   - [circle.h](#circleh) - `sc::circle`, `sc::circle_i`
   - [line.h](#lineh) - `sc::line`, `sc::line_i`
-  - [canvas.h](#canvash) - `sc::canvas`, `sc::font`, `sc::text`: drawing on an image or a PDF
   - [dbscan.h](#dbscanh) - `sc::dbscan`, `sc::dbscan_by`
 - Networking and services
   - [ip_address.h](#ip_addressh) - `ip_address`
@@ -66,7 +65,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
 
 Includes `<iostream>`, `<fstream>`, `<sstream>`, `<string>`, `<filesystem>` and these sc-core headers:
 
-`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h` (and through it `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`), `canvas.h` (with `font.h`, `text.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
+`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h` (and through it `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
 
 **Not included:** `config.h` and `params.h` (they pull in nlohmann/json). Include them individually.
 
@@ -722,99 +721,6 @@ auto box = static_cast<sc::rect_i>(bigger);
 | `[[nodiscard]] point_<T> center() const;` `point_<T> center(const point_<T> &value);` | |
 | `[[nodiscard]] T radius() const;` `T radius(const T value);` | The setter validates like the constructor. |
 | `bool operator==(const circle_ &) const = default;` | |
-
----
-
-## canvas.h
-
-```cpp
-#include <canvas.h>   // included by sc.h; also font.h and text.h
-```
-
-### `struct sc::font`
-
-```cpp
-struct font {
-    std::string family = "sans-serif";
-    double size = 12;
-    int weight = 400;
-    bool italic = false;
-    std::string style;
-    static font bold(std::string family = "sans-serif", double size = 12);
-    auto operator<=>(const font &) const = default;
-};
-```
-
-A typeface and size. `family` is a name or a generic `"sans-serif"`, `"serif"` or `"monospace"`; `size` is the em size in the canvas's units (points on a PDF, pixels on an image); `weight` is a CSS weight (400 regular, 700 bold); `style` is a style name that wins over weight and italic where the canvas can use it. A canvas picks the closest font it has. `sc::font{"serif", 14}`, `sc::font::bold("sans-serif", 24)`.
-
-### `struct sc::text`
-
-```cpp
-struct text {
-    std::string content;   // UTF-8
-    point position;        // where the baseline starts
-    sc::font font;
-};
-```
-
-A line of text to draw: `sc::text{"Total", {50, 100}, {"serif", 14}}`.
-
-### `class sc::canvas`
-
-Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf), so the same calls draw on either. Coordinates are the canvas's own, from the top-left corner, y down.
-
-| Signature | Description |
-|---|---|
-| `template<typename T> void draw(const rect_<T> &shape, const color &stroke = color::Black, const color &fill = color::Transparent, double width = 1, double radius = 0);` | Outline in `stroke`, `width` wide, inside in `fill`; corners rounded with `radius` (at most half the shorter side) when above 0. |
-| `template<Numeric T> void draw(const rotated_rect_<T> &shape, stroke, fill, width);` | Its corner polygon. |
-| `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. |
-| `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
-| `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
-| `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
-| `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
-| `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
-| `template<Numeric T> void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);` | A straight line; it has no fill. Also `draw(const std::vector<line_<T>> &, stroke, width)`. |
-
-Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. A transparent colour (alpha 0, such as `color::Transparent`) leaves the stroke or fill out, as does a width of 0 for the stroke. The `draw()` calls are not virtual: they reduce every shape to a few protected primitives, which a canvas implements:
-
-| Primitive | |
-|---|---|
-| `virtual void paint_polygon(const polygon &, const color &stroke, const color &fill, double width) = 0;` | |
-| `virtual void paint_circle(const circle &, const color &stroke, const color &fill, double width) = 0;` | |
-| `virtual void paint_line(const point &, const point &, const color &, double width) = 0;` | |
-| `virtual void paint_text(const text &, const color &) = 0;` | |
-| `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
-| `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
-| `virtual void paint_rounded_rect(const rect &, double radius, const color &stroke, const color &fill, double width);` | Defaults to a polygon with eight segments per corner. |
-
-A primitive gets a transparent stroke with width 0 when there's no outline, and is only called when something shows.
-
-```cpp
-void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
-    on.draw(box, sc::color::Black, sc::color{0.9, 0.95, 1}, 1, 4);
-    on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
-}
-```
-
----
-
-## line.h
-
-```cpp
-#include <line.h>   // included by sc.h (via geometry.h)
-```
-
-### `template<Numeric T> class sc::line_`
-
-A straight line from one point to another. `using line = line_<double>;` `using line_i = line_<int>;`
-
-| Signature | Description |
-|---|---|
-| `line_(point_<T> from = {}, point_<T> to = {});` | |
-| `template<Numeric U> explicit(std::integral<T> && std::floating_point<U>) line_(const line_<U> &other);` | From the other flavour: `line_i` to `line` implicitly; `line` to `line_i` explicitly, rounding. **Throws** `std::overflow_error` if a rounded coordinate doesn't fit an `int`. |
-| `from()`, `to()` and setters `from(const point_<T> &)`, `to(const point_<T> &)` | |
-| `[[nodiscard]] double length() const;` | |
-| `bool operator==(const line_ &) const = default;` | |
 
 ---
 

@@ -216,7 +216,7 @@ void draw_contours(const std::vector<std::vector<point_i> > &contours) const;
 ```
 Draws contours, such as those from `find_contours()`, as 2-pixel blue outlines.
 
-`class image : public canvas`: everything [`sc::canvas`](Reference-sc-core#canvash) has, in pixels:
+`class image : public canvas`: everything [`sc::canvas`](Reference-sc-graphics#canvash) has, in pixels:
 
 ```cpp
 // each for either flavour: rect or rect_i, circle or circle_i, ...
