@@ -211,29 +211,10 @@ mask.draw(boxes, sc::color::Red);
 
 ### Drawing
 
-The annotation helpers draw in a fixed style (2-pixel blue outlines, green circles, blue text):
-
-```cpp
-void text(const std::string &label, point_i pos) const;
-```
-Draws `label` with its bottom-left corner at `pos`.
-
-```cpp
-void circle(const point_i &pos, int radius) const;
-```
-Draws a circle outline centred at `pos`.
-
-```cpp
-void rect(const point &left_top, const point &right_bottom) const;
-void rect(const rect_i &box) const;
-void rect(const sc::rect &box) const;
-```
-Draws a rectangle outline.
-
 ```cpp
 void draw_contours(const std::vector<std::vector<point_i> > &contours) const;
 ```
-Draws contours, such as those from `find_contours()`.
+Draws contours, such as those from `find_contours()`, as 2-pixel blue outlines.
 
 `class image : public canvas`: everything [`sc::canvas`](Reference-sc-core#canvash) has, in pixels:
 

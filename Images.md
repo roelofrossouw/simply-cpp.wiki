@@ -135,14 +135,7 @@ Text uses OpenCV's Hershey fonts: `sans-serif` (the default) or `serif`, bold fr
 italic, with `font.size` as the text's height in pixels; other families fall back to sans-serif.
 Rounded corners are drawn as short straight segments.
 
-The older helpers stay for quick annotations in a fixed style (2-pixel blue outlines, green
-circles, blue text); they are `const`, because they don't change the image's size or metadata:
-
-```cpp
-canvas.rect(sc::rect{10, 10, 80, 40});
-canvas.circle({50, 50}, 20);                                 // centre, radius
-canvas.text("label", {10, 24});                              // bottom-left of the text
-```
+`draw_contours()` draws `find_contours()` results as 2-pixel blue outlines.
 
 ## Finding shapes
 
