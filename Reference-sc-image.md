@@ -227,7 +227,7 @@ void draw(const polygon_<T> &shape, stroke, fill, width);
 void draw(const circle_<T> &shape, stroke, fill, width);
 void draw(const text &sample, const color &colour = color::Black);
 template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);
-void draw_line(const point &from, const point &to, const color &colour = color::Black, double width = 1);
+void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);
 ```
 Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, line widths rounded (at least 1 pixel), colours opaque (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels. Drawing on an empty image does nothing.
 

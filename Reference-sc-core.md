@@ -43,6 +43,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [rotated_rect.h](#rotated_recth) - `sc::rotated_rect`, `sc::rotated_rect_i`
   - [polygon.h](#polygonh) - `sc::polygon`
   - [circle.h](#circleh) - `sc::circle`, `sc::circle_i`
+  - [line.h](#lineh) - `sc::line`, `sc::line_i`
   - [canvas.h](#canvash) - `sc::canvas`, `sc::font`, `sc::text`: drawing on an image or a PDF
   - [dbscan.h](#dbscanh) - `sc::dbscan`, `sc::dbscan_by`
 - Networking and services
@@ -65,7 +66,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
 
 Includes `<iostream>`, `<fstream>`, `<sstream>`, `<string>`, `<filesystem>` and these sc-core headers:
 
-`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h` (and through it `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `dbscan.h`), `canvas.h` (with `font.h`, `text.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
+`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h` (and through it `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`), `canvas.h` (with `font.h`, `text.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
 
 **Not included:** `config.h` and `params.h` (they pull in nlohmann/json). Include them individually.
 
@@ -770,7 +771,7 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 | `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
 | `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
 | `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
-| `void draw_line(const point &from, const point &to, const color &colour = color::Black, double width = 1);` | A straight line. |
+| `template<Numeric T> void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);` | A straight line; it has no fill. Also `draw(const std::vector<line_<T>> &, stroke, width)`. |
 
 Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. A transparent colour (alpha 0, such as `color::Transparent`) leaves the stroke or fill out, as does a width of 0 for the stroke. The `draw()` calls are not virtual: they reduce every shape to a few protected primitives, which a canvas implements:
 
@@ -790,6 +791,26 @@ void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
     on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
 }
 ```
+
+---
+
+## line.h
+
+```cpp
+#include <line.h>   // included by sc.h (via geometry.h)
+```
+
+### `template<Numeric T> class sc::line_`
+
+A straight line from one point to another. `using line = line_<double>;` `using line_i = line_<int>;`
+
+| Signature | Description |
+|---|---|
+| `line_(point_<T> from = {}, point_<T> to = {});` | |
+| `template<Numeric U> explicit(std::integral<T> && std::floating_point<U>) line_(const line_<U> &other);` | From the other flavour: `line_i` to `line` implicitly; `line` to `line_i` explicitly, rounding. **Throws** `std::overflow_error` if a rounded coordinate doesn't fit an `int`. |
+| `from()`, `to()` and setters `from(const point_<T> &)`, `to(const point_<T> &)` | |
+| `[[nodiscard]] double length() const;` | |
+| `bool operator==(const line_ &) const = default;` | |
 
 ---
 

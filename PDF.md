@@ -95,7 +95,7 @@ Text is drawn in one line: there is no wrapping. Use `text_width()` to break lin
 ## Lines and shapes
 
 ```cpp
-pdf.draw_line({50, 110}, {545, 110}, sc::color::Black, 0.5);                    // a hairline rule
+pdf.draw(sc::line{{50, 110}, {545, 110}}, sc::color::Black, 0.5);                    // a hairline rule
 const sc::rect box{50, 130, 200, 80};
 pdf.draw(box);                                                                   // black outline, 1 point
 pdf.draw(box, sc::color::Transparent, sc::color{0.85, 0.93, 0.98});              // filled only

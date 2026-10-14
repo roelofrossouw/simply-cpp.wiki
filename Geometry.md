@@ -1,6 +1,6 @@
 # Geometry
 
-sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rotated rectangles, four-corner polygons, circles, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
+sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rotated rectangles, four-corner polygons, circles, lines, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
 
 The `->` results below are real output from the `sc-core-geometry` demo or from compiling the snippets.
 
@@ -148,6 +148,18 @@ sc::circle{{}, -1.0};                         // throws std::invalid_argument:
 ```
 
 `sc::circle` (`circle_<double>`) and `sc::circle_i` have `center()`, `radius()`, the setters `center(p)` and `radius(r)` (which checks the value too), and `==`.
+
+
+## Lines
+
+`sc::line` (`line_<double>`) and `sc::line_i` (`line_<int>`) are a straight line from one point to another, with `from()`, `to()` and `length()`. Like the other shapes, `line_i` converts to `line` implicitly, and `line` to `line_i` explicitly, rounding.
+
+```cpp
+const sc::line rule{{50, 110}, {545, 110}};
+rule.length();                               // -> 495
+```
+
+A [canvas](Reference-sc-core#canvash) draws one with `draw(line, stroke, width)`: a line has no fill.
 
 ## DBSCAN clustering
 

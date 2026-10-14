@@ -60,7 +60,7 @@ public:
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void draw_svg(std::string_view svg, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(text, colour), draw_line()
+    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(line, stroke, width), draw(text, colour)
 };
 ```
 
@@ -81,6 +81,6 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
-| `draw(...)`, `draw_line(...)` | From [`sc::canvas`](Reference-sc-core#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
+| `draw(...)` | From [`sc::canvas`](Reference-sc-core#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
 Colours are written as CMYK and their alpha isn't used.
