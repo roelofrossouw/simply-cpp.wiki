@@ -14,7 +14,7 @@ Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
 - [A first PDF](#a-first-pdf)
 - [Coordinates](#coordinates)
 - [Text and fonts](#text-and-fonts)
-- [Lines and rectangles](#lines-and-rectangles)
+- [Lines and shapes](#lines-and-shapes)
 - [Images and SVG](#images-and-svg)
 - [Pages and links](#pages-and-links)
 - [Finishing the file and errors](#finishing-the-file-and-errors)
@@ -91,15 +91,20 @@ const double cap_height = pdf.text_cap_height({}, 11);            // height of '
 
 Text is drawn in one line: there is no wrapping. Use `text_width()` to break lines yourself.
 
-## Lines and rectangles
+## Lines and shapes
 
 ```cpp
 pdf.draw_line({50, 110}, {545, 110}, 0.5);                                     // a hairline rule
-pdf.stroke_rect({50, 130, 200, 80}, 1.5, sc::color{0.16, 0.44, 0.59}, 8);      // outline, round corners
-pdf.fill_rect({50, 130, 200, 80}, sc::color{0.85, 0.93, 0.98}, 8);             // filled
+const sc::rect box{50, 130, 200, 80};
+pdf.draw(box, sc::color::Black);                                                 // outline only
+pdf.draw(box, sc::color::Transparent, sc::color{0.85, 0.93, 0.98});              // filled only
+pdf.draw(box, sc::color{0.16, 0.44, 0.59}, sc::color{0.85, 0.93, 0.98}, 1.5, 8); // both, round corners
 ```
 
-Widths are in points; `radius` rounds the corners (it's limited to half the shorter side).
+`draw()` takes an sc-core geometry, then the stroke colour, the fill colour, the line width in
+points and, for a rectangle, a corner radius (limited to half the shorter side). A transparent
+colour (`sc::color::Transparent`, or any alpha of 0) leaves the stroke or the fill out. Name the
+geometry's type (`sc::rect{...}`) rather than passing a bare brace list.
 Colours are `sc::color`s, written as CMYK. Their alpha is ignored: everything is opaque.
 
 ## Images and SVG

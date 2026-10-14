@@ -87,8 +87,8 @@ public:
     double text_cap_height(const font_spec &font = {}, double size = 10);
 
     void draw_line(const point &from, const point &to, double width = 1, const color &colour = color::Black);
-    void stroke_rect(const rect &pos, double width = 1, const color &colour = color::Black, double radius = 0);
-    void fill_rect(const rect &pos, const color &colour = color::Black, double radius = 0);
+    void draw(const rect &pos, const color &stroke, const color &fill = color::Transparent, double width = 1,
+              double radius = 0);
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void draw_svg(std::string_view svg, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
@@ -111,8 +111,7 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `text_width(text, font, size)` | How far `text` advances, in points. |
 | `text_x_height(font, size)`, `text_cap_height(font, size)` | The height of a lowercase x and a capital H, in points: the font's declared value, or the glyph's own height when it doesn't declare one. |
 | `draw_line(from, to, width, colour)` | A straight line. |
-| `stroke_rect(pos, width, colour, radius)` | The outline of `pos`, with corners rounded by `radius` (at most half the shorter side) when above 0. |
-| `fill_rect(pos, colour, radius)` | `pos` filled. |
+| `draw(rect, stroke, fill, width, radius)` | The rectangle's outline in `stroke`, `width` points wide, and its inside in `fill`; a transparent colour (alpha 0) leaves that part out. Corners are rounded by `radius` (at most half the shorter side) when above 0. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
