@@ -8,41 +8,14 @@ For a task-oriented introduction, see the [PDF guide](PDF).
 
 ## Contents
 
-- [font_spec.h](#font_spech)
-  - [font_spec](#font_spec)
 - [pdf.h](#pdfh)
   - [page_size](#page_size)
   - [pdf](#pdf)
 
 All positions are in points (1/72 inch) from the page's top-left corner, x to the right and y
-down. `rect`, `point`, `circle`, `polygon`, `rotated_rect` and `color` are sc-core's.
-
----
-
-## font_spec.h
-
-### font_spec
-
-```cpp
-struct font_spec {
-    std::string family;
-    int weight;
-    bool italic;
-    std::string style;
-
-    font_spec(std::string family = "sans-serif", int weight = 400, bool italic = false, std::string style = {});
-
-    static font_spec bold(std::string family = "sans-serif");
-
-    auto operator<=>(const font_spec &) const = default;
-};
-```
-
-A font as fontconfig looks it up. `family` is a font family name or a generic one
-(`"sans-serif"`, `"serif"`, `"monospace"`). `weight` is a CSS weight: 100 thin, 200 extra light,
-300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold, 900 black. `style`,
-when not empty, is a style name such as `"Condensed Bold"`. fontconfig picks the closest installed
-font. `bold(family)` is `{family, 700}`.
+down. `pdf` is an [`sc::canvas`](Reference-sc-core#canvash): shapes and text are drawn with its
+`draw()` calls, with sc-core's `rect`, `circle`, `polygon`, `rotated_rect`, `text`, `font` and
+`color`.
 
 ---
 
@@ -64,10 +37,10 @@ enum class page_size { a4, a5, letter, legal };
 ### pdf
 
 ```cpp
-class pdf {
+class pdf : public canvas {
 public:
     explicit pdf(const std::filesystem::path &filename, page_size size = page_size::a4);
-    ~pdf();
+    ~pdf() override;
     pdf(pdf &&) noexcept;
     pdf &operator=(pdf &&) noexcept;
 
@@ -80,22 +53,14 @@ public:
     double page_width() const;
     double page_height() const;
 
-    void draw_text(std::string_view text, const rect &pos, double size = 10, const font_spec &font = {},
-                   const color &colour = color::Black);
-    double text_width(std::string_view text, const font_spec &font = {}, double size = 10);
-    double text_x_height(const font_spec &font = {}, double size = 10);
-    double text_cap_height(const font_spec &font = {}, double size = 10);
+    double text_width(std::string_view content, const font &font = {});
+    double text_x_height(const font &font = {});
+    double text_cap_height(const font &font = {});
 
-    void draw_line(const point &from, const point &to, double width = 1, const color &colour = color::Black);
-    void draw(const rect &pos, const color &stroke, const color &fill = color::Transparent, double width = 1,
-              double radius = 0);
-    void draw(const circle &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
-    void draw(const polygon &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
-    void draw(const polygon_i &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
-    void draw(const rotated_rect &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void draw_svg(std::string_view svg, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
+    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(text, colour), draw_line()
 };
 ```
 
@@ -111,16 +76,11 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page()` | The current page, from 1. |
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
-| `draw_text(text, pos, size, font, colour)` | Writes `text` (UTF-8) on one line, its baseline along `pos.bottom()` from `pos.left()`. Throws `std::runtime_error` when no font can be found or loaded. |
-| `text_width(text, font, size)` | How far `text` advances, in points. |
-| `text_x_height(font, size)`, `text_cap_height(font, size)` | The height of a lowercase x and a capital H, in points: the font's declared value, or the glyph's own height when it doesn't declare one. |
-| `draw_line(from, to, width, colour)` | A straight line. |
-| `draw(rect, stroke, fill, width, radius)` | The rectangle's outline in `stroke`, `width` points wide, and its inside in `fill`; a transparent colour (alpha 0) leaves that part out. Corners are rounded by `radius` (at most half the shorter side) when above 0. |
-| `draw(circle, stroke, fill, width)` | A circle; a radius of 0 draws nothing. |
-| `draw(polygon, stroke, fill, width)`, `draw(polygon_i, ...)` | A closed polygon through the points; fewer than two points draw nothing. Self-intersections fill by the nonzero winding rule. |
-| `draw(rotated_rect, stroke, fill, width)` | A rectangle turned `angle` degrees about its centre, clockwise on the page: the polygon of its corners. |
+| `text_width(content, font)` | How far `content` advances in `font` (its size included), in points. |
+| `text_x_height(font)`, `text_cap_height(font)` | The height of a lowercase x and a capital H, in points: the font's declared value, or the glyph's own height when it doesn't declare one. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
+| `draw(...)`, `draw_line(...)` | From [`sc::canvas`](Reference-sc-core#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
 Colours are written as CMYK and their alpha isn't used.

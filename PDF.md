@@ -65,28 +65,29 @@ a rect by 2 on every side, `r - 2` shrinks it, and `r += sc::rect{0, 20}` moves 
 
 ## Text and fonts
 
+`sc::pdf` is an `sc::canvas` (sc-core), so text and shapes are drawn with the same calls as on an
+`sc::image`. Text is an `sc::text`: the content, where its **baseline** starts, and an `sc::font`.
+
 ```cpp
-pdf.draw_text("Invoice", {50, 50, 0, 30}, 24, sc::font_spec::bold());
-pdf.draw_text("Total due", {50, 100}, 11, {"DejaVu Serif", 400, true}, sc::color{0.6, 0, 0});
+pdf.draw(sc::text{"Invoice", {50, 80}, sc::font::bold("sans-serif", 24)});
+pdf.draw(sc::text{"Total due", {50, 100}, {"DejaVu Serif", 11, 400, true}}, sc::color{0.6, 0, 0});
 ```
 
-The text's **baseline** runs along the rect's bottom edge, from its left edge; a rect without a
-height (`{50, 100}`) puts the baseline at y = 100.
-
-A `sc::font_spec` is what fontconfig looks fonts up by: a family (a name such as `"Roboto"`, or a
-generic `"sans-serif"`, `"serif"` or `"monospace"`), a CSS weight from 100 (thin) to 900 (black)
-with 400 regular and 700 bold, italic or not, and optionally a style name (`"Condensed Bold"`).
-The default is regular sans-serif. fontconfig picks the closest installed font, so an unknown
-family still gives you something; the font is embedded in the file, subset to the characters
-used, so readers don't need it.
+An `sc::font` is a family (a name such as `"Roboto"`, or a generic `"sans-serif"`, `"serif"` or
+`"monospace"`), a size in points (default 12), a CSS weight from 100 (thin) to 900 (black) with 400
+regular and 700 bold, italic or not, and optionally a style name (`"Condensed Bold"`). sc-pdf looks
+it up with fontconfig, which picks the closest installed font, so an unknown family still gives
+you something; the font is embedded in the file, subset to the characters used, so readers don't
+need it.
 
 To lay text out, measure it:
 
 ```cpp
-const double width = pdf.text_width("Total due", {}, 11);         // advance, in points
+const sc::font body{"serif", 11};
+const double width = pdf.text_width("Total due", body);          // advance, in points
 const double right_aligned = 545 - width;
-const double x_height = pdf.text_x_height({}, 11);                // height of 'x'
-const double cap_height = pdf.text_cap_height({}, 11);            // height of 'H'
+const double x_height = pdf.text_x_height(body);                 // height of 'x'
+const double cap_height = pdf.text_cap_height(body);             // height of 'H'
 ```
 
 Text is drawn in one line: there is no wrapping. Use `text_width()` to break lines yourself.
@@ -94,17 +95,18 @@ Text is drawn in one line: there is no wrapping. Use `text_width()` to break lin
 ## Lines and shapes
 
 ```cpp
-pdf.draw_line({50, 110}, {545, 110}, 0.5);                                     // a hairline rule
+pdf.draw_line({50, 110}, {545, 110}, sc::color::Black, 0.5);                    // a hairline rule
 const sc::rect box{50, 130, 200, 80};
-pdf.draw(box, sc::color::Black);                                                 // outline only
+pdf.draw(box);                                                                   // black outline, 1 point
 pdf.draw(box, sc::color::Transparent, sc::color{0.85, 0.93, 0.98});              // filled only
 pdf.draw(box, sc::color{0.16, 0.44, 0.59}, sc::color{0.85, 0.93, 0.98}, 1.5, 8); // both, round corners
 ```
 
-`draw()` takes an sc-core geometry, then the stroke colour, the fill colour, the line width in
-points and, for a rectangle, a corner radius (limited to half the shorter side). A transparent
-colour (`sc::color::Transparent`, or any alpha of 0) leaves the stroke or the fill out. Name the
-geometry's type (`sc::rect{...}`) rather than passing a bare brace list.
+`draw()` takes an sc-core geometry, then the stroke colour (default black), the fill colour
+(default transparent), the line width in points (default 1) and, for a rectangle, a corner radius
+(limited to half the shorter side). A transparent colour (`sc::color::Transparent`, or any alpha
+of 0) leaves the stroke or the fill out. Name the geometry's type (`sc::rect{...}`) rather than
+passing a bare brace list.
 
 The other shapes work the same way:
 
@@ -115,8 +117,11 @@ pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::colo
 ```
 
 A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
-`sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too.
-Colours are `sc::color`s, written as CMYK. Their alpha is ignored: everything is opaque.
+`sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too. Circles and
+rounded corners are real curves. Colours are `sc::color`s, written as CMYK. Their alpha is
+ignored: everything is opaque.
+
+Code written against `sc::canvas &` draws on a PDF page or an image alike.
 
 ## Images and SVG
 

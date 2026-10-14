@@ -113,22 +113,36 @@ const auto pair = sc::image::side_by_side(photo.resized({320, 180}), gray);
 
 ## Drawing
 
-Drawing methods change the pixels in place (they are `const`, because they don't change the image's size or metadata). Shapes are drawn as 2-pixel outlines in blue, circles in green, and text in blue.
+An `sc::image` is an [`sc::canvas`](Reference-sc-core#canvash), so shapes and text are drawn on it
+with the same calls as on an `sc::pdf`: `draw(shape, stroke, fill, width)`, with a black 1-pixel
+outline and no fill by default. They change the pixels in place. Points are rounded to whole
+pixels and edges antialiased; colours are written opaque (as grey on a single-channel image).
 
 ```cpp
 sc::image canvas{"input.jpg"};
-canvas.rect(sc::rect{10, 10, 80, 40});                      // or canvas.draw(sc::rect{...})
-canvas.circle({50, 50}, 20);                                 // centre, radius
-canvas.text("label", {10, 24});                              // bottom-left of the text
-
-canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15});      // drawn as its polygon
-canvas.draw(sc::polygon_i{{10, 10}, {90, 10}, {90, 50}, {10, 50}});  // an sc::polygon is rounded to pixels
-canvas.draw(sc::circle{{50, 50}, 20});
-canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}});
+canvas.draw(sc::rect{10, 10, 80, 40});                                          // black outline
+canvas.draw(sc::rect{10, 10, 80, 40}, sc::color::Red, sc::color::Transparent, 2, 6);    // 2 wide, rounded
+canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15}, sc::color::Blue);
+canvas.draw(sc::polygon{{10, 10}, {90, 10}, {50, 50}}, sc::color::Black, sc::color{"gold"}); // filled too
+canvas.draw(sc::circle{{50, 50}, 20}, sc::color::Transparent, sc::color::White);         // filled only
+canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}}, sc::color::Green);
+canvas.draw(sc::text{"label", {10, 24}, {"sans-serif", 16}}, sc::color::White);         // baseline at y = 24
+canvas.draw_line({0, 0}, {100, 100}, sc::color::Red, 2);
 canvas.save("annotated.jpg");
 ```
 
-`draw()` takes any sc-core geometry that converts to `sc::polygon_i` (whole pixels: a double `sc::polygon` or a rotated rectangle is rounded), circles, rectangles, and vectors of any of these.
+Text uses OpenCV's Hershey fonts: `sans-serif` (the default) or `serif`, bold from weight 600 and
+italic, with `font.size` as the text's height in pixels; other families fall back to sans-serif.
+Rounded corners are drawn as short straight segments.
+
+The older helpers stay for quick annotations in a fixed style (2-pixel blue outlines, green
+circles, blue text); they are `const`, because they don't change the image's size or metadata:
+
+```cpp
+canvas.rect(sc::rect{10, 10, 80, 40});
+canvas.circle({50, 50}, 20);                                 // centre, radius
+canvas.text("label", {10, 24});                              // bottom-left of the text
+```
 
 ## Finding shapes
 

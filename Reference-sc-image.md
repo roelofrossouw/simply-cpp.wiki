@@ -2,7 +2,7 @@
 
 API reference for sc-image. For a task-oriented introduction see [Images](Images).
 
-Everything is in namespace `sc`. Geometry types (`point`, `point_i`, `size_i`, `rect`, `rect_i`, `rotated_rect`, `polygon`, `circle_<T>`) come from sc-core: see [Geometry](Geometry).
+Everything is in namespace `sc`. Geometry types (`point`, `point_i`, `size_i`, `rect`, `rect_i`, `rotated_rect`, `polygon`, `polygon_i`, `circle_<T>`), `canvas`, `text`, `font` and `color` come from sc-core: see [Geometry](Geometry).
 
 CMake: `find_package(sc-image CONFIG REQUIRED)`, target `sc::sc-image` (static) or `sc::sc-image-shared`.
 
@@ -206,10 +206,12 @@ Fits each external contour with its minimum-area rotated rectangle, leaving out 
 
 ```cpp
 const auto boxes = mask.find_min_area_rects(100);
-mask.draw(boxes);
+mask.draw(boxes, sc::color::Red);
 ```
 
 ### Drawing
+
+The annotation helpers draw in a fixed style (2-pixel blue outlines, green circles, blue text):
 
 ```cpp
 void text(const std::string &label, point_i pos) const;
@@ -233,28 +235,23 @@ void draw_contours(const std::vector<std::vector<point_i> > &contours) const;
 ```
 Draws contours, such as those from `find_contours()`.
 
+`class image : public canvas`: everything [`sc::canvas`](Reference-sc-core#canvash) has, in pixels:
+
 ```cpp
-void draw(const polygon &shape) const;
-void draw(const std::vector<polygon> &polygons) const;
-void draw(const std::vector<rotated_rect> &rectangles) const;
-void draw(const rect_i &box) const;      // same as rect(box)
-void draw(const sc::rect &box) const;    // same as rect(box)
-
-template<typename Geometry>
-    requires requires(const Geometry &geometry) { static_cast<polygon>(geometry); }
-void draw(const Geometry &geometry) const;
-
-template<Numeric T>
-void draw(const circle_<T> &geometry) const;
-
-template<typename Geometry>
-void draw(const std::vector<Geometry> &geometries) const;
+void draw(const rect &shape, const color &stroke = color::Black, const color &fill = color::Transparent,
+          double width = 1, double radius = 0);   // also rect_i
+void draw(const rotated_rect &shape, stroke, fill, width);
+void draw(const polygon &shape, stroke, fill, width);           // also polygon_i
+void draw(const circle &shape, stroke, fill, width);            // also circle_i
+void draw(const text &sample, const color &colour = color::Black);
+template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);
+void draw_line(const point &from, const point &to, const color &colour = color::Black, double width = 1);
 ```
-Draws sc-core geometry: polygons and anything convertible to `polygon` (such as `rotated_rect`) as outlines, rectangles exactly as `rect()` does, circles as `circle()` with the centre and radius rounded to integers, and vectors element by element.
+Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, line widths rounded (at least 1 pixel), colours opaque (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels. Drawing on an empty image does nothing.
 
 ```cpp
-canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15});
-canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}});
+mask.draw(boxes, sc::color::Red, sc::color::Transparent, 2);
+canvas.draw(sc::text{"label", {10, 24}, {"sans-serif", 16}}, sc::color::White);
 ```
 
 ### Letterboxing and stride alignment
