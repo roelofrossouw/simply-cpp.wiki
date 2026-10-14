@@ -133,6 +133,8 @@ canvas.save("annotated.jpg");
 
 Text uses OpenCV's Hershey fonts: `sans-serif` (the default) or `serif`, bold from weight 600 and
 italic, with `font.size` as the text's height in pixels; other families fall back to sans-serif.
+`text_width(text)`, `text_x_height(font)` and `text_cap_height(font)` measure in the same font, as on
+a PDF, so text can be laid out the same way on either.
 Rounded corners are drawn as short straight segments.
 
 `draw_contours()` draws `find_contours()` results as 2-pixel blue outlines.

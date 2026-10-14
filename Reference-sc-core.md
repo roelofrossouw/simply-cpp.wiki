@@ -770,6 +770,8 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 | `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. |
 | `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
 | `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
+| `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
+| `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
 | `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
 | `template<Numeric T> void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);` | A straight line; it has no fill. Also `draw(const std::vector<line_<T>> &, stroke, width)`. |
 
@@ -781,6 +783,8 @@ Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circ
 | `virtual void paint_circle(const circle &, const color &stroke, const color &fill, double width) = 0;` | |
 | `virtual void paint_line(const point &, const point &, const color &, double width) = 0;` | |
 | `virtual void paint_text(const text &, const color &) = 0;` | |
+| `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
+| `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
 | `virtual void paint_rounded_rect(const rect &, double radius, const color &stroke, const color &fill, double width);` | Defaults to a polygon with eight segments per corner. |
 
 A primitive gets a transparent stroke with width 0 when there's no outline, and is only called when something shows.
