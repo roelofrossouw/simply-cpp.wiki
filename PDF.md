@@ -105,6 +105,17 @@ pdf.draw(box, sc::color{0.16, 0.44, 0.59}, sc::color{0.85, 0.93, 0.98}, 1.5, 8);
 points and, for a rectangle, a corner radius (limited to half the shorter side). A transparent
 colour (`sc::color::Transparent`, or any alpha of 0) leaves the stroke or the fill out. Name the
 geometry's type (`sc::rect{...}`) rather than passing a bare brace list.
+
+The other shapes work the same way:
+
+```cpp
+pdf.draw(sc::circle{{110, 400}, 40}, sc::color::Black, sc::color{0.96, 0.83, 0.37}, 2);
+pdf.draw(sc::polygon{{180, 440}, {230, 360}, {280, 440}}, sc::color{0.93, 0.42, 0.3}, sc::color::Transparent, 3);
+pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::color{0.85, 0.93, 0.98});
+```
+
+A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page. An
+`sc::polygon` holds whole-number points.
 Colours are `sc::color`s, written as CMYK. Their alpha is ignored: everything is opaque.
 
 ## Images and SVG

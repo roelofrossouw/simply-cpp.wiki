@@ -15,7 +15,7 @@ For a task-oriented introduction, see the [PDF guide](PDF).
   - [pdf](#pdf)
 
 All positions are in points (1/72 inch) from the page's top-left corner, x to the right and y
-down. `rect`, `point` and `color` are sc-core's `sc::rect`, `sc::point` and `sc::color`.
+down. `rect`, `point`, `circle`, `polygon`, `rotated_rect` and `color` are sc-core's.
 
 ---
 
@@ -89,6 +89,9 @@ public:
     void draw_line(const point &from, const point &to, double width = 1, const color &colour = color::Black);
     void draw(const rect &pos, const color &stroke, const color &fill = color::Transparent, double width = 1,
               double radius = 0);
+    void draw(const circle &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
+    void draw(const polygon &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
+    void draw(const rotated_rect &shape, const color &stroke, const color &fill = color::Transparent, double width = 1);
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void draw_svg(std::string_view svg, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
@@ -112,6 +115,9 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `text_x_height(font, size)`, `text_cap_height(font, size)` | The height of a lowercase x and a capital H, in points: the font's declared value, or the glyph's own height when it doesn't declare one. |
 | `draw_line(from, to, width, colour)` | A straight line. |
 | `draw(rect, stroke, fill, width, radius)` | The rectangle's outline in `stroke`, `width` points wide, and its inside in `fill`; a transparent colour (alpha 0) leaves that part out. Corners are rounded by `radius` (at most half the shorter side) when above 0. |
+| `draw(circle, stroke, fill, width)` | A circle; a radius of 0 draws nothing. |
+| `draw(polygon, stroke, fill, width)` | A closed polygon through the points (sc-core's `polygon` holds whole-number points); fewer than two points draw nothing. Self-intersections fill by the nonzero winding rule. |
+| `draw(rotated_rect, stroke, fill, width)` | A rectangle turned `angle` degrees about its centre, clockwise on the page, with the corners worked out in doubles. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
