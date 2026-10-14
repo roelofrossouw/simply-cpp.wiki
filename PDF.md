@@ -83,11 +83,12 @@ need it.
 To lay text out, measure it:
 
 ```cpp
-const sc::font body{"serif", 11};
-const double width = pdf.text_width("Total due", body);          // advance, in points
-const double right_aligned = 545 - width;
-const double x_height = pdf.text_x_height(body);                 // height of 'x'
-const double cap_height = pdf.text_cap_height(body);             // height of 'H'
+sc::text total{"Total due", {0, 100}, {"serif", 11}};
+const double width = pdf.text_width(total);                      // advance in its font, in points
+total.position.x(545 - width);                                   // right-aligned at 545
+pdf.draw(total);
+const double x_height = pdf.text_x_height(total.font);           // height of 'x'
+const double cap_height = pdf.text_cap_height(total.font);       // height of 'H'
 ```
 
 Text is drawn in one line: there is no wrapping. Use `text_width()` to break lines yourself.

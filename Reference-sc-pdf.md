@@ -53,7 +53,7 @@ public:
     double page_width() const;
     double page_height() const;
 
-    double text_width(std::string_view content, const font &font = {});
+    double text_width(const text &sample);
     double text_x_height(const font &font = {});
     double text_cap_height(const font &font = {});
 
@@ -76,7 +76,7 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page()` | The current page, from 1. |
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
-| `text_width(content, font)` | How far `content` advances in `font` (its size included), in points. |
+| `text_width(sample)` | How far `sample` advances in its own font (size included), in points: the width it takes when drawn. |
 | `text_x_height(font)`, `text_cap_height(font)` | The height of a lowercase x and a capital H, in points: the font's declared value, or the glyph's own height when it doesn't declare one. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
