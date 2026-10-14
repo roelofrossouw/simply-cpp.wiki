@@ -764,15 +764,15 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 
 | Signature | Description |
 |---|---|
-| `void draw(const rect &shape, const color &stroke = color::Black, const color &fill = color::Transparent, double width = 1, double radius = 0);` | Outline in `stroke`, `width` wide, inside in `fill`; corners rounded with `radius` (at most half the shorter side) when above 0. Also for `rect_i`. |
-| `void draw(const rotated_rect &shape, stroke, fill, width);` | Its corner polygon. |
-| `void draw(const polygon &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. Also for `polygon_i`. |
-| `void draw(const circle &shape, stroke, fill, width);` | A radius of 0 draws nothing. Also for `circle_i`. |
+| `template<typename T> void draw(const rect_<T> &shape, const color &stroke = color::Black, const color &fill = color::Transparent, double width = 1, double radius = 0);` | Outline in `stroke`, `width` wide, inside in `fill`; corners rounded with `radius` (at most half the shorter side) when above 0. |
+| `template<Numeric T> void draw(const rotated_rect_<T> &shape, stroke, fill, width);` | Its corner polygon. |
+| `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. |
+| `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
 | `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
 | `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
 | `void draw_line(const point &from, const point &to, const color &colour = color::Black, double width = 1);` | A straight line. |
 
-A transparent colour (alpha 0, such as `color::Transparent`) leaves the stroke or fill out, as does a width of 0 for the stroke. The `draw()` calls are not virtual: they reduce every shape to a few protected primitives, which a canvas implements:
+Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. A transparent colour (alpha 0, such as `color::Transparent`) leaves the stroke or fill out, as does a width of 0 for the stroke. The `draw()` calls are not virtual: they reduce every shape to a few protected primitives, which a canvas implements:
 
 | Primitive | |
 |---|---|

@@ -238,11 +238,12 @@ Draws contours, such as those from `find_contours()`.
 `class image : public canvas`: everything [`sc::canvas`](Reference-sc-core#canvash) has, in pixels:
 
 ```cpp
-void draw(const rect &shape, const color &stroke = color::Black, const color &fill = color::Transparent,
-          double width = 1, double radius = 0);   // also rect_i
-void draw(const rotated_rect &shape, stroke, fill, width);
-void draw(const polygon &shape, stroke, fill, width);           // also polygon_i
-void draw(const circle &shape, stroke, fill, width);            // also circle_i
+// each for either flavour: rect or rect_i, circle or circle_i, ...
+void draw(const rect_<T> &shape, const color &stroke = color::Black, const color &fill = color::Transparent,
+          double width = 1, double radius = 0);
+void draw(const rotated_rect_<T> &shape, stroke, fill, width);
+void draw(const polygon_<T> &shape, stroke, fill, width);
+void draw(const circle_<T> &shape, stroke, fill, width);
 void draw(const text &sample, const color &colour = color::Black);
 template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);
 void draw_line(const point &from, const point &to, const color &colour = color::Black, double width = 1);
