@@ -36,7 +36,8 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [dual.h](#dualh) - `sc::dual` (automatic differentiation)
   - [matrix.h](#matrixh) - `sc::matrix`
 - Geometry
-  - [geometry.h](#geometryh) - aggregate geometry header
+  - [geometry.h](#geometryh) - aggregate geometry header, `sc::geometry`, `sc::shape`, `sc::group`
+  - [transform.h](#transformh) - `sc::transform`
   - [point.h](#pointh) - `sc::point`, `sc::point_i`
   - [size.h](#sizeh) - `sc::size`, `sc::size_i`
   - [rect.h](#recth) - `sc::rect`, `sc::rect_i`
@@ -67,7 +68,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
 
 Includes `<iostream>`, `<fstream>`, `<sstream>`, `<string>`, `<filesystem>` and these sc-core headers:
 
-`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h` (and through it `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
+`core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h`, `transform.h` (and through them `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`), `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h`, `percent.h`.
 
 **Not included:** `config.h` and `params.h` (they pull in nlohmann/json). Include them individually.
 
@@ -501,7 +502,7 @@ std::cout << rotate * point;
 #include <geometry.h>   // included by sc.h
 ```
 
-Includes `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `rounded_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h` and `dbscan.h`. Coordinates follow screen/image convention: y grows downwards, so `bottom()` is `top() + height()`. Angles are in degrees. See the [Geometry](Geometry) guide.
+Includes `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `rounded_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h` and `dbscan.h`, and defines `sc::geometry`, `sc::group` and `sc::shape`. Coordinates follow screen/image convention: y grows downwards, so `bottom()` is `top() + height()`. Angles are in degrees. See the [Geometry](Geometry) guide.
 
 ```cpp
 template<typename G>
@@ -510,14 +511,34 @@ concept geometry = requires(const G &shape) {
     { to_path(shape) } -> std::same_as<path>;
 };
 
-class shape {   // any one of sc-core's shapes, in doubles
+class group {    // a list of shapes that is a shape itself (since sc-core 1.11.0)
 public:
-    using value_type = std::variant<rect, rounded_rect, rotated_rect, polygon, circle, line, path>;
+    group();
+    group(std::initializer_list<shape> items);
+    explicit group(std::vector<shape> items);
+    void push_back(shape item);
+    const std::vector<shape> &items() const;
+    std::size_t size() const;  bool empty() const;  const shape &operator[](std::size_t) const;
+    const_iterator begin() const;  const_iterator end() const;
+    rect bounds() const;                         // all its shapes; empty rect when empty
+    group &apply(const transform &change);       // each shape through it, in place
+    group &flip_horizontal();                    // about the middle of its own bounds
+    group &flip_horizontal(const rect &within);  // about within's middle: across a page
+    group &flip_vertical();
+    group &flip_vertical(const rect &within);
+    bool operator==(const group &) const;
+};
+
+class shape {   // any one of sc-core's shapes, in doubles, or a group
+public:
+    using value_type = std::variant<rect, rounded_rect, rotated_rect, polygon, circle, line, path, group>;
     template<typename G> shape(G geometry);   // each of value_type's shapes
     const value_type &value() const;
     rect bounds() const;
+    bool operator==(const shape &) const;
 };
 path to_path(const shape &);
+path to_path(const group &);   // its shapes' paths, one after the other
 ```
 
 | | |
@@ -525,7 +546,38 @@ path to_path(const shape &);
 | `sc::geometry` | What every shape is (since sc-core 1.10.0): it has `bounds()`, the area it covers, and `to_path(shape)`, its outline as an `sc::path`. `rect`, `rounded_rect`, `rotated_rect`, `polygon`, `circle`, `line` and `path` are, in both flavours, and `sc::shape`; `point` and `size` aren't (they're coordinates). A type of your own is one with a `bounds()` member and a `to_path(const your_type &)` next to it (found by argument-dependent lookup). |
 | `bounds()` | Each shape's: a rect itself, a rounded rect's rect, a circle's square, a line's box, a polygon's or rotated rect's box around its corners, and a path's **exact** box: curves by where they turn, not their control points (so a drawing's real extent, as for page breaks). |
 | `to_path(shape)` | In `path.h`. Exact for straight-edged shapes; a circle and rounded corners are cubic curves (the usual quarter-circle approximation, `sc::quarter_circle`, within 0.03% of the radius); a line is open; an empty polygon or a circle of radius 0 gives an empty path. A rounded rect's radius is at most half the shorter side, as a canvas draws it. |
-| `sc::shape` | For collections of different shapes. An int shape converts on the way in: `sc::shape{sc::rect{box_i}}`. |
+| `sc::shape` | For collections of different shapes. An int shape converts on the way in: `sc::shape{sc::rect{box_i}}`. Holding a group, it nests groups. |
+| `sc::group` | Transforming or flipping it moves the whole: each shape is mirrored in place and moved to the other side. See [Groups](Geometry#groups). |
+
+---
+
+## transform.h
+
+```cpp
+#include <transform.h>   // included by sc.h; since sc-core 1.11.0
+```
+
+### `class sc::transform`
+
+An affine transform, SVG's `matrix(a b c d e f)`: x' = a x + c y + e, y' = b x + d y + f. y down, so positive rotations turn clockwise on screen. Default: the identity.
+
+| Signature | Description |
+|---|---|
+| `transform(double a, double b, double c, double d, double e, double f);` | The matrix itself. |
+| `static transform translate(double dx, double dy);` `translate(const point &by);` | Moved. |
+| `static transform scale(double sx, double sy, const point &about = {});` `scale(double factor, const point &about = {});` | Scaled about a point. |
+| `static transform rotate(double degrees, const point &about = {});` | Turned clockwise (on screen) about a point. |
+| `static transform flip_horizontal(double axis_x = 0);` `flip_vertical(double axis_y = 0);` | Mirrored about the line x = axis_x (left to right) or y = axis_y (top to bottom). |
+| `transform then(const transform &next) const;` | This, then `next`. |
+| `double a() const;` ... `f() const;` | The entries. |
+| `double scale_factor() const;` | How much it scales lengths: the square root of the area scale. |
+| `bool conformal() const;` | Moves, rotations, mirrors and even scales only: circles stay circles. |
+| `bool keeps_axes() const;` | Axis-aligned rectangles stay axis-aligned (no rotation but quarter turns, no shear). |
+| `point apply(const point &) const;` `line apply(const line &)`, `polygon apply(const polygon &)`, `path apply(const path &)` | Always the same kind. |
+| `shape apply(const rect &)`, `apply(const rounded_rect &)`, `apply(const rotated_rect &)`, `apply(const circle &)` | The same kind when the transform allows it, else the exact shape it became: see the table in [Transforms](Geometry#transforms). |
+| `shape apply(const shape &) const;` `group apply(const group &) const;` | Each shape as above. |
+| `template<geometry G> path apply(const G &) const;` | Any other geometry, as its path. Int flavours (`rect_i`, ...) are taken in doubles. |
+| `bool operator==(const transform &) const;` | |
 
 ---
 
@@ -732,7 +784,8 @@ A shape of straight lines and cubic Bezier curves: one or more subpaths, each st
 | `enum class kind { move, line, cubic, close };` `struct step { kind type; point to; point first, second; };` | One step; a cubic's control points are `first` and `second`. |
 | `path &move_to(const point &);` `line_to(const point &);` `cubic_to(const point &first, const point &second, const point &to);` `close();` | Chainable. A path starts with a move; `close()` twice is once. |
 | `const std::vector<step> &steps() const;` `bool empty() const;` | |
-| `rect bounds() const;` | Every point's bounding box, control points included. |
+| `path &append(const path &other);` | Adds `other`'s subpaths after this one's. |
+| `rect bounds() const;` | Exact: every point it passes through, curves by where they turn (not their control points). |
 | `path transformed(double scale_x, double scale_y, const point &offset = {}) const;` | Scaled about the origin, then moved. |
 | `std::vector<outline> flattened(double tolerance = 0.25) const;` | Each subpath as `{polygon points, bool closed}`, curves cut into segments no more than `tolerance` off. |
 

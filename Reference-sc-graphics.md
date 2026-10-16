@@ -256,6 +256,7 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 |---|---|
 | `void draw(const path &shape, look);` | A path of lines and curves; open subpaths are only stroked. |
 | `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
+| `void draw(const group &shapes, const sc::appearance &look = {});` | Each of the group's shapes as itself (nested groups too), in this appearance. |
 | `void draw(const shape &held, const sc::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
 | `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own strokes and fills, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
 | `virtual void paint_path(const path &, const sc::appearance &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |

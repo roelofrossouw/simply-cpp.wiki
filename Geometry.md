@@ -206,6 +206,59 @@ for (const auto &mark: marks) canvas.draw(mark, sc::color::Red);   // each as it
 is a geometry too with a `bounds()` member and a `to_path()` next to it, and a canvas then draws
 it like the others (see [Graphics](Graphics)).
 
+## Groups
+
+An `sc::group` is a list of shapes that is a shape itself: its `bounds()` cover them all, its path
+is theirs one after the other, and it can go into an `sc::shape`, so groups nest (as SVG's `<g>`).
+Transforming or flipping a group moves it as a whole: each shape is mirrored in place *and* moved
+to the other side.
+
+```cpp
+sc::group marks{sc::rect{10, 10, 20, 20}, sc::circle{{100, 50}, 10}};
+marks.bounds();                                  // 10, 10, 100 x 50: both
+marks.flip_horizontal();                         // about its own middle: stays put, mirrored
+marks.flip_horizontal(sc::rect{0, 0, 595, 842}); // across an A4 page: left margin to right margin
+marks.flip_vertical(page);                       // top to bottom, the same way
+marks.apply(sc::transform::scale(0.5, page.center()));
+canvas.draw(marks, sc::color::Red);              // each shape as itself
+```
+
+It's a read-only container (`size()`, `empty()`, `[]`, `begin()`/`end()`, `items()`) plus
+`push_back()`. An empty group's bounds are an empty rect.
+
+## Transforms
+
+`sc::transform` (`transform.h`) is an affine transform, SVG's `matrix(a b c d e f)`:
+x' = a x + c y + e, y' = b x + d y + f. Build one from the named steps and chain them with
+`then()`:
+
+```cpp
+#include <transform.h>   // included by sc.h
+
+sc::transform::translate(10, 0);
+sc::transform::scale(2);                     // or scale(sx, sy), about a point: scale(2, centre)
+sc::transform::rotate(30, {50, 50});         // degrees, clockwise on screen (y down), about a point
+sc::transform::flip_horizontal(297.5);       // mirrored about the line x = 297.5
+sc::transform::flip_vertical(421);
+const auto t = sc::transform::rotate(30).then(sc::transform::translate(10, 0));   // turn, then move
+t.apply(sc::point{1, 0});
+```
+
+`apply()` keeps a shape's kind wherever the transform allows, and otherwise gives the exact
+shape it became:
+
+| Shape | Stays itself when | Otherwise |
+|---|---|---|
+| `line`, `polygon`, `path` | always (a path's curves exactly) | |
+| `rect` | moved, scaled, flipped or turned by quarter turns (`keeps_axes()`) | a `rotated_rect` when turned (`conformal()`), else a `polygon` (sheared) |
+| `rounded_rect` | `keeps_axes()` and `conformal()` (the radius scales) | a `path` |
+| `rotated_rect` | `conformal()`: moved, turned, flipped, scaled evenly | a `polygon` |
+| `circle` | `conformal()` (the radius scales) | a `path` (an ellipse) |
+| `sc::shape`, `sc::group` | each shape as above | |
+
+The shapes that can change kind come back as an `sc::shape`; lines, polygons, paths and groups
+come back as themselves. `scale_factor()` says how much it scales lengths (for stroke widths).
+
 ## DBSCAN clustering
 
 `sc::dbscan` clusters numbers by density. Each value gets a cluster label counting from 0, or -1 for noise (too few neighbours). `minimum_neighbors` counts the value itself.
