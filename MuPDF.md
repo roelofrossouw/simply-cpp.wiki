@@ -98,7 +98,7 @@ in the [PDF guide](PDF) applies, with this class:
 sc::mupdf::writer pdf{"hello.pdf"};                      // A4; or sc::page_size::a3, sc::orientation::landscape
 pdf.draw(sc::text{"Hello, PDF", {72, 72}, sc::font::bold("sans-serif", 24)});
 pdf.draw(sc::rounded_rect{sc::rect{72, 100, 200, 80}, 8}, {sc::color::Black, sc::color{0.9, 0.95, 1}});
-pdf.draw(sc::svg::load("logo.svg"), sc::rect{300, 100, 100, 100});
+pdf.draw(sc::drawing::load_svg("logo.svg"), sc::rect{300, 100, 100, 100});
 pdf.draw_image("photo.jpg", {72, 200, 300, 200});
 pdf.add_link("https://example.com", {72, 50, 120, 25});
 pdf.new_page();

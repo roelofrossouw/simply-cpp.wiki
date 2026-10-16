@@ -1,6 +1,6 @@
 # sc-graphics reference
 
-Headers: `<canvas.h>`, `<font.h>`, `<text.h>`, `<path.h>`, `<svg.h>` · Namespace: `sc` · CMake:
+Headers: `<canvas.h>`, `<drawing.h>`, `<font.h>`, `<text.h>`, `<paint.h>`, `<page.h>` · Namespace: `sc` · CMake:
 `find_package(sc-graphics CONFIG REQUIRED)`, target `sc::sc-graphics` (static) or
 `sc::sc-graphics-shared` · Packages: `simply-cpp-graphics`, `simply-cpp-graphics-dev`
 
@@ -16,14 +16,14 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
 - [page.h](#pageh) - `sc::page_size`, `sc::orientation`, `sc::page_dimensions`, `sc::page_size_from`
-- [svg.h](#svgh) - `sc::svg`
+- [drawing.h](#drawingh) - `sc::drawing`, `sc::drawable`, `sc::label`
 
 ---
 
 ## canvas.h
 
 ```cpp
-#include <canvas.h>   // also brings font.h, text.h, paint.h and svg.h, and sc-core's geometry (path.h too)
+#include <canvas.h>   // also brings font.h, text.h, paint.h and drawing.h, and sc-core's geometry and transform.h
 ```
 
 ### `struct sc::font`
@@ -258,27 +258,64 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 | `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
 | `void draw(const group &shapes, const sc::appearance &look = {});` | Each of the group's shapes as itself (nested groups too), in this appearance. |
 | `void draw(const shape &held, const sc::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
-| `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own strokes and fills, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
+| `void draw(const drawing &picture);` | A drawing's items at its own coordinates, each in its clip. |
+| `void draw(const drawing &picture, const rect &position);` | A drawing scaled to fit `position` with its aspect ratio kept and centred: its page (its bounds without one), outlines and text scaled with it. SVG is drawn so: `draw(sc::drawing::load_svg("logo.svg"), box)`. |
 | `virtual void paint_path(const path &, const sc::appearance &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
 | `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path (by the nonzero rule) until the matching `pop_clip()`. By default a canvas doesn't clip. |
 
 ---
 
 
-## svg.h
-
-### `class sc::svg`
-
-An SVG drawing read into what a canvas draws: paths with their fill, stroke and width, in the drawing's own units, its viewBox at the origin, y down. It reads paths, the basic shapes (`rect` with `rx`/`ry`, `circle`, `polygon`, `line`), groups, `transform`s, clip paths (on paths, shapes and `<use>`), `<defs>`/`<use>` and flat `fill`/`stroke` colours, including `fill-rule="evenodd"`. Not gradients, patterns, `<text>`, filters, opacity, CSS, or stroke caps and joins.
-
-| Signature | Description |
-|---|---|
-| `explicit svg(std::string_view text);` | **Throws** `std::runtime_error` for bad XML or a root that isn't `<svg>`. |
-| `static svg load(const std::filesystem::path &file);` | **Throws** `std::runtime_error` when the file can't be read or isn't SVG. |
-| `double width() const;` `double height() const;` | Its size, from `width`/`height` or the viewBox. |
-| `const std::vector<element> &elements() const;` | `struct element { path shape; sc::appearance appearance = appearance::none(); std::optional<path> clip; };` An SVG `fill-rule="evenodd"` becomes the fill's rule; a part that isn't visible isn't painted. |
+## drawing.h
 
 ```cpp
-const auto logo = sc::svg::load("logo.svg");
-page.draw(logo, sc::rect{50, 50, 200, 100});   // on an sc::pdf, an sc::image, any canvas
+#include <drawing.h>   // included by canvas.h; since sc-graphics 5.0.0, replacing svg.h's sc::svg
 ```
+
+```cpp
+struct drawable {                 // a shape and how it looks
+    sc::shape shape;
+    sc::appearance appearance;
+    std::optional<path> clip;     // limits what's painted to inside it
+    rect bounds() const;          // the shape's, within the clip's
+};
+
+struct label {                    // a line of text and its fill
+    sc::text text;
+    sc::fill fill;                // black by default
+    std::optional<path> clip;
+    rect bounds() const;          // by its font: its advance, ascender to descender
+};
+
+class drawing : public canvas {
+public:
+    using item = std::variant<drawable, label>;
+    drawing();                                    // no page: its bounds() stand in for one
+    explicit drawing(sc::size page);              // a page from the origin, in its own units
+    static drawing from_svg(std::string_view svg);
+    static drawing load_svg(const std::filesystem::path &file);
+    std::string to_svg() const;
+    void save_svg(const std::filesystem::path &file) const;
+    sc::size page() const;  void page(const sc::size &);
+    void add(sc::shape shape, sc::appearance look = {}, std::optional<path> clip = {});
+    void add(sc::text text, sc::fill fill = black, std::optional<path> clip = {});
+    void add(item thing);
+    const std::vector<item> &items() const;  std::size_t size() const;  bool empty() const;  void clear();
+    rect bounds() const;
+    drawing &apply(const transform &change);
+    drawing &flip_horizontal();                   // about its page's middle (its bounds' without one)
+    drawing &flip_vertical();
+    bool operator==(const drawing &) const;
+    // and everything sc::canvas has: drawing on it records what's drawn
+};
+```
+
+| | |
+|---|---|
+| `from_svg()`, `load_svg()` | Read SVG: paths (arcs included), `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `<text>` (and its `<tspan>`s' text), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours, `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, `text-anchor`, font properties and `style="..."`. Shapes keep their kind where their transform allows; a mask is read as a clip of its shapes. Not read: gradients (a fallback colour is), patterns, markers, filters, CSS stylesheets. The page is the viewBox (moved to the origin) or `width`/`height`. **Throw** `std::runtime_error` for bad XML, a root that isn't `<svg>`, or a file that can't be read. |
+| `to_svg()`, `save_svg()` | Each shape as its own element (a `rotated_rect` as a rotated `<rect>`, a group as `<g>`), labels as `<text>`, clips as `<clipPath>`s, colours with their opacity. Read back, a drawing is the same but for a group, which comes back as its shapes. Without a page, one from the origin to what's drawn. `save_svg()` **throws** `std::runtime_error` when it can't write. |
+| `add()` | Adds a shape as it is: drawing it through the canvas calls instead records what the primitives get (a rect as a polygon). |
+| `bounds()` | Its items' bounds together; an empty rect when it has none. |
+| `apply()` | Shapes and clips through the transform (kinds kept where they can be), outline widths and font sizes scaled by its `scale_factor()`, and each label moved to where its box lands (its glyphs aren't mirrored or turned). The page stays. |
+| `flip_horizontal()`, `flip_vertical()` | The whole drawing mirrored across its page. |
+| As a canvas | Each primitive drawn on it is added, inside the innermost clip pushed; text is measured by the font's own measurements (font.h), as sc-pdf and sc-mupdf measure it. |

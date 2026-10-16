@@ -119,20 +119,58 @@ const auto lines = sc::wrap(text, sc::font{"serif", 11}, 495);   // just the lin
 
 There's no kerning yet: the engines draw none either, so measured and drawn widths agree.
 
-## Paths and SVG
+## Paths, drawings and SVG
 
-An `sc::path` (sc-core's [geometry](Geometry#paths)) is lines and cubic curves; `sc::svg` reads SVG into paths with their strokes and fills.
+An `sc::path` (sc-core's [geometry](Geometry#paths)) is lines and cubic curves.
 
 ```cpp
 sc::path arrow;
 arrow.move_to({0, 0}).line_to({40, 0}).cubic_to({50, 0}, {50, 10}, {40, 10}).close();
 on.draw(arrow, {sc::color::Black, sc::color{"gold"}});
 
-on.draw(sc::svg::load("logo.svg"), sc::rect{50, 50, 200, 100});   // fitted and centred
+on.draw(sc::drawing::load_svg("logo.svg"), sc::rect{50, 50, 200, 100});   // fitted and centred
 ```
 
 A PDF keeps curves and SVG as vectors, with clip paths; an image draws them as short straight
 segments and doesn't clip.
+
+An `sc::drawing` (`drawing.h`, which `canvas.h` includes) is a picture as data: a page size and the
+things on it, in order. Each is an `sc::drawable`, a shape (any [`sc::shape`](Geometry#shapes-in-general),
+groups included) with its appearance, or an `sc::label`, a line of text with its fill; either can
+be clipped. Build one with `add()` or read it from SVG, change it as a whole, draw it on any canvas,
+and write it out as SVG:
+
+```cpp
+sc::drawing badge{{200, 100}};                                       // its page, in its own units
+badge.add(sc::rounded_rect{sc::rect{0, 0, 200, 100}, 12}, sc::appearance::filled(sc::color{"steelblue"}));
+badge.add(sc::text{"simply-cpp", {20, 60}, sc::font::bold("sans-serif", 24)}, sc::color::White);
+badge.bounds();                                // what's on it: labels by their font's measurements
+badge.flip_horizontal();                       // mirrored across its page, shapes moved and mirrored
+badge.apply(sc::transform::rotate(90, {100, 50}));   // any sc::transform: outlines and text scale with it
+pdf.draw(badge);                               // at its own coordinates
+pdf.draw(badge, sc::rect{50, 50, 100, 50});    // fitted into the box, centred
+badge.save_svg("badge.svg");                   // or to_svg()
+```
+
+Moving a label puts its text where its box lands: a flipped label reads the same way, at the
+mirrored place; its glyphs aren't mirrored or turned.
+
+**SVG.** `sc::drawing::from_svg(text)` and `load_svg(file)` read paths (arcs included), the basic
+shapes (`rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`), `<text>` (with its `<tspan>`s'
+text, font and `text-anchor`), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours
+with `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, and `style="..."`. Shapes keep their
+kind where their transform allows (see [Transforms](Geometry#transforms)): a moved `<rect>` is an
+`sc::rect`, a turned one an `sc::rotated_rect`. A mask is read as a clip of its shapes, as icon
+exports use masks. Not read: gradients (a fallback colour is), patterns, markers, filters and CSS
+stylesheets. The page is the viewBox, moved to the origin, or else `width` and `height`.
+`to_svg()` writes each shape as its own element (a rotated rect as a rotated `<rect>`, a group as a
+`<g>`, labels as `<text>`, clips as `<clipPath>`), so a drawing reads back as it was, except that a
+group comes back as its shapes.
+
+**Recording.** A drawing is a canvas too: drawing on it records what's drawn, as the primitives get
+it (a rect as a polygon, a circle as a circle), inside the innermost clip. So code written against
+`sc::canvas &` can draw a page once into a drawing, which is then measured (`bounds()` for a page
+break), flipped, saved, or replayed onto a PDF or an image.
 
 ## Writing an engine
 

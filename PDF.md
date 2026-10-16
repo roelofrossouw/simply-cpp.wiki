@@ -160,12 +160,13 @@ Code written against `sc::canvas &` draws on a PDF page or an image alike.
 
 ```cpp
 pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG, PNG or TIFF
-pdf.draw(sc::svg{svg_text}, sc::rect{50, 230, 100, 100});      // SVG text; sc::svg::load(file) reads a file
+pdf.draw(sc::drawing::from_svg(svg_text), sc::rect{50, 230, 100, 100});      // SVG text; sc::drawing::load_svg(file) reads a file
 ```
 
 Both are scaled to fit the rect with their aspect ratio kept, and centred in it. SVG becomes
-vector graphics, so it stays sharp at any zoom. sc-graphics' `sc::svg` reads paths, `rect` (with `rx`/`ry`), `circle`, `polygon`, groups, `transform`s,
-clip paths, `<defs>`/`<use>`, and flat `fill`/`stroke` colours, which covers icons and logos.
+vector graphics, so it stays sharp at any zoom. sc-graphics' [`sc::drawing`](Graphics#paths-drawings-and-svg)
+reads paths, the basic shapes, text, groups, `transform`s, clip paths, `<defs>`/`<use>`, and flat
+colours with opacity, which covers icons and logos; a drawing built in code draws the same way.
 
 ## Pages and links
 
@@ -187,7 +188,7 @@ destructor closes an unclosed file too, but can only print a failure, so call `c
 want to know.
 
 Other mistakes throw as they happen: the constructor when the file can't be created
-(`std::runtime_error`), `draw_image()` for a file that isn't an image, `sc::svg` for text that
+(`std::runtime_error`), `draw_image()` for a file that isn't an image, `sc::drawing::from_svg()` for text that
 isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)` throws
 `std::out_of_range`.
 
