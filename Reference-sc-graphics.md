@@ -12,6 +12,8 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 ## Contents
 
 - [canvas.h](#canvash) - `sc::font`, `sc::text`, `sc::canvas`
+- [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
+- [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
 - [path.h](#pathh) - `sc::path`
 - [svg.h](#svgh) - `sc::svg`
 
@@ -33,11 +35,26 @@ struct font {
     bool italic = false;
     std::string style;
     static font bold(std::string family = "sans-serif", double size = 12);
+    std::optional<font_face> face() const;
+    bool available() const;
+    double width(std::string_view text) const;
+    double ascender() const;
+    double descender() const;
+    double line_height() const;
+    double x_height() const;
+    double cap_height() const;
     auto operator<=>(const font &) const = default;
 };
 ```
 
 A typeface and size. `family` is a name or a generic `"sans-serif"`, `"serif"` or `"monospace"`; `size` is the em size in the canvas's units (points on a PDF, pixels on an image); `weight` is a CSS weight (400 regular, 700 bold); `style` is a style name that wins over weight and italic where the canvas can use it. A canvas picks the closest font it has. `sc::font{"serif", 14}`, `sc::font::bold("sans-serif", 24)`.
+
+| Member | Description |
+|---|---|
+| `face()` | The installed face closest to it (fontconfig: a substitute family when this one isn't installed); empty when no font is installed. Found once per family, weight, slant and style, and kept. |
+| `available()` | Whether its family is installed, rather than substituted; a generic family is available when any font is. |
+| `width(text)` | How far `text` (UTF-8) advances in its face at its size: the glyphs' advances, no kerning. 0 without a face. |
+| `ascender()`, `descender()`, `line_height()`, `x_height()`, `cap_height()` | Its face's metrics at its size (ascender and descender both positive). |
 
 ### `struct sc::text`
 
@@ -62,6 +79,7 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 | `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. |
 | `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
 | `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
+| `std::string draw(const paragraph &text, const color &colour = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
 | `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
 | `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
 | `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
@@ -87,6 +105,61 @@ void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
     on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
 }
 ```
+
+---
+
+## typeface.h, font_face.h
+
+```cpp
+#include <font.h>   // brings both
+```
+
+### `class sc::typeface`
+
+A family (DejaVu Sans, Roboto) with every installed style of it, found through fontconfig (scalable fonts only). Generic names aren't typefaces: an `sc::font` resolves them to one.
+
+| Signature | Description |
+|---|---|
+| `static std::optional<typeface> find(std::string_view name);` | The installed typeface of that name, ignoring case; empty when there's none. |
+| `static std::vector<typeface> installed();` | Every installed typeface. |
+| `const std::string &name() const;` | Its name. |
+| `std::vector<font_face> faces() const;` | Its styles, upright ones first, each from light to heavy. |
+| `std::optional<font_face> face(int weight = 400, bool italic = false, std::string_view style = {}) const;` | The style closest to a CSS weight, slant and style name. |
+
+### `class sc::font_face`
+
+One style of a typeface in one file. A cheap handle: the file is read (by FreeType, per thread) only when it's measured.
+
+| Signature | Description |
+|---|---|
+| `sc::typeface typeface() const;` | Its family. |
+| `const std::string &family() const;`, `style() const;` | Its family's and style's names ("Bold Oblique"). |
+| `int weight() const;`, `bool italic() const;` | Its own CSS weight and slant. |
+| `const std::string &file() const;`, `int index() const;` | The file, and the face's index in it (a `.ttc` holds several). |
+| `double ascender(double size) const;` ... `cap_height(double size)` | Its metrics at `size`; 0 when the file can't be read as a font. |
+| `double width(std::string_view text, double size) const;` | How far `text` advances at `size`: the glyphs' advances, no kerning. |
+| `bool covers(std::string_view text) const;` | Whether it has a glyph for every character. |
+
+---
+
+## paragraph.h
+
+```cpp
+enum class align { left, center, right, justify };
+
+struct paragraph {
+    std::string content;    // UTF-8; a newline starts a new line
+    rect area;
+    sc::font font;
+    sc::align align = sc::align::left;
+    double line_spacing = 1.2;
+};
+
+std::vector<std::string> wrap(std::string_view content, double width, const std::function<double(std::string_view)> &measure);
+std::vector<std::string> wrap(std::string_view content, const font &font, double width);
+```
+
+`wrap` breaks `content` into lines at most `width` wide by `measure` (or by `font.width()`): at spaces (dropped there) and newlines, splitting a word wider than the line between characters. With a width of 0 or less, only newlines break lines. Paragraphs are drawn with `canvas::draw(paragraph, colour)` (see [canvas](#class-sccanvas)).
 
 ---
 

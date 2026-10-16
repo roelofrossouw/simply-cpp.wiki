@@ -12,6 +12,8 @@ Every declaration is listed in the [sc-graphics reference](Reference-sc-graphics
 - [Install](#install)
 - [Shapes](#shapes)
 - [Text](#text)
+- [Installed fonts](#installed-fonts)
+- [Paragraphs](#paragraphs)
 - [Paths and SVG](#paths-and-svg)
 - [Writing an engine](#writing-an-engine)
 
@@ -62,6 +64,53 @@ title.position.x((page_width - on.text_width(title)) / 2);   // centred
 on.draw(title, sc::color{0.2, 0.2, 0.6});
 const double x = on.text_x_height(title.font), cap = on.text_cap_height(title.font);
 ```
+
+## Installed fonts
+
+Fonts come in three levels, found through fontconfig and read with FreeType:
+
+| | What it is | Example |
+|---|---|---|
+| `sc::typeface` | A family, with every installed style of it, usually in several files | DejaVu Sans |
+| `sc::font_face` | One style of it, in one file | DejaVu Sans Bold, `DejaVuSans-Bold.ttf` |
+| `sc::font` | A face at a size: what text is drawn and measured in | DejaVu Sans Bold at 12 pt |
+
+An `sc::font` stays what you ask for. `face()` finds the installed face closest to it, and its
+measurements are that face at the font's size. sc-pdf and sc-mupdf draw with the same files, so
+these are their widths too (sc-image draws OpenCV's own fonts: measure those with `text_width()`).
+
+```cpp
+const sc::font body{"serif", 11};
+sc::font{"Roboto", 11}.available();     // false where Roboto isn't installed: fontconfig would substitute
+body.width("Total due");                // the glyphs' advances, no kerning, at 11
+body.ascender(); body.descender(); body.line_height(); body.x_height(); body.cap_height();
+
+const auto face = body.face();          // the closest installed face: DejaVu Serif Book on Ubuntu
+face->file(); face->style(); face->weight();
+face->typeface().faces();               // every style of the family
+face->typeface().face(700);             // the closest to bold
+sc::typeface::find("DejaVu Sans");      // empty when it isn't installed
+sc::typeface::installed();              // every family on the machine
+```
+
+## Paragraphs
+
+`canvas.draw(sc::paragraph)` wraps text into a rectangle: lines break at spaces and newlines, a
+word wider than the line is split, and the lines are aligned left, right, centred or justified
+(every line of a paragraph but its last), `line_spacing` x the size apart, the first baseline the
+font's ascender below the top. It measures with that canvas's `text_width()`, so the lines fit
+as that engine draws them, and returns the text that didn't fit the rectangle's height:
+
+```cpp
+auto rest = pdf.draw(sc::paragraph{text, {50, 100, 495, 690}, {"serif", 11}, sc::align::justify});
+while (!rest.empty()) {
+    pdf.new_page();
+    rest = pdf.draw(sc::paragraph{rest, {50, 50, 495, 740}, {"serif", 11}, sc::align::justify});
+}
+const auto lines = sc::wrap(text, sc::font{"serif", 11}, 495);   // just the lines, by the font's widths
+```
+
+There's no kerning yet: the engines draw none either, so measured and drawn widths agree.
 
 ## Paths and SVG
 
