@@ -1,8 +1,9 @@
 # Graphics
 
 `sc-graphics` is simply-cpp's drawing interface. `sc::canvas` has the calls; engines implement it:
-[sc-image](Images)'s `sc::image` draws with OpenCV in pixels, and [sc-pdf](PDF)'s `sc::pdf` draws
-vectors in points. Code written against `sc::canvas &` draws on either.
+[sc-image](Images)'s `sc::image` draws with OpenCV in pixels, and [sc-pdf](PDF)'s `sc::pdf` and
+[sc-mupdf](MuPDF)'s `sc::mupdf::writer` draw vectors in points (two PDF engines, picked by
+licence: see [PDF engines](PDF-Engines)). Code written against `sc::canvas &` draws on any of them.
 
 Every declaration is listed in the [sc-graphics reference](Reference-sc-graphics).
 

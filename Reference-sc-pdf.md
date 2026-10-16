@@ -1,8 +1,10 @@
 # sc-pdf reference
 
-Headers: `<pdf.h>`, `<font_spec.h>` · Namespace: `sc` · CMake:
+Headers: `<pdf.h>` · Namespace: `sc` · CMake:
 `find_package(sc-pdf CONFIG REQUIRED)`, target `sc::sc-pdf` (static) or `sc::sc-pdf-shared` ·
-Packages: `simply-cpp-pdf`, `simply-cpp-pdf-dev` (and `simply-cpp-pdfhummus`, which they pull in)
+Packages: `simply-cpp-pdf`, `simply-cpp-pdf-dev` (and `simply-cpp-pdfhummus`, which they pull in) ·
+Licence: Apache-2.0 ([sc-mupdf](Reference-sc-mupdf) has the same calls on MuPDF, plus reading, under the AGPL; see
+[PDF engines](PDF-Engines))
 
 For a task-oriented introduction, see the [PDF guide](PDF).
 
@@ -54,9 +56,8 @@ public:
     double page_height() const;
 
     void draw_image(const std::filesystem::path &filename, const rect &pos);
-    void draw_svg(std::string_view svg, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(line, stroke, width), draw(text, colour),
+    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(line, stroke, width), draw(text, colour), draw(svg, rect),
     // text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```
@@ -74,7 +75,6 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
-| `draw_svg(svg, pos)` | SVG text as vector graphics, scaled to fit `pos` and centred. Throws `std::runtime_error` when it isn't SVG (bad XML, or the root isn't `<svg>`) or has no size. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
 | `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
 | `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |

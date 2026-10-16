@@ -6,6 +6,10 @@ you like), JPEG/PNG/TIFF images, SVG drawings as vector graphics, and links. It'
 work in points from the top-left corner of the page, with sc-core's `sc::rect`, `sc::point` and
 `sc::color`.
 
+> **Apache-2.0**, so it can go into programs under any licence. [sc-mupdf](MuPDF) writes PDFs
+> with the same calls on MuPDF and can also read, search and render them, but it's **AGPL-3.0**,
+> a stricter licence. See [PDF engines](PDF-Engines).
+
 Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
 
 ## Contents
@@ -47,7 +51,7 @@ target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or sc::sc-pdf (static
 
 int main() {
     sc::pdf pdf{"hello.pdf"};                       // A4, one page
-    pdf.draw_text("Hello, PDF", {72, 72}, 24);      // 24 point text, baseline 1 inch from the top
+    pdf.draw(sc::text{"Hello, PDF", {72, 72}, {"sans-serif", 24}});   // baseline 1 inch from the top
     pdf.close();
 }
 ```
@@ -65,7 +69,7 @@ a rect by 2 on every side, `r - 2` shrinks it, and `r += sc::rect{0, 20}` moves 
 
 ## Text and fonts
 
-`sc::pdf` is an `sc::canvas` (sc-core), so text and shapes are drawn with the same calls as on an
+`sc::pdf` is an `sc::canvas` ([sc-graphics](Graphics)), so text and shapes are drawn with the same calls as on an
 `sc::image`. Text is an `sc::text`: the content, where its **baseline** starts, and an `sc::font`.
 
 ```cpp
@@ -127,12 +131,12 @@ Code written against `sc::canvas &` draws on a PDF page or an image alike.
 ## Images and SVG
 
 ```cpp
-pdf.draw_image("logo.png", {400, 40, 150, 60});   // JPEG, PNG or TIFF
-pdf.draw_svg(svg_text, {50, 230, 100, 100});      // SVG text, not a file name
+pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG, PNG or TIFF
+pdf.draw(sc::svg{svg_text}, sc::rect{50, 230, 100, 100});      // SVG text; sc::svg::load(file) reads a file
 ```
 
 Both are scaled to fit the rect with their aspect ratio kept, and centred in it. SVG becomes
-vector graphics, so it stays sharp at any zoom. sc-pdf reads paths, `rect` (with `rx`/`ry`), `circle`, `polygon`, groups, `transform`s,
+vector graphics, so it stays sharp at any zoom. sc-graphics' `sc::svg` reads paths, `rect` (with `rx`/`ry`), `circle`, `polygon`, groups, `transform`s,
 clip paths, `<defs>`/`<use>`, and flat `fill`/`stroke` colours, which covers icons and logos.
 
 ## Pages and links
@@ -140,7 +144,7 @@ clip paths, `<defs>`/`<use>`, and flat `fill`/`stroke` colours, which covers ico
 ```cpp
 pdf.new_page();                  // adds a page and makes it current
 pdf.set_page(1);                 // back to the first page; set_page(5) adds pages up to 5
-pdf.draw_text("Page 1 of " + std::to_string(pdf.page_count()), {50, 820}, 8);
+pdf.draw(sc::text{"Page 1 of " + std::to_string(pdf.page_count()), {50, 820}, {"sans-serif", 8}});
 pdf.add_link("https://example.com", {50, 30, 120, 25});   // on the current page
 ```
 
@@ -155,7 +159,7 @@ destructor closes an unclosed file too, but can only print a failure, so call `c
 want to know.
 
 Other mistakes throw as they happen: the constructor when the file can't be created
-(`std::runtime_error`), `draw_image()` for a file that isn't an image, `draw_svg()` for text that
+(`std::runtime_error`), `draw_image()` for a file that isn't an image, `sc::svg` for text that
 isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)` throws
 `std::out_of_range`.
 
@@ -173,6 +177,8 @@ The tests (`tests/pdf.cpp`) write PDFs into the temporary directory and check th
 counts and sizes, links, embedded fonts, images and SVG forms, measurements, and the errors.
 
 ## Caveats
+
+- Writes only. To read, search or render PDFs, see [sc-mupdf](MuPDF) (AGPL-3.0).
 
 - No text wrapping, alignment or kerning helpers beyond `text_width()`.
 - SVG: no gradients, patterns, `<text>`, filters, opacity or CSS stylesheets.

@@ -16,7 +16,9 @@
 - [AI](AI)
 - [REST server](REST-Server)
 - [Teltonika](Teltonika)
+- [PDF engines](PDF-Engines)
 - [PDF](PDF)
+- [MuPDF](MuPDF)
 
 **Reference**
 - [sc-core](Reference-sc-core)
@@ -29,3 +31,4 @@
 - [sc-rest-server](Reference-sc-rest-server)
 - [sc-teltonika](Reference-sc-teltonika)
 - [sc-pdf](Reference-sc-pdf)
+- [sc-mupdf](Reference-sc-mupdf)

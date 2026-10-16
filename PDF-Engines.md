@@ -1,0 +1,57 @@
+# PDF engines: choose by licence
+
+simply-cpp writes PDFs with one set of calls and two engines. Both are an
+[`sc::canvas`](Graphics): the same `draw()` calls for text, shapes, SVG and images, the same
+`new_page()`, `set_page()`, `draw_image()`, `add_link()` and `close()`. Which one you link
+decides the licence your program has to live under, so pick the engine for the licence you want.
+
+| | [sc-pdf](PDF) | [sc-mupdf](MuPDF) |
+|---|---|---|
+| Engine | [PDFHummus](https://github.com/galkahana/PDF-Writer) | [MuPDF](https://mupdf.com/) |
+| **Licence** | **Apache-2.0**: permissive. Use it in closed-source and commercial programs; keep the notices. | **AGPL-3.0**: copyleft. A program that links it must be offered as source under the AGPL to the people you give it to, and to the users of a network service built on it. Or buy [Artifex](https://artifex.com/licensing/)'s commercial licence. |
+| Class | `sc::pdf` (`pdf.h`) | `sc::mupdf::writer` (`mupdf_writer.h`) |
+| Writes PDFs | yes | yes |
+| Reads PDFs (and XPS, EPUB, CBZ, images) | no | yes: pages, text blocks and lines with positions and fonts, metadata |
+| Renders pages to images | no | yes: PNG at any resolution |
+| Fonts | fontconfig, embedded as subsets | fontconfig (the same lookup), subset on MuPDF 1.27+; jammy's and noble's MuPDF embed whole fonts, so files are much larger there |
+| Packages | `simply-cpp-pdf`, `simply-cpp-pdf-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
+
+**In short:** for writing PDFs from a program you'll distribute under any licence, use
+**sc-pdf**. When you also need to read, search or render PDFs, and an AGPL (or a commercial
+MuPDF licence) is fine for your program, use **sc-mupdf**. The rest of simply-cpp is Apache-2.0;
+sc-mupdf is a separate module precisely so that sc-pdf's users never inherit the AGPL.
+
+## Switching engines
+
+Only the class (and its header and CMake package) changes. Code that draws through `sc::canvas &`
+doesn't change at all:
+
+```cpp
+#include <pdf.h>               // or: #include <mupdf_writer.h>
+
+void letter(sc::canvas &page) {
+    page.draw(sc::text{"Invoice", {50, 80}, sc::font::bold("sans-serif", 24)});
+    page.draw(sc::rect{50, 100, 495, 80}, sc::color::Black, sc::color{0.9, 0.95, 1}, 1, 8);
+}
+
+int main() {
+    sc::pdf pdf{"invoice.pdf"};                     // or: sc::mupdf::writer pdf{"invoice.pdf"};
+    letter(pdf);
+    pdf.add_link("https://example.com", {50, 30, 120, 25});
+    pdf.close();
+}
+```
+
+```cmake
+find_package(sc-pdf CONFIG REQUIRED)                # or: find_package(sc-mupdf CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or: sc::sc-mupdf-shared
+```
+
+The two files aren't byte-for-byte the same (different engines write PDFs differently), but the
+pages look the same and read back the same text. To see for yourself, `sc-pdf-demo` and
+`sc-mupdf-write` draw the same page call for call:
+
+```bash
+sc-pdf-demo hummus.pdf
+sc-mupdf-write mupdf.pdf
+```
