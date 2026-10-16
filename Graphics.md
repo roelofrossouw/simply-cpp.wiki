@@ -14,7 +14,7 @@ Every declaration is listed in the [sc-graphics reference](Reference-sc-graphics
 - [Text](#text)
 - [Installed fonts](#installed-fonts)
 - [Paragraphs](#paragraphs)
-- [Paths and SVG](#paths-and-svg)
+- [Paths, drawings and SVG](#paths-drawings-and-svg)
 - [Writing an engine](#writing-an-engine)
 
 ## Install

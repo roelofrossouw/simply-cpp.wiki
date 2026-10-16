@@ -252,7 +252,7 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 | `[[nodiscard]] double length() const;` | |
 | `bool operator==(const line_ &) const = default;` | |
 
-| Paths and SVG | |
+| Paths and drawings | |
 |---|---|
 | `void draw(const path &shape, look);` | A path of lines and curves; open subpaths are only stroked. |
 | `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |

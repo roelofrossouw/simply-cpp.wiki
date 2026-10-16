@@ -29,11 +29,11 @@ int main(int argc, char *argv[]) {
 
 | Module | What it does | Guide | Reference |
 |---|---|---|---|
-| **sc-core** | The base: configuration files, command-line parameters, text, dates and times, geometry, network endpoints, an HTTP client | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities), [Geometry](Geometry), [Networking](Networking) | [sc-core](Reference-sc-core) |
+| **sc-core** | The base: configuration files, command-line parameters, text, dates and times, geometry (shapes, groups, transforms), network endpoints, an HTTP client | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities), [Geometry](Geometry), [Networking](Networking) | [sc-core](Reference-sc-core) |
 | **sc-db** | PostgreSQL through libpq | [Database](Database) | [sc-db](Reference-sc-db) |
 | **sc-redis** | Redis Cluster client | [Redis](Redis) | [sc-redis](Reference-sc-redis) |
 | **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
-| **sc-graphics** | Drawing interface (canvas, text, paths, SVG) that sc-image and sc-pdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
+| **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
 | **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
