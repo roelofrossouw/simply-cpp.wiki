@@ -216,6 +216,8 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 | Paths and SVG | |
 |---|---|
 | `void draw(const path &shape, stroke, fill);` | A path of lines and curves; open subpaths are only stroked. |
+| `template<geometry G> void draw(const G &shape, stroke = {}, fill = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
+| `void draw(const shape &held, stroke = {}, fill = {});` | Whichever shape it holds, as that shape (a line by its stroke alone). |
 | `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own strokes and fills, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
 | `virtual void paint_path(const path &, const sc::stroke &, const sc::fill &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
 | `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path (by the nonzero rule) until the matching `pop_clip()`. By default a canvas doesn't clip. |

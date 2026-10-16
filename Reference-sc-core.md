@@ -501,7 +501,31 @@ std::cout << rotate * point;
 #include <geometry.h>   // included by sc.h
 ```
 
-Includes `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h` and `dbscan.h`. Coordinates follow screen/image convention: y grows downwards, so `bottom()` is `top() + height()`. Angles are in degrees. See the [Geometry](Geometry) guide.
+Includes `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `rounded_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h` and `dbscan.h`. Coordinates follow screen/image convention: y grows downwards, so `bottom()` is `top() + height()`. Angles are in degrees. See the [Geometry](Geometry) guide.
+
+```cpp
+template<typename G>
+concept geometry = requires(const G &shape) {
+    { shape.bounds() } -> std::convertible_to<rect>;
+    { to_path(shape) } -> std::same_as<path>;
+};
+
+class shape {   // any one of sc-core's shapes, in doubles
+public:
+    using value_type = std::variant<rect, rounded_rect, rotated_rect, polygon, circle, line, path>;
+    template<typename G> shape(G geometry);   // each of value_type's shapes
+    const value_type &value() const;
+    rect bounds() const;
+};
+path to_path(const shape &);
+```
+
+| | |
+|---|---|
+| `sc::geometry` | What every shape is (since sc-core 1.10.0): it has `bounds()`, the area it covers, and `to_path(shape)`, its outline as an `sc::path`. `rect`, `rounded_rect`, `rotated_rect`, `polygon`, `circle`, `line` and `path` are, in both flavours, and `sc::shape`; `point` and `size` aren't (they're coordinates). A type of your own is one with a `bounds()` member and a `to_path(const your_type &)` next to it (found by argument-dependent lookup). |
+| `bounds()` | Each shape's: a rect itself, a rounded rect's rect, a circle's square, a line's box, a polygon's or rotated rect's box around its corners, and a path's **exact** box: curves by where they turn, not their control points (so a drawing's real extent, as for page breaks). |
+| `to_path(shape)` | In `path.h`. Exact for straight-edged shapes; a circle and rounded corners are cubic curves (the usual quarter-circle approximation, `sc::quarter_circle`, within 0.03% of the radius); a line is open; an empty polygon or a circle of radius 0 gives an empty path. A rounded rect's radius is at most half the shorter side, as a canvas draws it. |
+| `sc::shape` | For collections of different shapes. An int shape converts on the way in: `sc::shape{sc::rect{box_i}}`. |
 
 ---
 
