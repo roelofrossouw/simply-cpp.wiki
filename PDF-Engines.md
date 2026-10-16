@@ -31,7 +31,7 @@ doesn't change at all:
 
 void letter(sc::canvas &page) {
     page.draw(sc::text{"Invoice", {50, 80}, sc::font::bold("sans-serif", 24)});
-    page.draw(sc::rect{50, 100, 495, 80}, sc::color::Black, sc::color{0.9, 0.95, 1}, 1, 8);
+    page.draw(sc::rounded_rect{sc::rect{50, 100, 495, 80}, 8}, sc::color::Black, sc::color{0.9, 0.95, 1});
 }
 
 int main() {

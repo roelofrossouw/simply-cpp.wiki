@@ -114,20 +114,20 @@ const auto pair = sc::image::side_by_side(photo.resized({320, 180}), gray);
 ## Drawing
 
 An `sc::image` is an [`sc::canvas`](Reference-sc-graphics#canvash), so shapes and text are drawn on it
-with the same calls as on an `sc::pdf`: `draw(shape, stroke, fill, width)`, with a black 1-pixel
+with the same calls as on an `sc::pdf`: `draw(shape, stroke, fill)`, with a black 1-pixel
 outline and no fill by default. They change the pixels in place. Points are rounded to whole
 pixels and edges antialiased; colours are written opaque (as grey on a single-channel image).
 
 ```cpp
 sc::image canvas{"input.jpg"};
 canvas.draw(sc::rect{10, 10, 80, 40});                                          // black outline
-canvas.draw(sc::rect{10, 10, 80, 40}, sc::color::Red, sc::color::Transparent, 2, 6);    // 2 wide, rounded
+canvas.draw(sc::rounded_rect{sc::rect{10, 10, 80, 40}, 6}, sc::stroke{sc::color::Red, 2}); // 2 wide, rounded
 canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15}, sc::color::Blue);
 canvas.draw(sc::polygon{{10, 10}, {90, 10}, {50, 50}}, sc::color::Black, sc::color{"gold"}); // filled too
-canvas.draw(sc::circle{{50, 50}, 20}, sc::color::Transparent, sc::color::White);         // filled only
+canvas.draw(sc::circle{{50, 50}, 20}, sc::stroke::none(), sc::color::White);          // filled only
 canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}}, sc::color::Green);
 canvas.draw(sc::text{"label", {10, 24}, {"sans-serif", 16}}, sc::color::White);         // baseline at y = 24
-canvas.draw(sc::line{{0, 0}, {100, 100}}, sc::color::Red, 2);
+canvas.draw(sc::line{{0, 0}, {100, 100}}, sc::stroke{sc::color::Red, 2});
 canvas.save("annotated.jpg");
 ```
 
@@ -137,7 +137,7 @@ italic, with `font.size` as the text's height in pixels; other families fall bac
 a PDF, so text can be laid out the same way on either.
 Rounded corners are drawn as short straight segments.
 
-`draw_contours()` draws `find_contours()` results as 2-pixel blue outlines.
+`find_contours()` gives each outline as an `sc::polygon_i`, drawn like any other polygon.
 
 ## Finding shapes
 
@@ -150,7 +150,7 @@ const auto contours = shapes.find_contours();  // std::vector<std::vector<sc::po
 const auto fitted = shapes.find_min_area_rects(100);   // ignore rectangles under 100 square pixels
 
 shapes.draw(fitted);
-shapes.draw_contours(contours);
+for (const auto &contour: contours) shapes.draw(contour, sc::stroke{sc::color::Blue, 2});
 ```
 
 For a gray image, `mask(threshold)` turns it into black and white first (pixels above the threshold become 255), and `dilate()` thickens light areas so nearby shapes merge.

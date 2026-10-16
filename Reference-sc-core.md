@@ -41,6 +41,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [size.h](#sizeh) - `sc::size`, `sc::size_i`
   - [rect.h](#recth) - `sc::rect`, `sc::rect_i`
   - [rotated_rect.h](#rotated_recth) - `sc::rotated_rect`, `sc::rotated_rect_i`
+  - [rounded_rect.h](#rounded_recth) - `sc::rounded_rect`, `sc::rounded_rect_i`
   - [polygon.h](#polygonh) - `sc::polygon`
   - [circle.h](#circleh) - `sc::circle`, `sc::circle_i`
   - [line.h](#lineh) - `sc::line`, `sc::line_i`
@@ -664,6 +665,29 @@ A rectangle given by centre, size and rotation angle in degrees. `using rotated_
 const sc::rotated_rect tilted{{50, 50}, {40, 20}, 30};
 auto bounds = static_cast<sc::rect>(tilted);
 const sc::polygon corners = tilted;
+```
+
+---
+
+## rounded_rect.h
+
+```cpp
+#include <rounded_rect.h>   // included by sc.h (via geometry.h); since sc-core 1.8.0
+```
+
+### `template<Numeric T> class sc::rounded_rect_`
+
+A rectangle with rounded corners: the rectangle and the corners' radius. A canvas draws the radius as at most half the shorter side, and 0 as square corners. `using rounded_rect = rounded_rect_<double>;` `using rounded_rect_i = rounded_rect_<int>;`
+
+| Signature | Description |
+|---|---|
+| `rounded_rect_(rect_<T> rect = {}, T radius = 0);` | **Throws** `std::invalid_argument` for a negative (or, for doubles, non-finite) radius. |
+| `rect()`, `radius()` and setters `rect(const rect_<T> &)`, `radius(T)` | Setters return the new value. |
+| `template<Numeric U> rounded_rect_(const rounded_rect_<U> &other);` | From the other flavour: int to double implicitly, double to int explicitly and rounded (`std::overflow_error` when it doesn't fit). |
+| `bool operator==(const rounded_rect_ &) const;` | |
+
+```cpp
+canvas.draw(sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}, sc::color::Black, sc::color{0.9, 0.95, 1});
 ```
 
 ---

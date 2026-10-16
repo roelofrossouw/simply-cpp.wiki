@@ -195,7 +195,7 @@ Dilates light areas in place with a rectangular kernel of `size` (width x height
 ### Shapes
 
 ```cpp
-[[nodiscard]] std::vector<std::vector<point_i> > find_contours(int method = 2) const;
+[[nodiscard]] std::vector<polygon_i> find_contours(int method = 2) const;
 ```
 Finds the external contours (outer outlines only) of the non-zero areas, converting a colour image to grayscale first. `method` is an OpenCV contour approximation mode; the default 2 is `cv::CHAIN_APPROX_SIMPLE`.
 
@@ -206,36 +206,30 @@ Fits each external contour with its minimum-area rotated rectangle, leaving out 
 
 ```cpp
 const auto boxes = mask.find_min_area_rects(100);
-mask.draw(boxes, sc::color::Red);
+for (const auto &box: boxes) mask.draw(box, sc::color::Red);
 ```
 
 ### Drawing
-
-```cpp
-void draw_contours(const std::vector<std::vector<point_i> > &contours) const;
-```
-Draws contours, such as those from `find_contours()`, as 2-pixel blue outlines.
 
 `class image : public canvas`: everything [`sc::canvas`](Reference-sc-graphics#canvash) has, in pixels:
 
 ```cpp
 // each for either flavour: rect or rect_i, circle or circle_i, ...
-void draw(const rect_<T> &shape, const color &stroke = color::Black, const color &fill = color::Transparent,
-          double width = 1, double radius = 0);
-void draw(const rotated_rect_<T> &shape, stroke, fill, width);
-void draw(const polygon_<T> &shape, stroke, fill, width);
-void draw(const circle_<T> &shape, stroke, fill, width);
-void draw(const text &sample, const color &colour = color::Black);
+void draw(const rect_<T> &shape, const sc::stroke &stroke = {}, const sc::fill &fill = {});
+void draw(const rounded_rect_<T> &shape, stroke, fill);
+void draw(const rotated_rect_<T> &shape, stroke, fill);
+void draw(const polygon_<T> &shape, stroke, fill);
+void draw(const circle_<T> &shape, stroke, fill);
+void draw(const line_<T> &shape, const sc::stroke &stroke = {});
+void draw(const text &sample, const sc::fill &fill = color::Black);
 double text_width(const text &sample);
 double text_x_height(const font &font = {});
 double text_cap_height(const font &font = {});
-template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);
-void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);
 ```
-Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, line widths rounded (at least 1 pixel), colours opaque (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels; OpenCV's italic only shows on some faces. Text is measured in the same font (the x-height is two thirds of the cap height, as Hershey draws it), also on an empty image. Drawing on an empty image does nothing.
+Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, stroke widths rounded (at least 1 pixel), colours opaque, fills always even-odd (nested outlines are holes), dashes and other stroke and fill styles not drawn (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels; OpenCV's italic only shows on some faces. Text is measured in the same font (the x-height is two thirds of the cap height, as Hershey draws it), also on an empty image. Drawing on an empty image does nothing.
 
 ```cpp
-mask.draw(boxes, sc::color::Red, sc::color::Transparent, 2);
+for (const auto &box: boxes) mask.draw(box, sc::stroke{sc::color::Red, 2});
 canvas.draw(sc::text{"label", {10, 24}, {"sans-serif", 16}}, sc::color::White);
 ```
 

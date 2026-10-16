@@ -12,6 +12,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 ## Contents
 
 - [canvas.h](#canvash) - `sc::font`, `sc::text`, `sc::canvas`
+- [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
 - [path.h](#pathh) - `sc::path`
@@ -74,37 +75,69 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 
 | Signature | Description |
 |---|---|
-| `template<typename T> void draw(const rect_<T> &shape, const color &stroke = color::Black, const color &fill = color::Transparent, double width = 1, double radius = 0);` | Outline in `stroke`, `width` wide, inside in `fill`; corners rounded with `radius` (at most half the shorter side) when above 0. |
-| `template<Numeric T> void draw(const rotated_rect_<T> &shape, stroke, fill, width);` | Its corner polygon. |
-| `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill, width);` | A closed polygon; fewer than two points draw nothing. |
-| `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill, width);` | A radius of 0 draws nothing. |
-| `void draw(const text &sample, const color &colour = color::Black);` | A line of text. |
-| `std::string draw(const paragraph &text, const color &colour = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
+| `template<typename T> void draw(const rect_<T> &shape, const sc::stroke &stroke = {}, const sc::fill &fill = {});` | Outline painted by `stroke` (black, 1 wide, by default), inside by `fill` (none by default). A colour converts to either. |
+| `template<Numeric T> void draw(const rounded_rect_<T> &shape, stroke, fill);` | Corners rounded with its radius, at most half the shorter side; a radius of 0 is a plain rectangle. |
+| `template<Numeric T> void draw(const rotated_rect_<T> &shape, stroke, fill);` | Its corner polygon. |
+| `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill);` | A closed polygon; fewer than two points draw nothing. |
+| `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill);` | A radius of 0 draws nothing. |
+| `template<Numeric T> void draw(const line_<T> &shape, const sc::stroke &stroke = {});` | A straight line; it has no inside. |
+| `void draw(const text &sample, const sc::fill &fill = color::Black);` | A line of text, its glyphs filled. |
+| `std::string draw(const paragraph &text, const sc::fill &fill = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
 | `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
 | `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
-| `template<typename Geometry> void draw(const std::vector<Geometry> &shapes, stroke, fill, width);` | Each shape the same way. |
-| `template<Numeric T> void draw(const line_<T> &shape, const color &stroke = color::Black, double width = 1);` | A straight line; it has no fill. Also `draw(const std::vector<line_<T>> &, stroke, width)`. |
 
-Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. A transparent colour (alpha 0, such as `color::Transparent`) leaves the stroke or fill out, as does a width of 0 for the stroke. The `draw()` calls are not virtual: they reduce every shape to a few protected primitives, which a canvas implements:
+Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. `sc::stroke::none()`, `sc::fill::none()` or a transparent colour leaves that part out, as does a stroke width of 0. The `draw()` calls reduce everything to the primitives below.
 
 | Primitive | |
 |---|---|
-| `virtual void paint_polygon(const polygon &, const color &stroke, const color &fill, double width) = 0;` | |
-| `virtual void paint_circle(const circle &, const color &stroke, const color &fill, double width) = 0;` | |
-| `virtual void paint_line(const point &, const point &, const color &, double width) = 0;` | |
-| `virtual void paint_text(const text &, const color &) = 0;` | |
+| `virtual void paint_polygon(const polygon &, const sc::stroke &, const sc::fill &) = 0;` | |
+| `virtual void paint_circle(const circle &, const sc::stroke &, const sc::fill &) = 0;` | |
+| `virtual void paint_line(const line &, const sc::stroke &) = 0;` | |
+| `virtual void paint_text(const text &, const sc::fill &) = 0;` | |
 | `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
 | `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
-| `virtual void paint_rounded_rect(const rect &, double radius, const color &stroke, const color &fill, double width);` | Defaults to a polygon with eight segments per corner. |
+| `virtual void paint_rounded_rect(const rounded_rect &, const sc::stroke &, const sc::fill &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
 
-A primitive gets a transparent stroke with width 0 when there's no outline, and is only called when something shows.
+A primitive gets `stroke::none()` or `fill::none()` for a part that wouldn't show, and is only called when something shows. Which stroke and fill features it draws is up to the canvas (see [paint.h](#painth)).
 
 ```cpp
 void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
-    on.draw(box, sc::color::Black, sc::color{0.9, 0.95, 1}, 1, 4);
+    on.draw(sc::rounded_rect{box, 4}, sc::color::Black, sc::color{0.9, 0.95, 1});
     on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
 }
 ```
+
+---
+
+## paint.h
+
+```cpp
+enum class fill_rule { nonzero, even_odd };
+
+class stroke {
+public:
+    stroke();                                              // black, 1 wide
+    stroke(const sc::color &colour, double width = 1);     // a colour converts to a stroke
+    static stroke none();
+    const sc::color &colour() const;
+    double width() const;
+    bool visible() const;                                  // a colour with alpha above 0 and a width above 0
+};
+
+class fill {
+public:
+    fill();                                                // none
+    fill(const sc::color &colour, fill_rule rule = fill_rule::nonzero); // a colour converts to a fill
+    static fill none();
+    const sc::color &colour() const;
+    fill_rule rule() const;
+    bool visible() const;                                  // a colour with alpha above 0
+};
+```
+
+How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha: 0 leaves the part out; today's engines paint other colours opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it, and sc-image always fills even-odd.
+
+Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; gradients and patterns or images for fills.
 
 ---
 
@@ -183,10 +216,10 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 
 | Paths and SVG | |
 |---|---|
-| `void draw(const path &shape, stroke, fill, width);` | A path of lines and curves; open subpaths are only stroked. |
-| `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own colours, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
-| `virtual void paint_path(const path &, const color &stroke, const color &fill, double width);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately). |
-| `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path until the matching `pop_clip()`. By default a canvas doesn't clip. |
+| `void draw(const path &shape, stroke, fill);` | A path of lines and curves; open subpaths are only stroked. |
+| `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own strokes and fills, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
+| `virtual void paint_path(const path &, const sc::stroke &, const sc::fill &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
+| `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path (by the nonzero rule) until the matching `pop_clip()`. By default a canvas doesn't clip. |
 
 ---
 
@@ -199,7 +232,6 @@ A shape of straight lines and cubic Bezier curves: one or more subpaths, each st
 | Signature | Description |
 |---|---|
 | `enum class kind { move, line, cubic, close };` `struct step { kind type; point to; point first, second; };` | One step; a cubic's control points are `first` and `second`. |
-| `bool even_odd = false;` | Fill overlapping subpaths by the even-odd rule (holes) rather than nonzero winding. |
 | `path &move_to(const point &);` `line_to(const point &);` `cubic_to(const point &first, const point &second, const point &to);` `close();` | Chainable. A path starts with a move; `close()` twice is once. |
 | `const std::vector<step> &steps() const;` `bool empty() const;` | |
 | `rect bounds() const;` | Every point's bounding box, control points included. |

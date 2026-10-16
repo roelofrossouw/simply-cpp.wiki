@@ -1,6 +1,6 @@
 # Geometry
 
-sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rotated rectangles, four-corner polygons, circles, lines, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
+sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rectangles with rounded corners, rotated rectangles, four-corner polygons, circles, lines, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rounded_rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
 
 The `->` results below are real output from the `sc-core-geometry` demo or from compiling the snippets.
 
@@ -94,6 +94,13 @@ for (const auto &[group, members]: sc::rect::group_adjacent(words, 8, 6)) {
 
 - `group(boxes, min_iou = 0, max_dist = 0)` links two boxes when their `iou` is above `min_iou` (1 turns this off) **or** their distance is below `max_dist` (a negative value turns this off).
 - `group_adjacent(boxes, max_dx, max_dy)` links two boxes when `gap_x < max_dx` **and** `gap_y < max_dy`. For text on a page, a strict `max_dx` (about one character width) and a generous `max_dy` (about 1.5 line heights) merges paragraphs without joining neighbouring columns.
+
+## Rounded rectangles
+
+`sc::rounded_rect` (`rounded_rect_<double>`, and `rounded_rect_i`) is a `rect` and a corner radius:
+`sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}`, with `rect()` and `radius()` (and setters). A
+canvas draws the radius as at most half the shorter side. It's only geometry: how it's outlined
+and filled is a stroke and a fill (see [Graphics](Graphics)).
 
 ## Rotated rectangles
 

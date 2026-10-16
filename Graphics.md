@@ -33,16 +33,19 @@ target_link_libraries(myapp PRIVATE sc::sc-graphics-shared)
 
 ## Shapes
 
-Shapes are sc-core's [geometry](Geometry), double or int: `rect`, `rotated_rect`, `polygon`,
-`circle` and `line`. Each is drawn with `draw(shape, stroke, fill, width)`: the outline in
-`stroke` (default black), `width` wide (default 1), the inside in `fill` (default transparent).
-A transparent colour leaves that part out. A rectangle takes a corner radius too; a line has
-no fill.
+Shapes are sc-core's [geometry](Geometry), double or int: `rect`, `rounded_rect`,
+`rotated_rect`, `polygon`, `circle` and `line`. The geometry is only the shape; how it's painted
+is an `sc::stroke` (outline: a colour and a width, black and 1 by default) and an `sc::fill`
+(inside: a colour and a fill rule, none by default), from `paint.h`. Each shape is drawn with
+`draw(shape, stroke, fill)`; a colour converts to either, and `sc::stroke::none()` or a
+transparent colour leaves a part out. A line has no inside: `draw(line, stroke)`. Dashes, caps
+and joins, nibs, gradients and patterns are planned there; each engine draws what it supports
+and ignores the rest.
 
 ```cpp
 void frame(sc::canvas &on, const sc::rect &box) {
     on.draw(box);                                                          // black outline
-    on.draw(box, sc::color::Black, sc::color{0.9, 0.95, 1}, 1, 6);         // filled, rounded
+    on.draw(sc::rounded_rect{box, 6}, sc::color::Black, sc::color{0.9, 0.95, 1}); // filled, rounded
     on.draw(sc::circle{box.center(), 4}, sc::color::Transparent, sc::color::Red);
     on.draw(sc::rotated_rect{box.center(), {40, 20}, 30}, sc::color::Blue);
     on.draw(sc::line{box.left_top(), box.right_bottom()}, sc::color::Green, 0.5);
