@@ -132,6 +132,11 @@ bool save(const std::string &filename) const;
 Writes the image with `cv::imwrite`; the format follows the file extension. Returns whether OpenCV reported success.
 
 ```cpp
+bool save(const std::string &filename, int quality) const;
+```
+The same, with a quality from 1 to 100 for JPEG and WebP (clamped); other formats ignore it. Since sc-image 3.1.0.
+
+```cpp
 bool show(int timeout = 0, const std::string &window_name = "Preview") const;
 ```
 Shows the image in a window and waits for a key for `timeout` milliseconds: `0` waits indefinitely, a negative value doesn't wait. Returns `false` if Escape was pressed, `true` otherwise. Only implemented on Apple platforms; elsewhere it opens no window and returns `true`.
@@ -289,7 +294,7 @@ Returns a copy warped by the similarity transform (rotation, uniform scale, tran
 class svg2png;   // <svg2png.h>
 ```
 
-Renders SVG to PNG with LunaSVG. Both functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
+Renders SVG to PNG with LunaSVG. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
 
 ```cpp
 static std::string FromString(std::string_view svg_data);
@@ -300,6 +305,17 @@ Renders SVG text at the SVG's own width and height. A leading UTF-8 byte-order m
 static std::string FromFile(const std::string &filename);
 ```
 Reads the file and renders it as `FromString()` does. A missing file throws `std::invalid_argument`, as does unusable content.
+
+```cpp
+static std::string FromString(std::string_view svg_data, int width, int height, const color &background);
+static std::string FromFile(const std::string &filename, int width, int height, const color &background);
+```
+At `width` x `height` pixels (0 for the SVG's own size; one of them 0 keeps the aspect ratio), on `background` (`sc::color::Transparent` for none). Since sc-image 3.1.0.
+
+```cpp
+static size Size(std::string_view svg_data);
+```
+The SVG's own size in pixels: its `width` and `height`, or its viewBox's. Throws `std::invalid_argument` as `FromString()` does.
 
 ```cpp
 std::ofstream{"logo.png", std::ios::binary} << sc::svg2png::FromFile("logo.svg");

@@ -187,7 +187,7 @@ const auto back = sc::image::from_blob(input.blob(), input.size().width(), input
 const auto map = sc::image::from_blob(probabilities, width, height, 1);
 ```
 
-## Rendering SVG to PNG
+## Rendering SVG
 
 ```cpp
 #include <svg2png.h>
@@ -199,9 +199,37 @@ const std::string png = sc::svg2png::FromString(
 std::ofstream{"out.png", std::ios::binary} << png;
 
 const std::string from_file = sc::svg2png::FromFile("logo.svg");
+const std::string big = sc::svg2png::FromString(svg_text, 800, 0, sc::color::White);   // 800 wide, on white
+const sc::size own = sc::svg2png::Size(svg_text);                                      // its own size
+sc::image{big}.save("logo.jpg", 90);                                                   // JPEG at quality 90
 ```
 
-The PNG has the SVG's own width and height. A UTF-8 byte-order mark is ignored. Anything that can't be parsed or rendered (an empty string, text that isn't SVG, a missing file) throws `std::invalid_argument`. Text in an SVG needs a font installed on the system to show.
+The PNG has the SVG's own width and height unless given others: a width or height of 0 keeps the
+aspect ratio. The background is transparent unless given (as a colour). A UTF-8 byte-order mark is ignored. Anything that can't be parsed or rendered (an empty string, text that isn't SVG, a missing file) throws `std::invalid_argument`. Text in an SVG needs a font installed on the system to show.
+
+## svg2img
+
+`svg2img` (installed with `simply-cpp-image`, since 3.1.0) turns SVG files into images:
+
+```bash
+svg2img logo.svg                         # logo.png next to it, at the SVG's own size
+svg2img logo.svg -t jpg -s 2             # logo.jpg, twice the size, on white
+svg2img logo.svg thumb.webp -W 120       # 120 wide, the height in proportion
+svg2img logo.svg -H 300 -b "#ffeedd"     # 300 high, on a cream background
+svg2img --help
+```
+
+| Option | |
+|---|---|
+| `INPUT [OUTPUT]` | The SVG file, and the image to write: by default the input's name with the type's extension. |
+| `-t, --type` | `png`, `jpg`, `webp`, `bmp` or `tiff`; by default the output's extension, else PNG. A type that doesn't match the output's extension is an error. |
+| `-W, --width`, `-H, --height` | In pixels; one alone keeps the aspect ratio. |
+| `-s, --scale` | The SVG's own size times this, when no width or height is given (1 by default). |
+| `-b, --background` | A CSS colour behind the drawing: transparent for PNG by default, white for the others (only PNG keeps transparency). |
+| `-q, --quality` | JPEG and WebP quality, 1 to 100 (95 by default). |
+
+It prints what it wrote (`logo.jpg: 400x110 jpg`) and exits with 1 and a message for a file it
+can't read, SVG it can't render, or an output it can't write.
 
 ## Demo programs
 
