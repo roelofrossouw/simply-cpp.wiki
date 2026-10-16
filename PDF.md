@@ -60,9 +60,15 @@ int main() {
 
 Everything is in **points**, 1/72 of an inch. Positions count from the **top-left** corner of the
 page, x to the right and y down, as on a screen or in SVG. (PDF itself counts y up from the bottom
-of the page; `sc::pdf` converts.) Page sizes are `sc::page_size::a4` (595 x 842, the default),
-`a5` (420 x 595), `letter` (612 x 792) and `legal` (612 x 1008); `page_width()` and
+of the page; `sc::pdf` converts.) The paper is an `sc::page_size` from sc-graphics' `page.h`:
+`a3` (842 x 1191), `a4` (595 x 842, the default), `a5` (420 x 595), `letter` (612 x 792) or
+`legal` (612 x 1008), portrait or `sc::orientation::landscape`; `page_width()` and
 `page_height()` give the current one.
+
+```cpp
+sc::pdf wide{"plan.pdf", sc::page_size::a3, sc::orientation::landscape};   // 1191 x 842
+sc::pdf chosen{"out.pdf", sc::page_size_from("letter")};                   // from a command line's --size
+```
 
 An `sc::rect` is `{left, top, width, height}`. sc-core's operators help with layout: `r + 2` grows
 a rect by 2 on every side, `r - 2` shrinks it, and `r += sc::rect{0, 20}` moves it down 20.
@@ -118,15 +124,34 @@ geometry's type (`sc::rect{...}`) rather than passing a bare brace list.
 The other shapes work the same way:
 
 ```cpp
-pdf.draw(sc::circle{{110, 400}, 40}, sc::color::Black, sc::color{0.96, 0.83, 0.37}, 2);
+pdf.draw(sc::circle{{110, 400}, 40}, sc::stroke{sc::color::Black, 2}, sc::color{0.96, 0.83, 0.37});
 pdf.draw(sc::polygon{{180, 440}, {230, 360}, {280, 440}}, sc::stroke{sc::color{0.93, 0.42, 0.3}, 3});
 pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::color{0.85, 0.93, 0.98});
 ```
 
 A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
 `sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too. Circles and
-rounded corners are real curves. Colours are `sc::color`s, written as RGB. Their alpha is
-ignored: everything is opaque.
+rounded corners are real curves. Colours are `sc::color`s, written as RGB, and their alpha is
+the transparency, for strokes, fills and text alike:
+
+```cpp
+pdf.draw(sc::circle{{100, 100}, 6}, sc::stroke::none(), sc::color{0.15, 0.27, 0.33, 0.5});   // half opaque
+```
+
+## Placing by bounds()
+
+Every shape's `bounds()` is the box it covers (exactly, for a path's curves), so a drawing can be
+placed against the page's edges. The demo puts a face in the bottom-right corner, 30 points in:
+
+```cpp
+auto face = to_path(sc::circle{{0, 0}, 40});
+face.move_to({-22, 12}).cubic_to({-10, 28}, {10, 28}, {22, 12});         // the smile
+const sc::point corner{pdf.page_width() - 30, pdf.page_height() - 30};
+const sc::point offset = corner - face.bounds().right_bottom();
+pdf.draw(face.transformed(1, 1, offset), sc::stroke{sc::color::Black, 2});
+```
+
+The same test, `bounds().bottom()` against `page_height()`, tells when to start a new page.
 
 Code written against `sc::canvas &` draws on a PDF page or an image alike.
 
@@ -167,13 +192,19 @@ isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)`
 
 ## Demo and tests
 
-`sc-pdf-demo` (installed with `simply-cpp-pdf`) writes a one-page PDF with a heading, centred
-text, lines, rounded rectangles, an SVG drawing and a link, showing each call:
+`sc-pdf-demo` (installed with `simply-cpp-pdf`) writes a PDF with a heading, centred text,
+lines, rounded rectangles, SVG drawings, a link, and a face placed in the bottom-right corner by
+its `bounds()` with half- and three-quarter-opaque eyes, showing each call:
 
 ```bash
-sc-pdf-demo              # writes sc-pdf-demo.pdf in the temporary directory
-sc-pdf-demo out.pdf
+sc-pdf-demo                              # writes sc-pdf-demo.pdf in the temporary directory
+sc-pdf-demo out.pdf --size a3 --landscape
+sc-pdf-demo out.pdf --svg drawing.svg    # and the SVG on a page of its own
+sc-pdf-demo --help
 ```
+
+`--size` is `a3`, `a4` (the default), `letter` or `legal`. On a page too short for the SVG frames
+(landscape, or Letter) they go on a second page.
 
 The tests (`tests/pdf.cpp`) write PDFs into the temporary directory and check the files: page
 counts and sizes, links, embedded fonts, images and SVG forms, measurements, and the errors.
@@ -184,6 +215,5 @@ counts and sizes, links, embedded fonts, images and SVG forms, measurements, and
 
 - No text wrapping, alignment or kerning helpers beyond `text_width()`.
 - SVG: no gradients, patterns, `<text>`, filters, opacity or CSS stylesheets.
-- Colours are opaque: `sc::color`'s alpha isn't used.
 - A machine that runs your program needs fonts installed (Ubuntu's fontconfig brings DejaVu).
 - `sc::pdf` isn't thread-safe; use one per thread.

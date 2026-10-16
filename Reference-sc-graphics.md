@@ -15,6 +15,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 - [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
+- [page.h](#pageh) - `sc::page_size`, `sc::orientation`, `sc::page_dimensions`, `sc::page_size_from`
 - [svg.h](#svgh) - `sc::svg`
 
 ---
@@ -134,7 +135,7 @@ public:
 };
 ```
 
-How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha: 0 leaves the part out; today's engines paint other colours opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it, and sc-image always fills even-odd.
+How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdf and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it, and sc-image always fills even-odd.
 
 Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; gradients and patterns or images for fills.
 
@@ -191,7 +192,33 @@ std::vector<std::string> wrap(std::string_view content, double width, const std:
 std::vector<std::string> wrap(std::string_view content, const font &font, double width);
 ```
 
-`wrap` breaks `content` into lines at most `width` wide by `measure` (or by `font.width()`): at spaces (dropped there) and newlines, splitting a word wider than the line between characters. With a width of 0 or less, only newlines break lines. Paragraphs are drawn with `canvas::draw(paragraph, colour)` (see [canvas](#class-sccanvas)).
+`wrap` breaks `content` into lines at most `width` wide by `measure` (or by `font.width()`): at spaces (dropped there) and newlines, splitting a word wider than the line between characters. With a width of 0 or less, only newlines break lines. Paragraphs are drawn with `canvas::draw(paragraph, fill)` (see [canvas](#class-sccanvas)).
+
+---
+
+## page.h
+
+Paper sizes for the PDF engines (sc-pdf's `sc::pdf`, sc-mupdf's `sc::mupdf::writer`), header-only.
+
+```cpp
+enum class page_size { a3, a4, a5, letter, legal };
+enum class orientation { portrait, landscape };
+
+size page_dimensions(page_size paper, orientation turned = orientation::portrait);
+page_size page_size_from(std::string_view name);
+```
+
+| Size | Points, portrait |
+|---|---|
+| `a3` | 842 x 1191 |
+| `a4` | 595 x 842 |
+| `a5` | 420 x 595 |
+| `letter` | 612 x 792 |
+| `legal` | 612 x 1008 |
+
+`page_dimensions` gives the width and height, swapped for landscape. `page_size_from` reads a name
+in any case (`"a3"`, `"A4"`, `"letter"`, ...), as from a command line's `--size`, and **throws**
+`std::invalid_argument` for any other.
 
 ---
 
@@ -236,7 +263,7 @@ An SVG drawing read into what a canvas draws: paths with their fill, stroke and 
 | `explicit svg(std::string_view text);` | **Throws** `std::runtime_error` for bad XML or a root that isn't `<svg>`. |
 | `static svg load(const std::filesystem::path &file);` | **Throws** `std::runtime_error` when the file can't be read or isn't SVG. |
 | `double width() const;` `double height() const;` | Its size, from `width`/`height` or the viewBox. |
-| `const std::vector<element> &elements() const;` | `struct element { path shape; color fill, stroke; double width; std::optional<path> clip; };` A transparent fill or stroke isn't painted. |
+| `const std::vector<element> &elements() const;` | `struct element { path shape; sc::stroke stroke = stroke::none(); sc::fill fill; std::optional<path> clip; };` An SVG `fill-rule="evenodd"` becomes the fill's rule; a part that isn't visible isn't painted. |
 
 ```cpp
 const auto logo = sc::svg::load("logo.svg");

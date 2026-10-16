@@ -95,7 +95,7 @@ in the [PDF guide](PDF) applies, with this class:
 ```cpp
 #include <mupdf_writer.h>
 
-sc::mupdf::writer pdf{"hello.pdf"};                      // A4; sc::mupdf::page_size::letter etc.
+sc::mupdf::writer pdf{"hello.pdf"};                      // A4; or sc::page_size::a3, sc::orientation::landscape
 pdf.draw(sc::text{"Hello, PDF", {72, 72}, sc::font::bold("sans-serif", 24)});
 pdf.draw(sc::rounded_rect{sc::rect{72, 100, 200, 80}, 8}, sc::color::Black, sc::color{0.9, 0.95, 1});
 pdf.draw(sc::svg::load("logo.svg"), sc::rect{300, 100, 100, 100});
@@ -125,6 +125,7 @@ Installed with `simply-cpp-mupdf`:
 sc-mupdf-demo                      # reads a small PDF it makes itself: pages, lines, text, a PNG
 sc-mupdf-demo letter.pdf --page 2 --scale 1 --png page2.png
 sc-mupdf-write mupdf.pdf           # sc-pdf-demo's page, written with MuPDF
+sc-mupdf-write --size a3 --landscape wide.pdf
 ```
 
 The tests read a PDF made on the spot and write PDFs that they read back: positions, fonts,

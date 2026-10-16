@@ -14,6 +14,7 @@ decides the licence your program has to live under, so pick the engine for the l
 | Reads PDFs (and XPS, EPUB, CBZ, images) | no | yes: pages, text blocks and lines with positions and fonts, metadata |
 | Renders pages to images | no | yes: PNG at any resolution |
 | Fonts | fontconfig, embedded as subsets | fontconfig (the same lookup), subset on MuPDF 1.27+; jammy's and noble's MuPDF embed whole fonts, so files are much larger there |
+| Page sizes, transparency | both: `sc::page_size` (A3, A4, A5, Letter, Legal) and `sc::orientation` from sc-graphics' `page.h`; a colour's alpha | the same |
 | Packages | `simply-cpp-pdf`, `simply-cpp-pdf-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
 
 **In short:** for writing PDFs from a program you'll distribute under any licence, use
@@ -54,4 +55,5 @@ pages look the same and read back the same text. To see for yourself, `sc-pdf-de
 ```bash
 sc-pdf-demo hummus.pdf
 sc-mupdf-write mupdf.pdf
+sc-pdf-demo --size a3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
 ```

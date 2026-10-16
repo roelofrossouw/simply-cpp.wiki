@@ -11,7 +11,7 @@ For a task-oriented introduction, see the [PDF guide](PDF).
 ## Contents
 
 - [pdf.h](#pdfh)
-  - [page_size](#page_size)
+  - [Page sizes](#page-sizes)
   - [pdf](#pdf)
 
 All positions are in points (1/72 inch) from the page's top-left corner, x to the right and y
@@ -23,25 +23,18 @@ down. `pdf` is an [`sc::canvas`](Reference-sc-graphics#canvash): shapes and text
 
 ## pdf.h
 
-### page_size
+### Page sizes
 
-```cpp
-enum class page_size { a4, a5, letter, legal };
-```
-
-| Value | Points |
-|---|---|
-| `a4` | 595 x 842 |
-| `a5` | 420 x 595 |
-| `letter` | 612 x 792 |
-| `legal` | 612 x 1008 |
+`sc::page_size` (`a3`, `a4`, `a5`, `letter`, `legal`) and `sc::orientation` (`portrait`,
+`landscape`) are sc-graphics' ([page.h](Reference-sc-graphics#pageh)), shared with sc-mupdf.
 
 ### pdf
 
 ```cpp
 class pdf : public canvas {
 public:
-    explicit pdf(const std::filesystem::path &filename, page_size size = page_size::a4);
+    explicit pdf(const std::filesystem::path &filename, page_size size = page_size::a4,
+                 orientation turned = orientation::portrait);
     ~pdf() override;
     pdf(pdf &&) noexcept;
     pdf &operator=(pdf &&) noexcept;
@@ -57,8 +50,8 @@ public:
 
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(line, stroke, width), draw(text, colour), draw(svg, rect),
-    // text_width(text), text_x_height(font), text_cap_height(font)
+    // and everything sc::canvas has: draw(shape, stroke, fill), draw(line, stroke), draw(text, fill),
+    // draw(paragraph, fill), draw(svg, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```
 
@@ -79,4 +72,4 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
 | `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
-Colours are written as RGB and their alpha isn't used.
+Colours are written as RGB; their alpha is the transparency (a PDF graphics state per alpha used).

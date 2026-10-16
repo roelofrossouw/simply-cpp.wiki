@@ -11,7 +11,7 @@ For a task-oriented introduction, see the [MuPDF guide](MuPDF).
 ## Contents
 
 - [mupdf.h](#mupdfh): [error](#error), [document](#document), [pages](#pages), [page](#page), [blocks](#blocks), [block](#block), [line](#line), [iterator](#iterator)
-- [mupdf_writer.h](#mupdf_writerh): [page_size](#page_size), [writer](#writer)
+- [mupdf_writer.h](#mupdf_writerh): [writer](#writer)
 
 Positions are `sc::rect`s in points (1/72 inch) from the page's top-left corner, x to the right
 and y down.
@@ -109,18 +109,13 @@ Used by `pages`, `blocks` and `block`: each iteration has its own place.
 
 ## mupdf_writer.h
 
-### page_size
-
-```cpp
-enum class page_size { a4, a5, letter, legal };   // 595 x 842, 420 x 595, 612 x 792, 612 x 1008 points
-```
-
 ### writer
 
 ```cpp
 class writer : public canvas {
 public:
-    explicit writer(const std::filesystem::path &filename, page_size size = page_size::a4);
+    explicit writer(const std::filesystem::path &filename, page_size size = page_size::a4,
+                    orientation turned = orientation::portrait);   // sc-graphics' page.h
     ~writer() override;
     writer(writer &&) noexcept;
     writer &operator=(writer &&) noexcept;
@@ -134,13 +129,15 @@ public:
     double page_height() const;
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, stroke, fill, width), draw(line, stroke, width),
-    // draw(text, colour), draw(svg, rect), text_width(text), text_x_height(font), text_cap_height(font)
+    // and everything sc::canvas has: draw(shape, stroke, fill), draw(line, stroke), draw(text, fill),
+    // draw(paragraph, fill), draw(svg, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```
 
 The same members as [`sc::pdf`](Reference-sc-pdf#pdf), written with MuPDF. Differences: MuPDF's
 failures throw `error` (`close()` when the file can't be saved, `draw_image()` for a file MuPDF
 can't read as an image); x and cap heights come from the glyphs' outlines; fonts are subset only
-with MuPDF 1.27 and later. Colours are opaque, as in sc-pdf. Not copyable; movable; not
+with MuPDF 1.27 and later. A colour's alpha is its transparency, as in sc-pdf. The page size and orientation are
+`sc::page_size` and `sc::orientation` from [page.h](Reference-sc-graphics#pageh) (sc-mupdf 3.0
+dropped its own `sc::mupdf::page_size`). Not copyable; movable; not
 thread-safe.

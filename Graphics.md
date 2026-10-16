@@ -38,7 +38,8 @@ Shapes are sc-core's [geometry](Geometry), double or int: `rect`, `rounded_rect`
 is an `sc::stroke` (outline: a colour and a width, black and 1 by default) and an `sc::fill`
 (inside: a colour and a fill rule, none by default), from `paint.h`. Each shape is drawn with
 `draw(shape, stroke, fill)`; a colour converts to either, and `sc::stroke::none()` or a
-transparent colour leaves a part out. A line has no inside: `draw(line, stroke)`. Any [geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or an `sc::shape` from a mixed list. Dashes, caps
+transparent colour leaves a part out; a partly transparent one is painted as it is by the PDF
+engines (sc-image paints it opaque). A line has no inside: `draw(line, stroke)`. Any [geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or an `sc::shape` from a mixed list. Dashes, caps
 and joins, nibs, gradients and patterns are planned there; each engine draws what it supports
 and ignores the rest.
 
