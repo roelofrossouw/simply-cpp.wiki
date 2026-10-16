@@ -304,7 +304,7 @@ Returns a copy warped by the similarity transform (rotation, uniform scale, tran
 class svg2png;   // <svg2png.h>
 ```
 
-Renders SVG to PNG: read by sc-graphics' `sc::drawing`, drawn on an `sc::image` (OpenCV). Since sc-image 4.0.0; LunaSVG before. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
+Renders SVG to PNG: read by sc-graphics' `sc::drawing`, drawn on an `sc::image` (OpenCV). Since sc-image 4.0.0. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
 
 ```cpp
 static std::string FromString(std::string_view svg_data);

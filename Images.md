@@ -23,7 +23,7 @@ Install sc-core (`simply-cpp-dev` / `simply-cpp`) explicitly as well: sc-image's
 Dependencies:
 
 - **OpenCV** (`libopencv-dev` on apt, `opencv` on brew), with the `core`, `ml`, `imgproc`, `imgcodecs`, `dnn`, `highgui` components (and `calib3d` on non-Apple platforms). It is linked dynamically, so it must also be present on any machine that runs your program.
-- **sc-graphics** comes with the packages (`simply-cpp-graphics`): the canvas `sc::image` implements, and the SVG reader `sc::svg2png` uses. (LunaSVG was dropped in sc-image 4.0.0.)
+- **sc-graphics** comes with the packages (`simply-cpp-graphics`): the canvas `sc::image` implements, and the SVG reader `sc::svg2png` uses.
 
 CMake:
 
