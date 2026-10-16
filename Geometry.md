@@ -214,10 +214,11 @@ Transforming or flipping a group moves it as a whole: each shape is mirrored in 
 to the other side.
 
 ```cpp
+const sc::rect page{0, 0, 595, 842};             // A4, in points
 sc::group marks{sc::rect{10, 10, 20, 20}, sc::circle{{100, 50}, 10}};
 marks.bounds();                                  // 10, 10, 100 x 50: both
 marks.flip_horizontal();                         // about its own middle: stays put, mirrored
-marks.flip_horizontal(sc::rect{0, 0, 595, 842}); // across an A4 page: left margin to right margin
+marks.flip_horizontal(page);                     // across the page: left margin to right margin
 marks.flip_vertical(page);                       // top to bottom, the same way
 marks.apply(sc::transform::scale(0.5, page.center()));
 canvas.draw(marks, sc::color::Red);              // each shape as itself
