@@ -131,8 +131,8 @@ on.draw(arrow, {sc::color::Black, sc::color{"gold"}});
 on.draw(sc::drawing::load_svg("logo.svg"), sc::rect{50, 50, 200, 100});   // fitted and centred
 ```
 
-A PDF keeps curves and SVG as vectors, with clip paths; an image draws them as short straight
-segments and doesn't clip.
+A PDF keeps curves and SVG as vectors, with clip paths; an image draws curves as short straight
+segments, clipped with a smooth edge.
 
 An `sc::drawing` (`drawing.h`, which `canvas.h` includes) is a picture as data: a page size and the
 things on it, in order. Each is an `sc::drawable`, a shape (any [`sc::shape`](Geometry#shapes-in-general),

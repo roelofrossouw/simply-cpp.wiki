@@ -241,7 +241,7 @@ double text_width(const text &sample);
 double text_x_height(const font &font = {});
 double text_cap_height(const font &font = {});
 ```
-Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, stroke widths rounded (at least 1 pixel), colours opaque, fills always even-odd (nested outlines are holes), dashes and other stroke and fill styles not drawn (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels; OpenCV's italic only shows on some faces. Text is measured in the same font (the x-height is two thirds of the cap height, as Hershey draws it), also on an empty image. Drawing on an empty image does nothing.
+Draws in place with OpenCV: points rounded to whole pixels, edges antialiased, clip paths honoured with a smooth edge (each outline filled on its own, so overlapping ones add up but a hole isn't cut; clips nest; since 4.0.1), stroke widths rounded (at least 1 pixel), colours opaque, fills always even-odd (nested outlines are holes), dashes and other stroke and fill styles not drawn (grey on a single-channel image). Rounded corners are short straight segments. Text uses the Hershey fonts: `serif` gives COMPLEX (TRIPLEX when bold), anything else SIMPLEX (DUPLEX when bold); bold from weight 600; italic; `font.size` is the text's height in pixels; OpenCV's italic only shows on some faces. Text is measured in the same font (the x-height is two thirds of the cap height, as Hershey draws it), also on an empty image. Drawing on an empty image does nothing.
 
 ```cpp
 for (const auto &box: boxes) mask.draw(box, sc::stroke{sc::color::Red, 2});
@@ -334,4 +334,4 @@ const sc::image logo{sc::svg2png::FromFile("logo.svg")};
 
 It draws paths, the basic shapes, groups, transforms, flat colours and strokes, and text in OpenCV's Hershey fonts.
 
-**TODO:** gradients, masks, clipping, opacity (a transparent background comes out white) and text in real fonts. An SVG that relies on them (an icon cut out with masks or clip paths, say) draws wrongly until then.
+**TODO:** gradients, masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white), the nonzero fill rule (outlines that overlap within one path cancel out, as even-odd fills them) and text in real fonts. Clip paths are drawn (sc-image 4.0.1).
