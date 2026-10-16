@@ -133,23 +133,33 @@ pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, {sc::color::Black, sc::col
 A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
 `sc::polygon` has double points; an `sc::polygon_i` (whole numbers) works too. Circles and
 rounded corners are real curves. Colours are `sc::color`s, written as RGB, and their alpha is
-the transparency, for strokes, fills and text alike:
+the transparency, for strokes, fills and text alike. It shows over something: the demo puts a
+circle across its two top boxes, filled half opaque and outlined three-quarters:
 
 ```cpp
-pdf.draw(sc::circle{{100, 100}, 6}, sc::appearance::filled(sc::color{0.15, 0.27, 0.33, 0.5}));   // half opaque
+pdf.draw(sc::circle{{297.5, 250}, 75}, {sc::stroke{sc::color{0.75, 0.1, 0.1, 0.75}, 3}, sc::color{0.9, 0.2, 0.2, 0.5}});
 ```
 
 ## Placing by bounds()
 
 Every shape's `bounds()` is the box it covers (exactly, for a path's curves), so a drawing can be
-placed against the page's edges. The demo puts a face in the bottom-right corner, 30 points in:
+placed against the page's edges. The demo puts a tilted rubber band in the bottom-right corner,
+30 points in. Its curves' control points reach well past the curves, so the box round them isn't
+the band's; `bounds()` is, and the demo draws it as a thin frame touching the band all round:
 
 ```cpp
-auto face = to_path(sc::circle{{0, 0}, 40});
-face.move_to({-22, 12}).cubic_to({-10, 28}, {10, 28}, {22, 12});         // the smile
+sc::path band;
+band.move_to({0, 40})
+    .cubic_to({0, -10}, {50, -10}, {60, 20})    // over the left peg
+    .cubic_to({70, -10}, {120, -10}, {120, 40}) // over the right peg
+    .cubic_to({120, 90}, {70, 90}, {60, 60})    // under it
+    .cubic_to({50, 90}, {0, 90}, {0, 40})       // and back
+    .close();
+band = sc::transform::rotate(-15).apply(band);
 const sc::point corner{pdf.page_width() - 30, pdf.page_height() - 30};
-const sc::point offset = corner - face.bounds().right_bottom();
-pdf.draw(face.transformed(1, 1, offset), sc::stroke{sc::color::Black, 2});
+band = sc::transform::translate(corner - band.bounds().right_bottom()).apply(band);
+pdf.draw(band.bounds(), sc::stroke{sc::color{0.6, 0.6, 0.6}, 0.5});
+pdf.draw(band, {sc::stroke{sc::color{0.55, 0.27, 0.07}, 2}, sc::color{0.96, 0.64, 0.38}});
 ```
 
 The same test, `bounds().bottom()` against `page_height()`, tells when to start a new page.
@@ -195,8 +205,9 @@ isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)`
 ## Demo and tests
 
 `sc-pdf-demo` (installed with `simply-cpp-pdf`) writes a PDF with a heading, centred text,
-lines, rounded rectangles, SVG drawings, a link, and a face placed in the bottom-right corner by
-its `bounds()` with half- and three-quarter-opaque eyes, showing each call:
+lines, rounded rectangles, SVG drawings, a half-transparent circle over the top boxes (filled at
+50%, outlined at 75%), a link, and a rubber band placed in the bottom-right corner by its exact
+`bounds()`, showing each call:
 
 ```bash
 sc-pdf-demo                              # writes sc-pdf-demo.pdf in the temporary directory
