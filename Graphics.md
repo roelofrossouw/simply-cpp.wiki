@@ -35,21 +35,24 @@ target_link_libraries(myapp PRIVATE sc::sc-graphics-shared)
 
 Shapes are sc-core's [geometry](Geometry), double or int: `rect`, `rounded_rect`,
 `rotated_rect`, `polygon`, `circle` and `line`. The geometry is only the shape; how it's painted
-is an `sc::stroke` (outline: a colour and a width, black and 1 by default) and an `sc::fill`
-(inside: a colour and a fill rule, none by default), from `paint.h`. Each shape is drawn with
-`draw(shape, stroke, fill)`; a colour converts to either, and `sc::stroke::none()` or a
-transparent colour leaves a part out; a partly transparent one is painted as it is by the PDF
-engines (sc-image paints it opaque). A line has no inside: `draw(line, stroke)`. Any [geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or an `sc::shape` from a mixed list. Dashes, caps
+is an `sc::appearance` from `paint.h`: an `sc::stroke` (outline: a colour and a width, black and
+1 by default) and an `sc::fill` (inside: a colour and a fill rule, none by default). Each shape is
+drawn with `draw(shape, appearance)`. A colour or a stroke converts to an appearance (an outline
+only), `{stroke, fill}` gives both and `sc::appearance::filled(fill)` only the inside;
+`sc::stroke::none()` or a transparent colour leaves a part out; a partly transparent one is painted as it is by the PDF
+engines (sc-image paints it opaque). A line has no inside: `draw(line, stroke)`. Any
+[geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or
+an `sc::shape` from a mixed list. Dashes, caps
 and joins, nibs, gradients and patterns are planned there; each engine draws what it supports
 and ignores the rest.
 
 ```cpp
 void frame(sc::canvas &on, const sc::rect &box) {
     on.draw(box);                                                          // black outline
-    on.draw(sc::rounded_rect{box, 6}, sc::color::Black, sc::color{0.9, 0.95, 1}); // filled, rounded
-    on.draw(sc::circle{box.center(), 4}, sc::color::Transparent, sc::color::Red);
+    on.draw(sc::rounded_rect{box, 6}, {sc::color::Black, sc::color{0.9, 0.95, 1}}); // filled, rounded
+    on.draw(sc::circle{box.center(), 4}, sc::appearance::filled(sc::color::Red));
     on.draw(sc::rotated_rect{box.center(), {40, 20}, 30}, sc::color::Blue);
-    on.draw(sc::line{box.left_top(), box.right_bottom()}, sc::color::Green, 0.5);
+    on.draw(sc::line{box.left_top(), box.right_bottom()}, sc::stroke{sc::color::Green, 0.5});
     on.draw(std::vector<sc::circle>{{{10, 10}, 3}, {{20, 10}, 3}});        // several at once
 }
 ```
@@ -123,7 +126,7 @@ An `sc::path` (sc-core's [geometry](Geometry#paths)) is lines and cubic curves; 
 ```cpp
 sc::path arrow;
 arrow.move_to({0, 0}).line_to({40, 0}).cubic_to({50, 0}, {50, 10}, {40, 10}).close();
-on.draw(arrow, sc::color::Black, sc::color{"gold"});
+on.draw(arrow, {sc::color::Black, sc::color{"gold"}});
 
 on.draw(sc::svg::load("logo.svg"), sc::rect{50, 50, 200, 100});   // fitted and centred
 ```
@@ -136,4 +139,6 @@ segments and doesn't clip.
 Derive from `sc::canvas` and implement the protected primitives: `paint_polygon`, `paint_circle`,
 `paint_line`, `paint_text` and the three `measure_*`. `paint_rounded_rect`, `paint_path` and
 `push_clip`/`pop_clip` have defaults (straight segments, no clipping) to override when the engine
-can do better. `sc-graphics-demo` is a canvas that prints what it's asked to paint.
+can do better. The shape primitives get an `sc::appearance` (a part that wouldn't show comes as
+`none()`), `paint_line` a stroke and `paint_text` a fill. `sc-graphics-demo` is a canvas that
+prints what it's asked to paint.

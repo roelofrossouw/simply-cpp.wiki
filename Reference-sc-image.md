@@ -215,11 +215,11 @@ for (const auto &box: boxes) mask.draw(box, sc::color::Red);
 
 ```cpp
 // each for either flavour: rect or rect_i, circle or circle_i, ...
-void draw(const rect_<T> &shape, const sc::stroke &stroke = {}, const sc::fill &fill = {});
-void draw(const rounded_rect_<T> &shape, stroke, fill);
-void draw(const rotated_rect_<T> &shape, stroke, fill);
-void draw(const polygon_<T> &shape, stroke, fill);
-void draw(const circle_<T> &shape, stroke, fill);
+void draw(const rect_<T> &shape, const sc::appearance &look = {});
+void draw(const rounded_rect_<T> &shape, look);
+void draw(const rotated_rect_<T> &shape, look);
+void draw(const polygon_<T> &shape, look);
+void draw(const circle_<T> &shape, look);
 void draw(const line_<T> &shape, const sc::stroke &stroke = {});
 void draw(const text &sample, const sc::fill &fill = color::Black);
 double text_width(const text &sample);

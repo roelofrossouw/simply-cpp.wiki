@@ -109,13 +109,14 @@ Text is drawn in one line: there is no wrapping. Use `text_width()` to break lin
 pdf.draw(sc::line{{50, 110}, {545, 110}}, sc::stroke{sc::color::Black, 0.5});        // a hairline rule
 const sc::rect box{50, 130, 200, 80};
 pdf.draw(box);                                                                   // black outline, 1 point
-pdf.draw(box, sc::stroke::none(), sc::color{0.85, 0.93, 0.98});                      // filled only
-pdf.draw(sc::rounded_rect{box, 8}, sc::stroke{sc::color{0.16, 0.44, 0.59}, 1.5}, sc::color{0.85, 0.93, 0.98}); // both, round corners
+pdf.draw(box, sc::appearance::filled(sc::color{0.85, 0.93, 0.98}));                      // filled only
+pdf.draw(sc::rounded_rect{box, 8}, {sc::stroke{sc::color{0.16, 0.44, 0.59}, 1.5}, sc::color{0.85, 0.93, 0.98}}); // both, round corners
 ```
 
-`draw()` takes an sc-core geometry, then an `sc::stroke` for the outline (a colour and a width in
-points; black and 1 by default) and an `sc::fill` for the inside (a colour; none by default). A
-colour converts to either, so `draw(box, sc::color::Red)` outlines in red; `sc::stroke::none()`
+`draw()` takes an sc-core geometry, then an `sc::appearance`: an `sc::stroke` for the outline (a
+colour and a width in points; black and 1 by default) and an `sc::fill` for the inside (a colour;
+none by default). A colour converts to an outline, so `draw(box, sc::color::Red)` outlines in red;
+`{stroke, fill}` gives both and `sc::appearance::filled(fill)` only the inside. `sc::stroke::none()`
 or a transparent colour leaves a part out. Rounded corners are the shape's own:
 `sc::rounded_rect{rect, radius}` (the radius limited to half the shorter side). A fill can also
 carry a fill rule, `sc::fill_rule::even_odd`, for paths whose subpaths cut holes. Name the
@@ -124,9 +125,9 @@ geometry's type (`sc::rect{...}`) rather than passing a bare brace list.
 The other shapes work the same way:
 
 ```cpp
-pdf.draw(sc::circle{{110, 400}, 40}, sc::stroke{sc::color::Black, 2}, sc::color{0.96, 0.83, 0.37});
+pdf.draw(sc::circle{{110, 400}, 40}, {sc::stroke{sc::color::Black, 2}, sc::color{0.96, 0.83, 0.37}});
 pdf.draw(sc::polygon{{180, 440}, {230, 360}, {280, 440}}, sc::stroke{sc::color{0.93, 0.42, 0.3}, 3});
-pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, sc::color::Black, sc::color{0.85, 0.93, 0.98});
+pdf.draw(sc::rotated_rect{{380, 400}, {120, 50}, 20}, {sc::color::Black, sc::color{0.85, 0.93, 0.98}});
 ```
 
 A `rotated_rect` is a centre, a size and an angle in degrees, turned clockwise on the page.
@@ -135,7 +136,7 @@ rounded corners are real curves. Colours are `sc::color`s, written as RGB, and t
 the transparency, for strokes, fills and text alike:
 
 ```cpp
-pdf.draw(sc::circle{{100, 100}, 6}, sc::stroke::none(), sc::color{0.15, 0.27, 0.33, 0.5});   // half opaque
+pdf.draw(sc::circle{{100, 100}, 6}, sc::appearance::filled(sc::color{0.15, 0.27, 0.33, 0.5}));   // half opaque
 ```
 
 ## Placing by bounds()

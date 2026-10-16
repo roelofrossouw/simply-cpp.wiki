@@ -12,7 +12,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 ## Contents
 
 - [canvas.h](#canvash) - `sc::font`, `sc::text`, `sc::canvas`
-- [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`
+- [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`, `sc::appearance`
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
 - [page.h](#pageh) - `sc::page_size`, `sc::orientation`, `sc::page_dimensions`, `sc::page_size_from`
@@ -75,11 +75,11 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 
 | Signature | Description |
 |---|---|
-| `template<typename T> void draw(const rect_<T> &shape, const sc::stroke &stroke = {}, const sc::fill &fill = {});` | Outline painted by `stroke` (black, 1 wide, by default), inside by `fill` (none by default). A colour converts to either. |
-| `template<Numeric T> void draw(const rounded_rect_<T> &shape, stroke, fill);` | Corners rounded with its radius, at most half the shorter side; a radius of 0 is a plain rectangle. |
-| `template<Numeric T> void draw(const rotated_rect_<T> &shape, stroke, fill);` | Its corner polygon. |
-| `template<Numeric T> void draw(const polygon_<T> &shape, stroke, fill);` | A closed polygon; fewer than two points draw nothing. |
-| `template<Numeric T> void draw(const circle_<T> &shape, stroke, fill);` | A radius of 0 draws nothing. |
+| `template<typename T> void draw(const rect_<T> &shape, const sc::appearance &look = {});` | Outline painted by the appearance's stroke (black, 1 wide, by default), inside by its fill (none by default). A colour or a stroke converts to an appearance (an outline only); `{stroke, fill}` gives both. |
+| `template<Numeric T> void draw(const rounded_rect_<T> &shape, look);` | Corners rounded with its radius, at most half the shorter side; a radius of 0 is a plain rectangle. |
+| `template<Numeric T> void draw(const rotated_rect_<T> &shape, look);` | Its corner polygon. |
+| `template<Numeric T> void draw(const polygon_<T> &shape, look);` | A closed polygon; fewer than two points draw nothing. |
+| `template<Numeric T> void draw(const circle_<T> &shape, look);` | A radius of 0 draws nothing. |
 | `template<Numeric T> void draw(const line_<T> &shape, const sc::stroke &stroke = {});` | A straight line; it has no inside. |
 | `void draw(const text &sample, const sc::fill &fill = color::Black);` | A line of text, its glyphs filled. |
 | `std::string draw(const paragraph &text, const sc::fill &fill = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
@@ -90,19 +90,19 @@ Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circ
 
 | Primitive | |
 |---|---|
-| `virtual void paint_polygon(const polygon &, const sc::stroke &, const sc::fill &) = 0;` | |
-| `virtual void paint_circle(const circle &, const sc::stroke &, const sc::fill &) = 0;` | |
+| `virtual void paint_polygon(const polygon &, const sc::appearance &) = 0;` | |
+| `virtual void paint_circle(const circle &, const sc::appearance &) = 0;` | |
 | `virtual void paint_line(const line &, const sc::stroke &) = 0;` | |
 | `virtual void paint_text(const text &, const sc::fill &) = 0;` | |
 | `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
 | `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
-| `virtual void paint_rounded_rect(const rounded_rect &, const sc::stroke &, const sc::fill &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
+| `virtual void paint_rounded_rect(const rounded_rect &, const sc::appearance &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
 
-A primitive gets `stroke::none()` or `fill::none()` for a part that wouldn't show, and is only called when something shows. Which stroke and fill features it draws is up to the canvas (see [paint.h](#painth)).
+A shape's primitive gets an appearance whose stroke or fill is `none()` for a part that wouldn't show, and is only called when something shows. Which stroke and fill features it draws is up to the canvas (see [paint.h](#painth)).
 
 ```cpp
 void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
-    on.draw(sc::rounded_rect{box, 4}, sc::color::Black, sc::color{0.9, 0.95, 1});
+    on.draw(sc::rounded_rect{box, 4}, {sc::color::Black, sc::color{0.9, 0.95, 1}});
     on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
 }
 ```
@@ -132,6 +132,18 @@ public:
     const sc::color &colour() const;
     fill_rule rule() const;
     bool visible() const;                                  // a colour with alpha above 0
+};
+
+class appearance {
+public:
+    appearance();                                          // a black outline 1 wide, no fill
+    appearance(const sc::color &outline);                  // a colour converts: an outline only
+    appearance(const sc::stroke &stroke, const sc::fill &fill = {}); // a stroke converts; {stroke, fill}
+    static appearance filled(const sc::fill &fill);        // only the inside
+    static appearance none();
+    const sc::stroke &stroke() const;  const sc::stroke &stroke(const sc::stroke &value);
+    const sc::fill &fill() const;      const sc::fill &fill(const sc::fill &value);
+    bool visible() const;                                  // a visible stroke or fill
 };
 ```
 
@@ -242,11 +254,11 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 
 | Paths and SVG | |
 |---|---|
-| `void draw(const path &shape, stroke, fill);` | A path of lines and curves; open subpaths are only stroked. |
-| `template<geometry G> void draw(const G &shape, stroke = {}, fill = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
-| `void draw(const shape &held, stroke = {}, fill = {});` | Whichever shape it holds, as that shape (a line by its stroke alone). |
+| `void draw(const path &shape, look);` | A path of lines and curves; open subpaths are only stroked. |
+| `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
+| `void draw(const shape &held, const sc::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
 | `void draw(const svg &drawing, const rect &position);` | An SVG drawing in its own strokes and fills, scaled to fit `position` with its aspect ratio kept and centred (stroke widths scale with it). |
-| `virtual void paint_path(const path &, const sc::stroke &, const sc::fill &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
+| `virtual void paint_path(const path &, const sc::appearance &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
 | `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path (by the nonzero rule) until the matching `pop_clip()`. By default a canvas doesn't clip. |
 
 ---
@@ -263,7 +275,7 @@ An SVG drawing read into what a canvas draws: paths with their fill, stroke and 
 | `explicit svg(std::string_view text);` | **Throws** `std::runtime_error` for bad XML or a root that isn't `<svg>`. |
 | `static svg load(const std::filesystem::path &file);` | **Throws** `std::runtime_error` when the file can't be read or isn't SVG. |
 | `double width() const;` `double height() const;` | Its size, from `width`/`height` or the viewBox. |
-| `const std::vector<element> &elements() const;` | `struct element { path shape; sc::stroke stroke = stroke::none(); sc::fill fill; std::optional<path> clip; };` An SVG `fill-rule="evenodd"` becomes the fill's rule; a part that isn't visible isn't painted. |
+| `const std::vector<element> &elements() const;` | `struct element { path shape; sc::appearance appearance = appearance::none(); std::optional<path> clip; };` An SVG `fill-rule="evenodd"` becomes the fill's rule; a part that isn't visible isn't painted. |
 
 ```cpp
 const auto logo = sc::svg::load("logo.svg");

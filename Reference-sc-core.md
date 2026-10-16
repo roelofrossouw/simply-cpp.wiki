@@ -712,7 +712,7 @@ A rectangle with rounded corners: the rectangle and the corners' radius. A canva
 | `bool operator==(const rounded_rect_ &) const;` | |
 
 ```cpp
-canvas.draw(sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}, sc::color::Black, sc::color{0.9, 0.95, 1});
+canvas.draw(sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}, {sc::color::Black, sc::color{0.9, 0.95, 1}});
 ```
 
 ---

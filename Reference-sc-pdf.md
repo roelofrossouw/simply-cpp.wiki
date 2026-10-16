@@ -50,7 +50,7 @@ public:
 
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, stroke, fill), draw(line, stroke), draw(text, fill),
+    // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
     // draw(paragraph, fill), draw(svg, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```

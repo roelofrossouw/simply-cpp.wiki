@@ -114,7 +114,7 @@ const auto pair = sc::image::side_by_side(photo.resized({320, 180}), gray);
 ## Drawing
 
 An `sc::image` is an [`sc::canvas`](Reference-sc-graphics#canvash), so shapes and text are drawn on it
-with the same calls as on an `sc::pdf`: `draw(shape, stroke, fill)`, with a black 1-pixel
+with the same calls as on an `sc::pdf`: `draw(shape, appearance)`, with a black 1-pixel
 outline and no fill by default. They change the pixels in place. Points are rounded to whole
 pixels and edges antialiased; colours are written opaque (as grey on a single-channel image).
 
@@ -123,8 +123,8 @@ sc::image canvas{"input.jpg"};
 canvas.draw(sc::rect{10, 10, 80, 40});                                          // black outline
 canvas.draw(sc::rounded_rect{sc::rect{10, 10, 80, 40}, 6}, sc::stroke{sc::color::Red, 2}); // 2 wide, rounded
 canvas.draw(sc::rotated_rect{{50, 50}, {80, 40}, 15}, sc::color::Blue);
-canvas.draw(sc::polygon{{10, 10}, {90, 10}, {50, 50}}, sc::color::Black, sc::color{"gold"}); // filled too
-canvas.draw(sc::circle{{50, 50}, 20}, sc::stroke::none(), sc::color::White);          // filled only
+canvas.draw(sc::polygon{{10, 10}, {90, 10}, {50, 50}}, {sc::color::Black, sc::color{"gold"}}); // filled too
+canvas.draw(sc::circle{{50, 50}, 20}, sc::appearance::filled(sc::color::White));          // filled only
 canvas.draw(std::vector<sc::circle>{{{50, 50}, 20}, {{100, 50}, 12}}, sc::color::Green);
 canvas.draw(sc::text{"label", {10, 24}, {"sans-serif", 16}}, sc::color::White);         // baseline at y = 24
 canvas.draw(sc::line{{0, 0}, {100, 100}}, sc::stroke{sc::color::Red, 2});
