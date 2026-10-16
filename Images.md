@@ -1,6 +1,6 @@
 # Images (sc-image)
 
-sc-image is a small C++20 wrapper around OpenCV for loading, saving, displaying and preparing images, plus SVG-to-PNG rendering with LunaSVG. Its main type, `sc::image`, loads a file, resizes, crops, rotates and straightens it, draws sc-core geometry ([Geometry](Geometry)) on it, finds shapes in it, and turns it into the float "blob" a neural network expects (and back). `sc::svg2png` renders an SVG string or file to PNG bytes. sc-image is also the image layer that [sc-ai](AI) builds on.
+sc-image is a small C++20 wrapper around OpenCV for loading, saving, displaying and preparing images, plus SVG-to-PNG rendering (SVG read by sc-graphics' [`sc::drawing`](Graphics#paths-drawings-and-svg) and drawn with OpenCV). Its main type, `sc::image`, loads a file, resizes, crops, rotates and straightens it, draws sc-core geometry ([Geometry](Geometry)) on it, finds shapes in it, and turns it into the float "blob" a neural network expects (and back). `sc::svg2png` renders an SVG string or file to PNG bytes. sc-image is also the image layer that [sc-ai](AI) builds on.
 
 Full API: [Reference: sc-image](Reference-sc-image).
 
@@ -23,7 +23,7 @@ Install sc-core (`simply-cpp-dev` / `simply-cpp`) explicitly as well: sc-image's
 Dependencies:
 
 - **OpenCV** (`libopencv-dev` on apt, `opencv` on brew), with the `core`, `ml`, `imgproc`, `imgcodecs`, `dnn`, `highgui` components (and `calib3d` on non-Apple platforms). It is linked dynamically, so it must also be present on any machine that runs your program.
-- **LunaSVG** comes with the packages (`simply-cpp-lunasvg`) or is fetched and built when building from source.
+- **sc-graphics** comes with the packages (`simply-cpp-graphics`): the canvas `sc::image` implements, and the SVG reader `sc::svg2png` uses. (LunaSVG was dropped in sc-image 4.0.0.)
 
 CMake:
 
@@ -205,7 +205,11 @@ sc::image{big}.save("logo.jpg", 90);                                            
 ```
 
 The PNG has the SVG's own width and height unless given others: a width or height of 0 keeps the
-aspect ratio. The background is transparent unless given (as a colour). A UTF-8 byte-order mark is ignored. Anything that can't be parsed or rendered (an empty string, text that isn't SVG, a missing file) throws `std::invalid_argument`. Text in an SVG needs a font installed on the system to show.
+aspect ratio. The background is white unless given. A UTF-8 byte-order mark is ignored. Anything that can't be read (an empty string, text that isn't SVG, a missing file, an SVG without a size) throws `std::invalid_argument`.
+
+Since sc-image 4.0.0 the SVG is read by sc-graphics' `sc::drawing` and drawn on an `sc::image`, so it draws what those do: paths, the basic shapes, groups, transforms, flat colours and strokes, with text in OpenCV's Hershey fonts.
+
+**TODO:** gradients, masks, clipping, opacity (a transparent background comes out white) and text in real fonts. An SVG that relies on them (an icon cut out with masks or clip paths, say) draws wrongly until then.
 
 ## svg2img
 
@@ -225,7 +229,7 @@ svg2img --help
 | `-t, --type` | `png`, `jpg`, `webp`, `bmp` or `tiff`; by default the output's extension, else PNG. A type that doesn't match the output's extension is an error. |
 | `-W, --width`, `-H, --height` | In pixels; one alone keeps the aspect ratio. |
 | `-s, --scale` | The SVG's own size times this, when no width or height is given (1 by default). |
-| `-b, --background` | A CSS colour behind the drawing: transparent for PNG by default, white for the others (only PNG keeps transparency). |
+| `-b, --background` | A CSS colour behind the drawing, white by default (transparency is a TODO). |
 | `-q, --quality` | JPEG and WebP quality, 1 to 100 (95 by default). |
 
 It prints what it wrote (`logo.jpg: 400x110 jpg`) and exits with 1 and a message for a file it

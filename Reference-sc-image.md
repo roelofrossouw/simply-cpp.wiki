@@ -56,6 +56,11 @@ image(const std::string &filename);
 Loads an image file with OpenCV (`cv::imread`). If `filename` begins with the 8-byte PNG signature, it is treated as PNG data in memory and decoded instead, so the output of `svg2png` can be passed directly. Throws `std::runtime_error` ("Could not open image ...") if nothing could be loaded.
 
 ```cpp
+image(size_i size, const color &colour);
+```
+A blank three-channel image of `size`, filled with `colour` (its alpha ignored). Throws `std::invalid_argument` for a size that isn't above 0. Since sc-image 4.0.0.
+
+```cpp
 image(const image &copy_from);
 image &operator=(const image &copy_from);
 ```
@@ -135,6 +140,11 @@ Writes the image with `cv::imwrite`; the format follows the file extension. Retu
 bool save(const std::string &filename, int quality) const;
 ```
 The same, with a quality from 1 to 100 for JPEG and WebP (clamped); other formats ignore it. Since sc-image 3.1.0.
+
+```cpp
+std::string encoded(const std::string &type = "png", int quality = 95) const;
+```
+The image as a file's bytes, without writing one: `type` is an extension (`png`, `jpg`, `webp`, `bmp`, `tiff`), `quality` as for `save()`. Throws `std::runtime_error` when OpenCV can't encode it (an empty image, an unknown type). Since sc-image 4.0.0.
 
 ```cpp
 bool show(int timeout = 0, const std::string &window_name = "Preview") const;
@@ -294,7 +304,7 @@ Returns a copy warped by the similarity transform (rotation, uniform scale, tran
 class svg2png;   // <svg2png.h>
 ```
 
-Renders SVG to PNG with LunaSVG. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
+Renders SVG to PNG: read by sc-graphics' `sc::drawing`, drawn on an `sc::image` (OpenCV). Since sc-image 4.0.0; LunaSVG before. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.
 
 ```cpp
 static std::string FromString(std::string_view svg_data);
@@ -310,7 +320,7 @@ Reads the file and renders it as `FromString()` does. A missing file throws `std
 static std::string FromString(std::string_view svg_data, int width, int height, const color &background);
 static std::string FromFile(const std::string &filename, int width, int height, const color &background);
 ```
-At `width` x `height` pixels (0 for the SVG's own size; one of them 0 keeps the aspect ratio), on `background` (`sc::color::Transparent` for none). Since sc-image 3.1.0.
+At `width` x `height` pixels (0 for the SVG's own size; one of them 0 keeps the aspect ratio), on `background` (a transparent one comes out white). Since sc-image 3.1.0.
 
 ```cpp
 static size Size(std::string_view svg_data);
@@ -322,4 +332,6 @@ std::ofstream{"logo.png", std::ios::binary} << sc::svg2png::FromFile("logo.svg")
 const sc::image logo{sc::svg2png::FromFile("logo.svg")};
 ```
 
-Text in an SVG is rendered with system fonts; without a matching font installed, text doesn't appear.
+It draws paths, the basic shapes, groups, transforms, flat colours and strokes, and text in OpenCV's Hershey fonts.
+
+**TODO:** gradients, masks, clipping, opacity (a transparent background comes out white) and text in real fonts. An SVG that relies on them (an icon cut out with masks or clip paths, say) draws wrongly until then.
