@@ -1,6 +1,6 @@
 # Geometry
 
-sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rectangles with rounded corners, rotated rectangles, four-corner polygons, circles, lines, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rounded_rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
+sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rectangles with rounded corners, rotated rectangles, four-corner polygons, circles, lines, paths of lines and curves, and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rounded_rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
 
 The `->` results below are real output from the `sc-core-geometry` demo or from compiling the snippets.
 
@@ -167,6 +167,22 @@ rule.length();                               // -> 495
 ```
 
 A [canvas](Reference-sc-graphics#canvash) draws one with `draw(line, stroke, width)`: a line has no fill.
+
+## Paths
+
+`sc::path` is a shape of straight lines and cubic Bezier curves, such as an SVG path: one or more
+subpaths, each started by `move_to()` and optionally closed by `close()`.
+
+```cpp
+sc::path p;
+p.move_to({0, 0}).line_to({10, 0}).cubic_to({10, 5}, {5, 10}, {0, 10}).close();
+p.bounds();                       // every point, control points included
+p.transformed(2, 2, {5, 5});      // scaled about the origin, then moved
+p.flattened(0.25);                // each subpath as a polygon of straight segments, and whether it's closed
+```
+
+Like every shape here it's only geometry: how it's outlined and filled, including how overlapping
+subpaths fill (an "o"'s hole), is a stroke and a fill (see [Graphics](Graphics)).
 
 ## DBSCAN clustering
 

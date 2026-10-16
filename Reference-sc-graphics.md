@@ -15,7 +15,6 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 - [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
-- [path.h](#pathh) - `sc::path`
 - [svg.h](#svgh) - `sc::svg`
 
 ---
@@ -23,7 +22,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 ## canvas.h
 
 ```cpp
-#include <canvas.h>   // also brings font.h, text.h, path.h and svg.h
+#include <canvas.h>   // also brings font.h, text.h, paint.h and svg.h, and sc-core's geometry (path.h too)
 ```
 
 ### `struct sc::font`
@@ -223,22 +222,6 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 
 ---
 
-## path.h
-
-### `class sc::path`
-
-A shape of straight lines and cubic Bezier curves: one or more subpaths, each started by `move_to()` and optionally closed by `close()`. y down.
-
-| Signature | Description |
-|---|---|
-| `enum class kind { move, line, cubic, close };` `struct step { kind type; point to; point first, second; };` | One step; a cubic's control points are `first` and `second`. |
-| `path &move_to(const point &);` `line_to(const point &);` `cubic_to(const point &first, const point &second, const point &to);` `close();` | Chainable. A path starts with a move; `close()` twice is once. |
-| `const std::vector<step> &steps() const;` `bool empty() const;` | |
-| `rect bounds() const;` | Every point's bounding box, control points included. |
-| `path transformed(double scale_x, double scale_y, const point &offset = {}) const;` | Scaled about the origin, then moved. |
-| `std::vector<outline> flattened(double tolerance = 0.25) const;` | Each subpath as `{polygon points, bool closed}`, curves cut into segments no more than `tolerance` off. |
-
----
 
 ## svg.h
 

@@ -42,6 +42,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [rect.h](#recth) - `sc::rect`, `sc::rect_i`
   - [rotated_rect.h](#rotated_recth) - `sc::rotated_rect`, `sc::rotated_rect_i`
   - [rounded_rect.h](#rounded_recth) - `sc::rounded_rect`, `sc::rounded_rect_i`
+  - [path.h](#pathh) - `sc::path`
   - [polygon.h](#polygonh) - `sc::polygon`
   - [circle.h](#circleh) - `sc::circle`, `sc::circle_i`
   - [line.h](#lineh) - `sc::line`, `sc::line_i`
@@ -689,6 +690,27 @@ A rectangle with rounded corners: the rectangle and the corners' radius. A canva
 ```cpp
 canvas.draw(sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}, sc::color::Black, sc::color{0.9, 0.95, 1});
 ```
+
+---
+
+## path.h
+
+```cpp
+#include <path.h>   // included by sc.h (via geometry.h); in sc-core since 1.9.0 (sc-graphics before 3.0.0)
+```
+
+### `class sc::path`
+
+A shape of straight lines and cubic Bezier curves: one or more subpaths, each started by `move_to()` and optionally closed by `close()`. y down.
+
+| Signature | Description |
+|---|---|
+| `enum class kind { move, line, cubic, close };` `struct step { kind type; point to; point first, second; };` | One step; a cubic's control points are `first` and `second`. |
+| `path &move_to(const point &);` `line_to(const point &);` `cubic_to(const point &first, const point &second, const point &to);` `close();` | Chainable. A path starts with a move; `close()` twice is once. |
+| `const std::vector<step> &steps() const;` `bool empty() const;` | |
+| `rect bounds() const;` | Every point's bounding box, control points included. |
+| `path transformed(double scale_x, double scale_y, const point &offset = {}) const;` | Scaled about the origin, then moved. |
+| `std::vector<outline> flattened(double tolerance = 0.25) const;` | Each subpath as `{polygon points, bool closed}`, curves cut into segments no more than `tolerance` off. |
 
 ---
 

@@ -117,7 +117,7 @@ There's no kerning yet: the engines draw none either, so measured and drawn widt
 
 ## Paths and SVG
 
-An `sc::path` is lines and cubic curves; `sc::svg` reads SVG into paths with their colours.
+An `sc::path` (sc-core's [geometry](Geometry#paths)) is lines and cubic curves; `sc::svg` reads SVG into paths with their strokes and fills.
 
 ```cpp
 sc::path arrow;
