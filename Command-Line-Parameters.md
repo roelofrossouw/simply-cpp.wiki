@@ -1,6 +1,6 @@
 # Command-line parameters
 
-`sc::params` reads command-line arguments into an `nlohmann::ordered_json`, by a *structure* that lists the options and arguments. Parsing follows GNU conventions (`--name=value`, `-n value`, `-abc`, `--`, abbreviated long names), `-h`/`--help` and `--version` are built in, and mistakes are reported the way GNU tools report them (message, a pointer to `--help`, exit code 2). It lives in `params.h` and, like [`sc::config`](Configuration-Files), is deliberately **not** part of `sc.h`. It is part of sc-core (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake target `sc::sc-core`; see [Getting started](Getting-Started)).
+`sc::params` reads command-line arguments into an `nlohmann::ordered_json`, by a *structure* that lists the options and arguments. Parsing follows GNU conventions (`--name=value`, `-n value`, `-abc`, `--`, abbreviated long names), `-h`/`--help`, `--version` and (for a program built with its licence) `--license` are built in, and mistakes are reported the way GNU tools report them (message, a pointer to `--help`, exit code 2). It lives in `params.h` and, like [`sc::config`](Configuration-Files), is deliberately **not** part of `sc.h`. It is part of sc-core (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake target `sc::sc-core`; see [Getting started](Getting-Started)).
 
 ```cpp
 #include <params.h>
@@ -85,6 +85,7 @@ The values are keyed by name: `args["config"]`, `args["input"]`, `args["files"]`
 | `std::string help()` | The full help text, wrapped at 80 columns. |
 | `const std::string &program()` | The program name used in messages. |
 | `bool help_requested()`, `bool version_requested()` | Whether `-h`/`--help` or `--version` was given. |
+| `bool license_requested()`, `bool license_text_requested()` | Whether `--license` or `--license-text` was given. |
 | `const nlohmann::ordered_json &structure()` | The structure. |
 
 `as<std::string>()` on a number or boolean gives its text.
@@ -112,6 +113,7 @@ params(const std::vector<std::string> &arguments, nlohmann::ordered_json structu
 
 - `-h` or `--help` prints `help()` to stdout and exits with status 0.
 - `--version` (when the structure has one) prints `<name> <version>` and exits with 0.
+- `--license` and `--license-text` (when the program was built with its licence: see [The program's licence](#the-programs-licence)) print the licence's name and link, or its text, and exit.
 - A mistake prints `<name>: <mistake>` and `Try '<name> --help' for more information.` to stderr and exits with status 2, like GNU tools.
 
 **From a vector** (without the program name): nothing is printed and nothing exits. A mistake throws `sc::params::error` (a `std::runtime_error`) with the same message. `help_requested()` and `version_requested()` tell you whether `--help`/`--version` was given; required parameters aren't checked in that case. This is the form to use in tests, or to read arguments from somewhere other than `main()`.
@@ -140,6 +142,34 @@ option '--count' doesn't allow an argument
 option '--pattern' is required
 invalid value 'many' for '-n': expected a whole number
 invalid value 'slow' for '--mode': choose from fast, safe
+```
+
+## The program's licence
+
+A program built with simply-cpp's CMake helpers can show its project's licence, fixed when it's
+compiled, as a version is. `sc_program_info(<target>)` records it; `add_sc_example()` does that
+for every demo. It reads the project's `LICENSE` file for the licence's name (`Apache-2.0`,
+`AGPL-3.0`, `MIT`, ...) and builds a link to it from the project's `HOMEPAGE_URL` (or git remote):
+on GitHub, the `LICENSE` of the version's tag. `sc::params` then has two more options:
+
+```
+$ sc-mupdf-demo --license
+sc-mupdf-demo is licensed under AGPL-3.0: https://github.com/roelofrossouw/simply-cpp-mupdf/blob/v1.1.1/LICENSE
+$ sc-mupdf-demo --license-text
+                    GNU AFFERO GENERAL PUBLIC LICENSE
+...
+```
+
+`--license-text` prints the copyright file the program's package installs
+(`/usr/share/doc/<package>/copyright`, where every simply-cpp package puts its licence), or the
+source's `LICENSE`, and otherwise fetches the text from GitHub. Both appear in `--help`. A program
+that defines its own `--license` option keeps it. Without `sc_program_info()`, as in any other
+project, nothing changes.
+
+```cmake
+project(myapp HOMEPAGE_URL "https://github.com/me/myapp" LANGUAGES CXX)
+add_executable(myapp main.cpp)
+sc_program_info(myapp)                          # LICENSE <name> to give it yourself
 ```
 
 ## Example: options and positional arguments

@@ -120,7 +120,7 @@ const std::string reply = create.post(R"({"name": "widget"})");
 | `void connect_timeout(long seconds)` | The connection timeout. |
 | `static std::string fetch(url, base_url = "")` | Reads a resource that may be local or remote, with a cache (below). |
 
-**Failures.** When the request itself fails (no connection, timeout, bad host), `get()` prints `Request failed: <reason>` to stderr and returns an empty string. `post()` prints the same and returns a small JSON object, `{"error": "<reason>"}`. An HTTP error status (404, 500, ...) is not a failure: you get whatever body the server sent.
+**Failures.** When the request itself fails (no connection, timeout, bad host), `get()` prints `Request failed: <reason>` to stderr and returns an empty string. `post()` prints the same and returns a small JSON object, `{"error": "<reason>"}`. An HTTP error status (404, 500, ...) is not a failure: you get whatever body the server sent, and `status()` (sc-core 1.7.1) tells you which it was: 200, 404, ..., or 0 when there was no response.
 
 ```text
 $ # a GET and a POST to a port where nothing listens

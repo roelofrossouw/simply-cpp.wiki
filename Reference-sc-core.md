@@ -851,6 +851,7 @@ A minimal HTTP client on libcurl. Every request sends the headers set on the obj
 |---|---|
 | `explicit rest(const std::string &url);` | The URL every request goes to. |
 | `std::string get();` | Sends a GET and returns the response body. On a transport failure it writes `Request failed: ...` to `std::cerr` and returns an empty string (no exception). |
+| `long status() const;` | The HTTP status of the last `get()` or `post()` (200, 404, ...); 0 when there was no response. Since sc-core 1.7.1. |
 | `std::string post(const std::string &jsonData = R"({})");` | Sends a POST with `jsonData` as the body and returns the response body. On a transport failure it writes to `std::cerr` and returns `{"error": "<curl error>"}`. |
 | `void header(const std::string &key, const std::string &value);` | Sets (or replaces) a request header. |
 | `void bearer(const std::string &token);` | Sets `Authorization: Bearer <token>`. |
@@ -971,7 +972,7 @@ const auto secret = conf.as<std::string>("jwt.secret", "");
 
 ### `class sc::params : public nlohmann::ordered_json`
 
-Command-line arguments parsed GNU-style (`--name=value`, `--name value`, unambiguous long-option prefixes, `-n value`, `-nvalue`, grouped `-abc`, `--`, `-`) according to a JSON structure that lists the options, positional arguments and extra arguments. Values are keyed by name (`args["config"]`). `-h`/`--help` are reserved, and `--version` when the structure has a `version`. The structure format is described in [Command-line parameters](Command-Line-Parameters).
+Command-line arguments parsed GNU-style (`--name=value`, `--name value`, unambiguous long-option prefixes, `-n value`, `-nvalue`, grouped `-abc`, `--`, `-`) according to a JSON structure that lists the options, positional arguments and extra arguments. Values are keyed by name (`args["config"]`). `-h`/`--help` are reserved, `--version` when the structure has a `version`, and `--license`/`--license-text` (with `license_requested()`, `license_text_requested()`) when the program was built with `sc_program_info()` (see [The program's licence](Command-Line-Parameters#the-programs-licence)). The structure format is described in [Command-line parameters](Command-Line-Parameters).
 
 ### `class sc::params::error : public std::runtime_error`
 
