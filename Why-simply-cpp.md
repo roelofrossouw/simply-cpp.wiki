@@ -80,6 +80,43 @@ build shrinks pages and ignores `--disable-smart-shrinking` and `--zoom`, so its
 quite comparable either. (html2pdf's tables were measured before sc-litehtml 1.0.9, which makes
 their text the size of the text around them, as in browsers, rather than 16 px.)
 
+### Seven documents, a feature at a time
+
+Then seven documents, each adding to the one before, from a single page to more than two hundred.
+Again on noble, each the best of three runs, A4 with 10 mm margins, Helvetica asked for. html2pdf
+ran twice: as it is, embedding the part of each font it uses, and with `--builtin-fonts`.
+
+| Document | html2pdf | html2pdf, built-in fonts | wkhtmltopdf | xhtml2pdf |
+|---|---|---|---|---|
+| 1. Hello, world | 0.04 s, 15 MB, 28 KB | **0.02 s**, 14 MB, 1 KB | 0.29 s, 44 MB, 13 KB | 0.39 s, 40 MB, 1 KB |
+| 2. Longer, big type across pages | 0.18 s, 12 pages, 75 KB | **0.15 s**, 11 pages, 44 KB | 0.32 s, 8 pages (shrunk), 48 KB | 0.51 s, 13 pages, 24 KB |
+| 3. + tables, styles, colours | 0.21 s, 10 pages, 121 KB | **0.16 s**, 10 pages, 57 KB | 0.36 s, 8 pages, 80 KB | 1.13 s, 16 pages, 37 KB |
+| 4. + positions, PNG and SVG | 0.23 s, 12 pages, 191 KB | **0.17 s**, 12 pages, 127 KB | 0.37 s, 9 pages, 97 KB | 1.28 s, 18 pages, 116 KB |
+| 5. + sections, TrueType fonts | 0.24 s, 14 pages, 208 KB | **0.20 s**, 13 pages, 159 KB | 1.37 s, 13 pages, 3.8 MB | 1.35 s, 19 pages, 157 KB |
+| 6. + headers and footers | 0.29 s, 21 pages, 226 KB | **0.24 s**, 21 pages, 172 KB | 1.36 s: none drawn | 1.84 s, 21 pages, 160 KB |
+| 7. More than 200 pages | 2.89 s, 222 MB, 231 pages, 1.0 MB | **2.48 s**, 221 MB, 231 pages, 1.0 MB | 12.1 s, 73 MB, 133 pages, 41 MB | 15.6 s, 167 MB, 221 pages, 616 KB |
+
+What the pages show:
+
+- **html2pdf** is the quickest at every size, five to six times quicker than the others from the
+  third document on, and it lays every document out as written. Built-in fonts take a quarter off
+  the time and half or more off the file, until TrueType fonts named in the CSS come in (they're
+  embedded either way). Its memory grows with the document, as it lays out the whole of it before
+  cutting it into pages: about 1 MB a page.
+- **wkhtmltopdf** draws the CSS faithfully but shrinks every page, which Ubuntu's build can't turn
+  off, so its page counts are low; it ignores headers and footers (`--header-html` needs a patched
+  Qt); and once `@font-face` fonts appear it embeds whole fonts, so 13 pages make 3.8 MB and 133
+  make 41 MB.
+- **xhtml2pdf** gives the smallest files, with PDF's built-in fonts, but reads less CSS: tables
+  lose most of their styling, absolutely positioned images are stacked one under the other, and
+  headers and footers need its own `@page` frames (whose page count came out as "Page 3 of 2121").
+  It's the slowest, and slower the longer the document: 15.6 s for 221 pages.
+
+Two things html2pdf got wrong along the way were fixed for these numbers: drawing each page went
+through the whole document, which made 221 pages take 6.8 s (sc-html2pdf 1.1.1); and an inline
+element with `position: relative` had its text moved twice and its background not at all
+(sc-litehtml 1.1.1, a fix to litehtml itself).
+
 wkhtmltopdf is quicker on this report, but Ubuntu's build is on an unpatched Qt, so it ignores
 `--disable-smart-shrinking`, has no table of contents or headers and footers, and takes one input;
 it's also gone from Ubuntu 26.04 (resolute). xhtml2pdf installs the least, as Python comes with
