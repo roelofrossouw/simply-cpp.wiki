@@ -22,7 +22,13 @@ litehtml (BSD) and PDFHummus are. The `html2pdf` program does it from the comman
 
 ```bash
 sudo apt -y install simply-cpp-html2pdf-dev    # brings sc-litehtml and sc-pdf
+sudo apt -y install html2pdf                   # the command-line program
 ```
+
+The packages bring what they load at run time: PDFHummus (`simply-cpp-pdfhummus`) and a colour
+emoji font (`fonts-noto-color-emoji`), since sc-html2pdf 1.0.8 and sc-litehtml 1.0.8 (before
+those, html2pdf could stop with "libPDFWriter.so.4: cannot open shared object file"; installing
+`simply-cpp-pdfhummus` fixes it).
 
 ```cmake
 find_package(sc-html2pdf CONFIG REQUIRED)

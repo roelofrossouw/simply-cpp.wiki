@@ -231,6 +231,9 @@ Plain, readable console output as the simply-cpp demos use it: a title, headings
 | `static void step(const std::string_view call);` | A step without a result. |
 | `template<typename T> static void show(const std::string_view call, const T &result);` | A step and its result, formatted by `format()`. |
 | `static void show_text(const std::string_view call, const std::string_view text);` | A step and its result as plain text; later lines are indented to line up. |
+| `static std::vector<std::string> wrap(std::string_view text, std::size_t width);` | Text in lines at most `width` characters wide (UTF-8 counted as characters), broken at spaces; a longer word gets a line of its own. Since 1.14.2. |
+| `static std::string justified(std::string_view text, std::size_t width);` | Text wrapped to `width` with every line but the last spread to fill it (extra spaces in the leftmost gaps first), as a justified paragraph; each line ends in `\n`. Since 1.14.2. |
+| `static std::string centred(std::string_view line, std::size_t width);` | A line centred in `width` (as it is when it's wider). Since 1.14.2. |
 | `template<typename T> static std::string format(const T &value);` | Strings quoted, `bool` as `true`/`false`, an empty `std::optional` as `(none)`, maps as `{key: value}`, other ranges (without their own `<<`) as `[a, b]`, nested alike, anything else with `<<`. |
 
 ### Macros

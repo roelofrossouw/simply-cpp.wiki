@@ -40,9 +40,9 @@ The structure is an `nlohmann::ordered_json` (or JSON text, which is parsed). Us
 | Field | Meaning |
 |---|---|
 | `name` | The program's name in usage, help and error messages. Default: the file name of `argv[0]` (or `program` with the vector constructor). |
-| `description` | Shown under the usage line in help. |
+| `description` | Shown under the usage line in help, after a blank line, justified to 80 columns. A `\n` starts a new paragraph, so a link can have a line of its own. |
 | `version` | Enables `--version`, which prints `<name> <version>`. |
-| `epilog` | Shown at the end of help. |
+| `epilog` | Shown at the end of help (before an Apache notice), justified as the description is. |
 | `options` | Options, keyed by long name (`--count`), in help order. |
 | `positional` | Positional arguments, keyed by name, in the order they are given. |
 | `extra` | One entry: takes any arguments after the positional ones, as a list. Without it, more arguments are an error. |
@@ -172,17 +172,36 @@ add_executable(myapp main.cpp)
 sc_program_info(myapp)                          # LICENSE <name> to give it yourself
 ```
 
-**The Apache notice in `--help`** (since sc-core 1.14.0). For an Apache-2.0 program with a
-`NOTICE` file, help ends with the copyright and the boilerplate the Apache License asks for,
-after the options (and the epilog):
+**The Apache notice in `--help`** (since sc-core 1.14.0; at the end, centred and justified since
+1.14.2). For an Apache-2.0 program with a `NOTICE` file, help ends with the copyright and the
+words the Apache License asks for, after the options (and the epilog): the copyright line and the
+licence's link centred, its two paragraphs justified to 80 columns:
 
 ```
-Copyright 2026 Roelof Rossouw
+                         Copyright 2026 Roelof Rossouw
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
+Licensed  under the Apache License, Version 2.0 (the "License"); you may not use
+this  file  except  in compliance with the License. You may obtain a copy of the
+License at
+
+                   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless  required by applicable law or agreed to in writing, software distributed
 ...
-limitations under the License.
+```
+
+Every simply-cpp program's description ends with a link to where it's documented (its page on
+this wiki), on a line of its own:
+
+```
+$ html2pdf --help
+Usage: html2pdf [OPTION]... INPUT [OUTPUT]
+
+Turns  an  HTML  file  into  a  PDF,  its pages broken between lines rather than
+through  them.  Give  it  just  INPUT  and  the PDF lands next to it, as a .pdf.
+...
+new page and an entry in the table of contents.
+More on the wiki: https://github.com/roelofrossouw/simply-cpp/wiki/HTML-to-PDF
 ```
 
 The copyright line comes from the project's `NOTICE` (`Copyright <first year> <owner>`), its
