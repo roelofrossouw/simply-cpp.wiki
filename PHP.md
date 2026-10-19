@@ -22,7 +22,7 @@ SC\base64_encode($bytes);  SC\base64_decode($text);
 The options are [sc::html2pdf's](Reference-sc-html2pdf) by name: `size`, `landscape`,
 `margins` (`top`, `right`, `bottom`, `left`, `first_top`, in mm), `header`, `footer`, `css`,
 `base_url`, `media`, `toc_page`, `toc_title`, `outline`, `metadata`, `user_password`,
-`owner_password`, `split_boxes`, `draw_margins`. An unknown one throws, as does every failure:
+`owner_password`, `split_boxes`, `draw_margins`, `builtin_fonts`. An unknown one throws, as does every failure:
 an `SC\Exception`. See [HTML to PDF](HTML-to-PDF) for what the HTML can do.
 
 **Packaging.** One package per Ubuntu release, for the PHP it ships (jammy 8.1, noble 8.3,

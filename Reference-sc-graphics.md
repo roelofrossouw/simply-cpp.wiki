@@ -14,6 +14,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 - [canvas.h](#canvash) - `sc::font`, `sc::text`, `sc::canvas`
 - [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`, `sc::appearance`
 - [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
+- [standard_font.h](#standard_fonth) - `sc::standard_font`, PDF's built-in fonts
 - [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
 - [page.h](#pageh) - `sc::page_size`, `sc::orientation`, `sc::page_dimensions`, `sc::page_size_from`
 - [drawing.h](#drawingh) - `sc::drawing`, `sc::drawable`, `sc::label`
@@ -202,6 +203,30 @@ One style of a typeface in one file. A cheap handle: the file is read (by FreeTy
 | `double ascender(double size) const;` ... `cap_height(double size)` | Its metrics at `size`; 0 when the file can't be read as a font. |
 | `double width(std::string_view text, double size) const;` | How far `text` advances at `size`: the glyphs' advances, no kerning. |
 | `bool covers(std::string_view text) const;` | Whether it has a glyph for every character. |
+
+---
+
+## standard_font.h
+
+```cpp
+#include <standard_font.h>   // since sc-graphics 6.1.0
+```
+
+### `class sc::standard_font`
+
+One of the twelve text fonts every PDF reader has built in: Helvetica, Times and Courier, each
+regular, bold, italic (oblique) and bold italic. Its metrics are Adobe's, from the Core 14 AFM
+files that define these fonts, so text measured with it fits as every reader draws it. They're
+written in Windows-1252 (WinAnsiEncoding): the Latin letters, `€`, curly quotes, dashes and the
+like. sc-pdf's `builtin_fonts(true)` draws in them; sc-litehtml's `builtin_fonts` lays out with them.
+
+| Member | |
+|---|---|
+| `static std::optional<standard_font> of(const font &spec);` | The built-in font for `spec`: Helvetica for `sans-serif`, Helvetica or Arial; Times for `serif`, Times or Times New Roman; Courier for `monospace`, Courier or Courier New; bold from weight 600, italic as asked. Nothing for another family. |
+| `const std::string &name() const;` | Its PostScript name, as the PDF names it: `Helvetica-BoldOblique`, `Times-Roman`, ... |
+| `double width(std::string_view text, double size) const;` | How far UTF-8 `text` advances at `size`; characters outside Windows-1252 count 0. |
+| `double ascender(double size) const;` ... `cap_height`, `x_height` | Its vertical metrics at `size`. |
+| `static std::optional<char> encode(char32_t c);` | `c`'s Windows-1252 byte, or nothing when it has none. |
 
 ---
 

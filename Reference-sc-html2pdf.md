@@ -32,6 +32,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `std::optional<pdf::protection> protection;` | | Passwords and rights ([sc-pdf](Reference-sc-pdf)). |
 | `bool split_boxes;` | false | Whether boxes that fit on a page may be cut across two. |
 | `bool draw_margins;` | false | Outlines the margins, header and footer. |
+| `bool builtin_fonts;` | false | Since 1.1.0: text in PDF's built-in Helvetica, Times and Courier, embedding none (see [sc-pdf](Reference-sc-pdf)). |
 
 ### In the content
 

@@ -102,6 +102,23 @@ const double x_height = pdf.text_x_height(total.font);           // height of 'x
 const double cap_height = pdf.text_cap_height(total.font);       // height of 'H'
 ```
 
+### PDF's built-in fonts
+
+Every PDF reader has twelve fonts of its own: Helvetica, Times and Courier, each regular, bold,
+italic and bold italic. Text in them needs no font in the file, which keeps it small:
+
+```cpp
+pdf.builtin_fonts(true);
+pdf.draw(sc::text{"Total due: € 120.00", {50, 100}, {"Helvetica", 11}});   // nothing embedded
+```
+
+With it on, `sans-serif`, Helvetica and Arial are Helvetica; `serif`, Times and Times New Roman are
+Times; `monospace`, Courier and Courier New are Courier. Other families are embedded as before.
+These fonts are written in Windows-1252, the Latin letters and the usual punctuation and symbols;
+a character outside it (an emoji, Greek, CJK) is drawn in the installed font, embedded. Text is
+measured with Adobe's own metrics for these fonts, the Core 14 AFM files, so `text_width()` gives
+what every reader draws, though each reader brings its own lookalike of the font.
+
 Text is drawn in one line: there is no wrapping. Use `text_width()` to break lines yourself.
 
 ## Lines and shapes

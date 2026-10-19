@@ -68,6 +68,10 @@ only), on the same A4 page with 10 mm margins all round, asking for Helvetica:
 | File | 88 KB | 60 KB | 27 KB |
 | Font | DejaVu Sans, embedded (a subset) | DejaVu Sans, embedded (a subset) | Helvetica, PDF's built-in, not embedded |
 
+Since 1.1.0 html2pdf can do as xhtml2pdf does: `--builtin-fonts` writes text in PDF's own
+Helvetica, Times and Courier, laid out with Adobe's published metrics for them (the Core 14 AFM
+files), and embeds nothing.
+
 Neither html2pdf nor wkhtmltopdf has a Helvetica on a plain Ubuntu, so both fall back to DejaVu
 Sans and embed the part of it they use, which shows on any reader. xhtml2pdf uses one of the
 fonts PDF readers have built in, so it embeds nothing (its small file), and its pages look as each

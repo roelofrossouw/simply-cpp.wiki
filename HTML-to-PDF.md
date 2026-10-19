@@ -70,6 +70,13 @@ A page starts afresh at `<section>`, or at an element styled `page-break-before:
 on one page when it fits on one. A break with nothing above it on its page doesn't leave an empty
 page.
 
+**Built-in fonts.** `settings.builtin_fonts = true` sets the text in PDF's own Helvetica, Times and
+Courier, which every reader has, so no font is embedded: smaller files, and a little quicker.
+`sans-serif` (and Arial) becomes Helvetica, `serif` Times, `monospace` Courier; text is laid out with
+Adobe's metrics for them, so lines break where they will be drawn. Another installed family named
+in the CSS stays itself, and characters outside Windows-1252 (emoji, Greek, CJK) come from the
+installed fonts, embedded.
+
 ## Headers and footers
 
 ```cpp
@@ -163,4 +170,4 @@ html2pdf statement.html -w open -p admin                 # passwords
 
 `html2pdf --help` lists the options: paper, margins in mm (`--start` for the first page's top, 60
 by default), header, footer and CSS files, the table of contents' page, the base URL (by default
-the input's folder), title, author, passwords and `--draw-margins`.
+the input's folder), title, author, passwords, `--builtin-fonts` and `--draw-margins`.

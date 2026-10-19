@@ -17,6 +17,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `std::string base_url;` | What relative URLs resolve against: a folder, a file in one, or an http(s) URL. A `<base href>` in the document overrides it. |
 | `sc::font font{"sans-serif", 16};` | The font for text that names none; its size in px. |
 | `std::string media = "print";` | `"print"` or `"screen"`, for `@media` rules. |
+| `bool builtin_fonts = false;` | Since 1.1.0: text in PDF's built-in fonts, measured with Adobe's metrics: `sans-serif`, Arial and Helvetica are Helvetica, `serif` and Times are Times, `monospace` and Courier are Courier, and the default is Helvetica; another installed family stays itself. Draw on an `sc::pdf` with `builtin_fonts(true)`. |
 | `html_fetcher fetch;` | `std::function<std::optional<std::string>(const std::string &resolved)>`: stylesheets and images by resolved URL, nothing when it can't. Empty for `html::default_fetch`. |
 
 ### `class sc::web::html`

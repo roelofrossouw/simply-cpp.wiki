@@ -21,6 +21,7 @@ html2pdf invoice.html                                    # writes invoice.pdf ne
 html2pdf report.html report.pdf -H header.html -f footer.html -c site.css --toc 2
 html2pdf card.html --size A5 --landscape -s 10 -l 10 -u https://www.example.com
 html2pdf statement.html -w open -p admin                 # passwords: readers may only print
+html2pdf letter.html --builtin-fonts                     # PDF's own Helvetica, Times, Courier: nothing embedded
 ```
 
 Margins are in mm (`--start` is the first page's top, 60 by default, room for a letterhead).

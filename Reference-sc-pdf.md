@@ -61,6 +61,7 @@ public:
     void add_outline(const std::string &title, unsigned page, double top = 0, int level = 0);
     void metadata(const std::string &key, const std::string &value);
     void push_clip(const path &shape);  void pop_clip();
+    void builtin_fonts(bool on);  bool builtin_fonts() const;                 // since 3.2.0
     // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
     // draw(paragraph, fill), draw(drawing), draw(drawing, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
@@ -78,6 +79,7 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page()` | The current page, from 1. |
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
+| `builtin_fonts(on)` | From then on, text in Helvetica, Times or Courier (and Arial, Times New Roman, Courier New, `sans-serif`, `serif`, `monospace`) is written in PDF's built-in fonts, embedding nothing, and measured with Adobe's metrics ([`sc::standard_font`](Reference-sc-graphics#standard_fonth)). Characters outside Windows-1252, and other families, are embedded from the installed font as before. Off by default. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `pdf(filename, size, turned, locked)` | The same, encrypted (128-bit RC4, as PDF 1.4 has it) with these passwords and rights. With neither password it isn't encrypted. Since 3.1.0. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
