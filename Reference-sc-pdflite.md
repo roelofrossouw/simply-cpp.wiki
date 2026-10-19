@@ -1,7 +1,8 @@
 # sc-pdflite reference
 
 Headers: `<pdflite.h>` (all of them), or each part's own: `<pdflite/object.h>`, `<pdflite/file.h>`,
-`<pdflite/content.h>`, `<pdflite/document.h>` · Namespace: `sc::pdflite` · CMake:
+`<pdflite/content.h>`, `<pdflite/document.h>`, `<pdflite/resource.h>`, `<pdflite/image.h>`,
+`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
 Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` · Licence: Apache-2.0
 
@@ -16,6 +17,7 @@ written in PDF's own coordinates (y up from the bottom). Section numbers are ISO
 - [file.h](#fileh)
 - [content.h](#contenth)
 - [document.h](#documenth)
+- [Pictures: image.h, jpeg.h, png.h, svg.h](#pictures)
 
 ---
 
@@ -72,6 +74,7 @@ break PDF's rules, `std::invalid_argument` for a bad value.
 | `font(resource, size)` | `Tf` |
 | `text_position(x, y)` | `Tm`: the baseline starts at (x, y), wherever the text before it ended |
 | `show(bytes)` | `Tj`, bytes in the font's encoding (WinAnsiEncoding for the built-in fonts) |
+| `draw(resource, const sc::transform &placement)`, `draw(resource, const sc::rect &where)` | `Do`: a picture's unit square (top-left (0, 0), bottom-right (1, 1)) through `placement`, or filling `where`; inside `q ... Q` |
 | `const std::string &text() const` | What's been written. |
 | `bool complete() const` | No open `q`, text object or path. |
 
@@ -82,12 +85,13 @@ information. Starts with one page, the current one; not copyable.
 
 | Member | |
 |---|---|
-| `document(path, sc::distance width, sc::distance height)` | Throws `std::invalid_argument` for a side outside 3 to 14,400 points (checked before the file is made). |
+| `document(path, const sc::size_<sc::distance> &size)` | Throws `std::invalid_argument` for a side outside 3 to 14,400 points (checked before the file is made). |
 | `explicit document(path, sc::page_size = A4, sc::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdf and sc-mupdf take them. |
-| `void add_page()`, `add_page(sc::distance width, sc::distance height)`, `add_page(sc::page_size, sc::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
+| `void add_page()`, `add_page(const sc::size_<sc::distance> &size)`, `add_page(sc::page_size, sc::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
 | `void set_page(std::size_t page)` | Makes page (from 1) current; `std::out_of_range` when there's none. |
 | `std::size_t page() const`, `page_count() const` | |
-| `sc::distance width() const`, `height() const` | The current page's size; `<<` writes `595.276pt`, `static_cast<sc::dist::mm>(pdf.width())` is `210mm`. |
+| `sc::size_<sc::distance> size() const` | The current page's size (since 4.0.0, replacing `width()`/`height()`): `<<` writes `[595.276pt,841.89pt]`, `size().in<sc::dist::mm>()` is `[210mm,297mm]`. |
+| `std::string image(const pdflite::image &picture)` | The resource name (`Im1`, `Fm1`) of a JPEG, PNG or SVG on the current page, written into the file once however often it's drawn (copies count as the same). Draw it with `content::draw()`. |
 | `content &page_content()` | The current page's content. |
 | `std::string standard_font(sc::standard_font::face which)` | The resource name (`F1`) of a built-in font on the current page, by sc-graphics' [`sc::standard_font::face`](Reference-sc-graphics#standard_fonth) (`helvetica_bold`, `times_roman`, ...; since 3.0.0, so a typo doesn't compile). Its metrics: `sc::standard_font{which}`. |
 | `static std::optional<std::string> win_ansi(std::string_view utf8)` | The text in WinAnsiEncoding; `nullopt` when a character isn't in it. |
@@ -97,3 +101,15 @@ information. Starts with one page, the current one; not copyable.
 | `void info(key, value)` | An entry of the information dictionary, UTF-8 (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer` or your own). `CreationDate` and `ModDate` are set by `close()`, and `Producer` when it isn't given. |
 | `void close()` | Checks every page's content, link and bookmark (`std::logic_error`, `std::out_of_range`) before writing anything, then finishes the file. Again: nothing. The destructor closes it too, reporting a failure on `std::cerr`. |
 | `bool closed() const` | |
+
+## Pictures
+
+`image` (`image.h`) is the base of what `content::draw()` places: `sc::size size()` (pixels for a
+bitmap, the drawing's units for an SVG), `clone()` and `identity()` for the document. It derives
+from `resource` (`resource.h`): what a page uses by name, written once.
+
+| Class | |
+|---|---|
+| `jpeg` (`jpeg.h`) | `jpeg::load(path)`, `jpeg{bytes}`: written as it is (DCTDecode). Grey, RGB or CMYK (Adobe's inverted CMYK corrected), baseline or progressive; lossless, arithmetic-coded or 12-bit ones throw `std::invalid_argument`. `components()`. |
+| `png` (`png.h`) | `png::load(path)`, `png{bytes}`: checked as it's made (signature, every chunk's CRC, their order, IHDR). Without transparency and not interlaced it's copied as it is (FlateDecode with PNG's predictors); otherwise decoded with zlib, Adam7 undone, transparency (alpha, palette alphas, a key colour) as a soft mask. `bit_depth()`, `colour_type()`, `interlaced()`, `transparent()`, `copied()`. |
+| `svg` (`svg.h`) | `svg::load(path)`, `svg::parse(text)`, `svg{sc::drawing}`: read by sc-graphics and written as a form XObject (vectors): strokes, fills (nonzero, even-odd), clips, transparency, text in the built-in fonts, and the PNGs and JPEGs in it. `drawing()`. |

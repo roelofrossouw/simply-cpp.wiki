@@ -28,6 +28,8 @@ page.fill();
 page.restore();
 
 pdf.link(sc::rect{sc::dist::mm(25), sc::dist::mm(40), sc::dist::mm(80), sc::dist::mm(30)}, "https://example.com");
+page.draw(pdf.image(sc::pdflite::png::load("logo.png")), sc::rect{sc::dist::mm(120), sc::dist::mm(40), sc::dist::mm(40), sc::dist::mm(40)});
+pdf.size().in<sc::dist::mm>();   // [210mm,297mm]
 pdf.bookmark("Hello", 1);   // the top of page 1
 pdf.info("Title", "Hello");
 pdf.close();
@@ -51,7 +53,10 @@ pdf.close();
 - **The document's information:** title, author and the like (Unicode), plus the dates and the
   producer.
 
-Coming: images, then embedded fonts through FreeType.
+- **Pictures:** JPEG (as it is), PNG (copied when it can be, else decoded, transparency kept) and
+  SVG (as vectors), each drawn into a box or through any `sc::transform`: mirrored, turned, scaled.
+
+Coming: embedded fonts through FreeType.
 
 ## Built from PDF's own objects
 
@@ -85,7 +90,8 @@ servers have all three.
 
 A demo for each feature as it's added, so they read as a short course: `sc-pdflite-demo` (text in
 the built-in fonts, shapes and clipping) and `sc-pdflite-links` (a contents page linking to its
-chapters, links back, a web link and nested bookmarks) and `sc-pdflite-pages` (an A4 portrait page
-and an A3 landscape one in one file).
+chapters, links back, a web link and nested bookmarks) `sc-pdflite-pages` (an A4 portrait page
+and an A3 landscape one in one file), `sc-pdflite-images` (JPEGs mirrored, turned and scaled),
+`sc-pdflite-png` (transparency over stripes) and `sc-pdflite-svg` (a scene in vectors).
 
 See the [sc-pdflite reference](Reference-sc-pdflite) for every call.

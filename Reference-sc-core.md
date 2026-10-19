@@ -230,6 +230,20 @@ distances as they are, mixed with plain numbers (points). On a canvas measured i
 | `class sc::dist::inch : public distance` | `constexpr explicit inch(double inches)` |
 | `class sc::dist::point : public distance` | `constexpr explicit point(double points)`: the same as a plain number, named for clarity (not `sc::point`, the 2D point) |
 
+`in<Unit>()` gives the same length in a unit (since 1.17.0), as the `static_cast` does. Points
+and sizes can hold distances too, `sc::point_<sc::distance>` and `sc::size_<sc::distance>` (or a
+unit): they print their units, do their arithmetic in points (a plain number added is points, a
+factor scales), convert to and from plain points and sizes implicitly, and have `in<Unit>()`.
+`area()` is for plain numbers only.
+
+```cpp
+using namespace sc::dist;
+const sc::size_<sc::distance> a4{mm(210), mm(297)};   // [595.276pt,841.89pt]
+a4.in<mm>();                                          // [210mm,297mm]
+mm(210).in<cm>();                                     // 21cm
+const sc::size plain = a4;                            // points: [595.276,841.89]
+```
+
 ```cpp
 sc::rect box{sc::dist::mm(10), sc::dist::inch(1.1), sc::dist::point(72), 72};   // 28.35, 79.2, 72 x 72
 const double margin = sc::dist::mm(15) + sc::dist::inch(0.5);                   // 78.52 points
