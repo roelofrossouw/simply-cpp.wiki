@@ -24,6 +24,7 @@
 - [PDF engines](PDF-Engines)
 - [PDF](PDF)
 - [MuPDF](MuPDF)
+- [PDF lite](PDF-Lite)
 - [HTML to PDF](HTML-to-PDF)
 - [PHP](PHP)
 
@@ -40,5 +41,6 @@
 - [sc-teltonika](Reference-sc-teltonika)
 - [sc-pdf](Reference-sc-pdf)
 - [sc-mupdf](Reference-sc-mupdf)
+- [sc-pdflite](Reference-sc-pdflite)
 - [sc-litehtml](Reference-sc-litehtml)
 - [sc-html2pdf](Reference-sc-html2pdf)

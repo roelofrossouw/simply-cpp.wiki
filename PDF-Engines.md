@@ -17,6 +17,10 @@ decides the licence your program has to live under, so pick the engine for the l
 | Page sizes, transparency | both: `sc::page_size` (A3, A4, A5, Letter, Legal) and `sc::orientation` from sc-graphics' `page.h`; a colour's alpha | the same |
 | Packages | `simply-cpp-pdf`, `simply-cpp-pdf-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
 
+A third writer is on its way: **[sc-pdflite](PDF-Lite)**, our own (Apache-2.0, no library but
+zlib), strict PDF 1.7. It's bare bones and not a canvas yet; when it has grown enough it can
+become sc-pdf's engine.
+
 **In short:** for writing PDFs from a program you'll distribute under any licence, use
 **sc-pdf**. When you also need to read, search or render PDFs, and an AGPL (or a commercial
 MuPDF licence) is fine for your program, use **sc-mupdf**. The rest of simply-cpp is Apache-2.0;

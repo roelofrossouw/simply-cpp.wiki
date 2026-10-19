@@ -44,6 +44,7 @@ int main(int argc, char *argv[]) {
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
 | **sc-pdf** | PDF files: text, shapes, images, SVG and links, on PDFHummus (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
+| **sc-pdflite** | Our own PDF writer, bare bones and growing: strict PDF 1.7, built-in fonts, no library but zlib | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
 | **sc-html2pdf** | HTML as pages of a PDF: headers, footers, page numbers, a table of contents, links and bookmarks | [HTML to PDF](HTML-to-PDF) | [sc-html2pdf](Reference-sc-html2pdf) |

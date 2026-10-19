@@ -31,6 +31,7 @@ sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
 sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: PDFHummus, fontconfig (Apache-2.0)
 sudo apt -y install simply-cpp-mupdf-dev      # sc-mupdf: MuPDF, reads and writes (AGPL-3.0)
+sudo apt -y install simply-cpp-pdflite-dev    # sc-pdflite: our own PDF writer, bare bones
 sudo apt -y install simply-cpp-litehtml-dev   # sc-litehtml: HTML and CSS on any canvas (litehtml)
 sudo apt -y install simply-cpp-html2pdf-dev   # sc-html2pdf: HTML as pages of a PDF
 ```
@@ -51,7 +52,7 @@ brew install simply-cpp-ai                    # sc-ai
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
+sc-redis, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -145,6 +146,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
 | sc-pdf | `sc-pdf` | `sc::sc-pdf` | `pdf.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
+| sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |
 | sc-litehtml | `sc-litehtml` | `sc::sc-litehtml` | `html.h` |
 | sc-html2pdf | `sc-html2pdf` | `sc::sc-html2pdf` | `html2pdf.h` |
 
