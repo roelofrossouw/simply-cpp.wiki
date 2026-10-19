@@ -16,7 +16,7 @@ some hundreds of MB; or wkhtmltopdf's Qt WebKit, archived since 2023), simply-cp
 |---|---|---|
 | `html2pdf` | the program | about 0.4 MB |
 | `simply-cpp-html2pdf` | layout (litehtml, built in), pages, drawing | about 7 MB |
-| `simply-cpp-pdfhummus` | writing PDF (PDFHummus) | a few MB |
+| `simply-cpp-pdfhummus` | writing PDF (PDFHummus) | about 1 MB |
 | fontconfig, FreeType, HarfBuzz, libxml2 | fonts and text, XML | usually already on the server |
 | `fonts-noto-color-emoji` | colour emoji | about 10 MB, the largest part |
 
