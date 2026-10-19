@@ -114,7 +114,7 @@ Used by `pages`, `blocks` and `block`: each iteration has its own place.
 ```cpp
 class writer : public canvas {
 public:
-    explicit writer(const std::filesystem::path &filename, page_size size = page_size::a4,
+    explicit writer(const std::filesystem::path &filename, page_size size = page_size::A4,
                     orientation turned = orientation::portrait);   // sc-graphics' page.h
     ~writer() override;
     writer(writer &&) noexcept;

@@ -231,7 +231,7 @@ std::vector<std::string> wrap(std::string_view content, const font &font, double
 Paper sizes for the PDF engines (sc-pdf's `sc::pdf`, sc-mupdf's `sc::mupdf::writer`), header-only.
 
 ```cpp
-enum class page_size { a3, a4, a5, letter, legal };
+enum class page_size { A3, A4, A5, letter, legal };
 enum class orientation { portrait, landscape };
 
 size page_dimensions(page_size paper, orientation turned = orientation::portrait);
@@ -240,14 +240,14 @@ page_size page_size_from(std::string_view name);
 
 | Size | Points, portrait |
 |---|---|
-| `a3` | 842 x 1191 |
-| `a4` | 595 x 842 |
-| `a5` | 420 x 595 |
+| `A3` | 842 x 1191 |
+| `A4` | 595 x 842 |
+| `A5` | 420 x 595 |
 | `letter` | 612 x 792 |
 | `legal` | 612 x 1008 |
 
 `page_dimensions` gives the width and height, swapped for landscape. `page_size_from` reads a name
-in any case (`"a3"`, `"A4"`, `"letter"`, ...), as from a command line's `--size`, and **throws**
+in any case (`"A3"`, `"a4"`, `"letter"`, ...), as from a command line's `--size`, and **throws**
 `std::invalid_argument` for any other.
 
 ---

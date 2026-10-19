@@ -55,5 +55,5 @@ pages look the same and read back the same text. To see for yourself, `sc-pdf-de
 ```bash
 sc-pdf-demo hummus.pdf
 sc-mupdf-write mupdf.pdf
-sc-pdf-demo --size a3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
+sc-pdf-demo --size A3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
 ```

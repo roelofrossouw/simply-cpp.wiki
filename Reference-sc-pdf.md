@@ -25,7 +25,7 @@ down. `pdf` is an [`sc::canvas`](Reference-sc-graphics#canvash): shapes and text
 
 ### Page sizes
 
-`sc::page_size` (`a3`, `a4`, `a5`, `letter`, `legal`) and `sc::orientation` (`portrait`,
+`sc::page_size` (`A3`, `A4`, `A5`, `letter`, `legal`) and `sc::orientation` (`portrait`,
 `landscape`) are sc-graphics' ([page.h](Reference-sc-graphics#pageh)), shared with sc-mupdf.
 
 ### pdf
@@ -39,7 +39,7 @@ public:
         bool print = true, copy = false, edit = false;
     };
 
-    explicit pdf(const std::filesystem::path &filename, page_size size = page_size::a4,
+    explicit pdf(const std::filesystem::path &filename, page_size size = page_size::A4,
                  orientation turned = orientation::portrait);
     pdf(const std::filesystem::path &filename, page_size size, orientation turned, const protection &locked);
     ~pdf() override;

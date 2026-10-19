@@ -62,12 +62,12 @@ int main() {
 Everything is in **points**, 1/72 of an inch. Positions count from the **top-left** corner of the
 page, x to the right and y down, as on a screen or in SVG. (PDF itself counts y up from the bottom
 of the page; `sc::pdf` converts.) The paper is an `sc::page_size` from sc-graphics' `page.h`:
-`a3` (842 x 1191), `a4` (595 x 842, the default), `a5` (420 x 595), `letter` (612 x 792) or
+`A3` (842 x 1191), `A4` (595 x 842, the default), `A5` (420 x 595), `letter` (612 x 792) or
 `legal` (612 x 1008), portrait or `sc::orientation::landscape`; `page_width()` and
 `page_height()` give the current one.
 
 ```cpp
-sc::pdf wide{"plan.pdf", sc::page_size::a3, sc::orientation::landscape};   // 1191 x 842
+sc::pdf wide{"plan.pdf", sc::page_size::A3, sc::orientation::landscape};   // 1191 x 842
 sc::pdf chosen{"out.pdf", sc::page_size_from("letter")};                   // from a command line's --size
 ```
 
@@ -211,7 +211,7 @@ pdf.metadata("Title", "Quarterly report");     // "Author", "Subject", "Keywords
 ## Passwords
 
 ```cpp
-sc::pdf locked{"statement.pdf", sc::page_size::a4, sc::orientation::portrait,
+sc::pdf locked{"statement.pdf", sc::page_size::A4, sc::orientation::portrait,
                {.user_password = "open", .owner_password = "admin", .print = true, .copy = false}};
 ```
 
@@ -239,12 +239,12 @@ lines, rounded rectangles, SVG drawings, a half-transparent circle over the top 
 
 ```bash
 sc-pdf-demo                              # writes sc-pdf-demo.pdf in the temporary directory
-sc-pdf-demo out.pdf --size a3 --landscape
+sc-pdf-demo out.pdf --size A3 --landscape
 sc-pdf-demo out.pdf --svg drawing.svg    # and the SVG on a page of its own
 sc-pdf-demo --help
 ```
 
-`--size` is `a3`, `a4` (the default), `letter` or `legal`. On a page too short for the SVG frames
+`--size` is `A3`, `A4` (the default), `A5`, `letter` or `legal`, in any case. On a page too short for the SVG frames
 (landscape, or Letter) they go on a second page.
 
 The tests (`tests/pdf.cpp`) write PDFs into the temporary directory and check the files: page

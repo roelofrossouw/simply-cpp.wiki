@@ -58,7 +58,7 @@ Names are letters, digits, `-` and `_`. Unknown fields are a mistake in the stru
 | `default` | The value when the option isn't given. Must match `type`. |
 | `required` | `true`: an error when the option isn't given. Can't be combined with `default`. |
 | `multiple` | `true`: may be given again; the value is a list. (Otherwise, given twice, the last one counts.) |
-| `choices` | A list of allowed values, of the option's type. |
+| `choices` | A list of allowed values, of the option's type. Text matches in any case and is given back as the choice is written (`--size a4` gives `"A4"`), since sc-core 1.13.0. |
 | `value` | The placeholder in help, as in `--config=FILE`. Default: the name in capitals, `-` as `_` (`CONFIG`). |
 | `help` | The help text. |
 

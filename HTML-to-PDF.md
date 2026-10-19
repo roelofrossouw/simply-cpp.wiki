@@ -46,7 +46,7 @@ print; fonts are found by fontconfig and embedded.
 
 ```cpp
 sc::html2pdf::options settings;
-settings.size = sc::page_size::a4;                     // a3, a4, a5, letter, legal
+settings.size = sc::page_size::A4;                     // A3, A4, A5, letter, legal
 settings.turned = sc::orientation::landscape;
 settings.margins = {.top = 10, .right = 10, .bottom = 10, .left = 30, .first_top = 60}; // mm
 settings.css = "body { font-family: Roboto, sans-serif; font-size: 10pt }";
