@@ -156,7 +156,7 @@ badge.save_svg("badge.svg");                   // or to_svg()
 Moving a label puts its text where its box lands: a flipped label reads the same way, at the
 mirrored place; its glyphs aren't mirrored or turned.
 
-**SVG.** `sc::drawing::from_svg(text)` and `load_svg(file)` read paths (arcs included), the basic
+**SVG.** `sc::drawing::from_svg(text)` and `load_svg(file)` read the XML through [sc-web](Web) (libxml2), and take paths (arcs included), the basic
 shapes (`rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`), `<text>` (with its `<tspan>`s'
 text, font and `text-anchor`), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours
 with `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, and `style="..."`. Shapes keep their

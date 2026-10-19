@@ -23,6 +23,7 @@ sudo apt -y install simply-cpp-dev            # sc-core
 sudo apt -y install simply-cpp-db-dev         # sc-db: PostgreSQL
 sudo apt -y install simply-cpp-redis-dev      # sc-redis
 sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
+sudo apt -y install simply-cpp-web-dev        # sc-web: XML (HTML and CSS to follow)
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
 sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
 sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
@@ -40,6 +41,7 @@ A machine that only runs your program needs the runtime packages, without `-dev`
 ```bash
 brew install simply-cpp                       # sc-core, needed by every module
 brew install simply-cpp simply-cpp-db         # sc-db
+brew install simply-cpp-web                   # sc-web (libxml2 comes with macOS)
 brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
@@ -133,6 +135,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-db | `sc-db` | `sc::sc-db` | `pgsql.h` |
 | sc-redis | `sc-redis` | `sc::sc-redis` | `redis.h` |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
+| sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |

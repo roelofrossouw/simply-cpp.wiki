@@ -37,7 +37,7 @@ sudo apt install simply-cpp-pdf       # runtime library and sc-pdf-demo only
 PDFHummus isn't in Ubuntu or Homebrew, so the suite packages it as `simply-cpp-pdfhummus`
 (apt, and the `roelofrossouw/sc` Homebrew tap); the packages above pull it in. There is no
 Homebrew formula for sc-pdf itself yet; on macOS, build it from source with CMake, which installs
-`simply-cpp-pdfhummus`, `tinyxml2` and `fontconfig` through Homebrew when they're missing.
+`simply-cpp-pdfhummus` and `fontconfig` through Homebrew (libxml2, for SVG, is the macOS SDK's) when they're missing.
 
 ```cmake
 find_package(sc-pdf CONFIG REQUIRED)
