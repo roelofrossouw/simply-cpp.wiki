@@ -37,7 +37,8 @@ make PDFHummus seek within its read buffer rather than reading 256 KB again: the
 ## Compared with Ubuntu's own HTML to PDF tools
 
 Measured on Ubuntu 24.04 (noble), on the same machine and the same document, each tool as Ubuntu
-packages it:
+packages it. First a report as html2pdf is made for (twenty sections, each starting a page, and
+a table of contents):
 
 | | **html2pdf** (simply-cpp) | **wkhtmltopdf** | **xhtml2pdf** (`python3-xhtml2pdf`) |
 |---|---|---|---|
@@ -53,6 +54,27 @@ packages it:
 | From PHP | the `sc` extension (`SC\Html2Pdf`) | by running the program | by running Python |
 | Maintained | yes | archived upstream (2023), not in Ubuntu 26.04 | yes |
 | Licence | Apache-2.0 | LGPL-3.0 | Apache-2.0 |
+
+### A plain document, like for like
+
+The same twenty parts without sections or a table of contents (headings, paragraphs and tables
+only), on the same A4 page with 10 mm margins all round, asking for Helvetica:
+
+| | **html2pdf** | **wkhtmltopdf** | **xhtml2pdf** |
+|---|---|---|---|
+| Time | 0.47 s | 0.36 s | 0.98 s |
+| Memory | 53 MB | 46 MB | 46 MB |
+| Pages | 18 | 15 | 22 |
+| File | 88 KB | 60 KB | 27 KB |
+| Font | DejaVu Sans, embedded (a subset) | DejaVu Sans, embedded (a subset) | Helvetica, PDF's built-in, not embedded |
+
+Neither html2pdf nor wkhtmltopdf has a Helvetica on a plain Ubuntu, so both fall back to DejaVu
+Sans and embed the part of it they use, which shows on any reader. xhtml2pdf uses one of the
+fonts PDF readers have built in, so it embeds nothing (its small file), and its pages look as each
+reader draws its own Helvetica. wkhtmltopdf's text still comes out about 17% smaller: Ubuntu's
+build shrinks pages and ignores `--disable-smart-shrinking` and `--zoom`, so its page count isn't
+quite comparable either. (html2pdf's tables were measured before sc-litehtml 1.0.9, which makes
+their text the size of the text around them, as in browsers, rather than 16 px.)
 
 wkhtmltopdf is quicker on this report, but Ubuntu's build is on an unpatched Qt, so it ignores
 `--disable-smart-shrinking`, has no table of contents or headers and footers, and takes one input;
