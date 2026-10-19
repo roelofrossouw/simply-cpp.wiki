@@ -10,7 +10,8 @@ Each module wraps one well-known library and brings only that. There is no frame
 runtime to embed and no browser engine hiding inside.
 
 HTML to PDF is the clearest example. Where the usual tools ship a whole browser (headless Chrome,
-some hundreds of MB; or wkhtmltopdf's Qt WebKit, archived since 2023), simply-cpp's stack is:
+some hundreds of MB; or wkhtmltopdf's Qt WebKit, archived since 2023: see the comparison below),
+simply-cpp's stack is:
 
 | Piece | What it does | Installed |
 |---|---|---|
@@ -25,11 +26,39 @@ libraries rather than copying them.
 
 ## Fast
 
-Everything is compiled C++, with no interpreter or browser process to start. A 53-page report
-with a table of contents, headers and footers on every page and twenty sections converts in
-**about half a second** on a laptop (Apple silicon), and a 61-page one in 2.3 s with 54 MB of
-memory on our modest build VMs. Images are written into a PDF once however often they're drawn,
-and fonts are embedded as subsets.
+Everything is compiled C++, with no interpreter or browser process to start. A 20-section report
+(41 pages on Ubuntu, with a table of contents, a page break at every section and tables) converts
+in **0.73 s using 54 MB** on our modest build servers, and in about a third of a second on a
+laptop (Apple silicon). Images are written into a PDF once however often they're drawn, and fonts
+are embedded as subsets. (These are sc-html2pdf 1.0.9 and simply-cpp-pdfhummus 4.9.1-2, which
+make PDFHummus seek within its read buffer rather than reading 256 KB again: the same report took
+2.3 s before.)
+
+## Compared with Ubuntu's own HTML to PDF tools
+
+Measured on Ubuntu 24.04 (noble), on the same machine and the same document, each tool as Ubuntu
+packages it:
+
+| | **html2pdf** (simply-cpp) | **wkhtmltopdf** | **xhtml2pdf** (`python3-xhtml2pdf`) |
+|---|---|---|---|
+| Install, on top of a minimal Ubuntu | 36 packages, 72 MB | 115 packages, 377 MB | 56 packages, 45 MB |
+| Time for the report | 0.73 s | 0.37 s | 1.1 s |
+| Memory | 54 MB | 46 MB | 49 MB |
+| The report came out as | 41 pages, as laid out | 14 pages: text shrunk to fit, which Ubuntu's build can't turn off | 22 pages: no breaks at sections |
+| Table of contents, bookmarks | yes | no (needs a patched Qt) | no |
+| Headers and footers, page *n* of *m* | yes, in HTML | no (needs a patched Qt) | yes, with its own `@page` frames |
+| CSS | litehtml's: CSS 2.1 and much of CSS 3 (flexbox, gradients, rounded borders) | WebKit's (2016) | a subset of CSS 2.1 |
+| Emoji, characters a font lacks | colour emoji; fallback fonts | as the system's fonts allow | as its fonts allow |
+| Passwords | yes | no | yes |
+| From PHP | the `sc` extension (`SC\Html2Pdf`) | by running the program | by running Python |
+| Maintained | yes | archived upstream (2023), not in Ubuntu 26.04 | yes |
+| Licence | Apache-2.0 | LGPL-3.0 | Apache-2.0 |
+
+wkhtmltopdf is quicker on this report, but Ubuntu's build is on an unpatched Qt, so it ignores
+`--disable-smart-shrinking`, has no table of contents or headers and footers, and takes one input;
+it's also gone from Ubuntu 26.04 (resolute). xhtml2pdf installs the least, as Python comes with
+Ubuntu, but is the slowest and reads less CSS. html2pdf does the most of the three, at a speed in
+between, and installs ready to use on jammy, noble and resolute.
 
 ## Modern C++, straight through
 
