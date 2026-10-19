@@ -20,6 +20,7 @@
 - [PDF engines](PDF-Engines)
 - [PDF](PDF)
 - [MuPDF](MuPDF)
+- [HTML to PDF](HTML-to-PDF)
 
 **Reference**
 - [sc-core](Reference-sc-core)
@@ -34,3 +35,5 @@
 - [sc-teltonika](Reference-sc-teltonika)
 - [sc-pdf](Reference-sc-pdf)
 - [sc-mupdf](Reference-sc-mupdf)
+- [sc-litehtml](Reference-sc-litehtml)
+- [sc-html2pdf](Reference-sc-html2pdf)

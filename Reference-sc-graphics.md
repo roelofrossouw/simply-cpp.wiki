@@ -81,10 +81,12 @@ Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf)
 | `template<Numeric T> void draw(const polygon_<T> &shape, look);` | A closed polygon; fewer than two points draw nothing. |
 | `template<Numeric T> void draw(const circle_<T> &shape, look);` | A radius of 0 draws nothing. |
 | `template<Numeric T> void draw(const line_<T> &shape, const sc::stroke &stroke = {});` | A straight line; it has no inside. |
+| `void draw(const bitmap &picture, const rect &position);` | A raster image (PNG or JPEG) stretched to fill `position`, as HTML places one; an empty position draws nothing. Since 5.3.0. |
 | `void draw(const text &sample, const sc::fill &fill = color::Black);` | A line of text, its glyphs filled. |
 | `std::string draw(const paragraph &text, const sc::fill &fill = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
 | `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
 | `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
+| `virtual void push_clip(const path &shape);` `virtual void pop_clip();` | Limits what's drawn to inside `shape` (nonzero) until the matching `pop_clip()`; clips nest. Public since 5.3.0 (a canvas that doesn't implement them doesn't clip). |
 
 Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. `sc::stroke::none()`, `sc::fill::none()` or a transparent colour leaves that part out, as does a stroke width of 0. The `draw()` calls reduce everything to the primitives below.
 
@@ -94,6 +96,7 @@ Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circ
 | `virtual void paint_circle(const circle &, const sc::appearance &) = 0;` | |
 | `virtual void paint_line(const line &, const sc::stroke &) = 0;` | |
 | `virtual void paint_text(const text &, const sc::fill &) = 0;` | |
+| `virtual void paint_bitmap(const bitmap &, const transform &placement) = 0;` | The image's unit square ((0, 0) its top-left corner, (1, 1) its bottom-right) through `placement` onto the canvas: any affine transform, so a drawing can turn or mirror it. Since 5.3.0 (which is why the engines built before it are upgraded with it). |
 | `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
 | `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
 | `virtual void paint_rounded_rect(const rounded_rect &, const sc::appearance &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
@@ -281,6 +284,33 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 ---
 
 
+## bitmap.h
+
+```cpp
+#include <bitmap.h>   // included by canvas.h; since sc-graphics 5.3.0
+```
+
+### `class sc::bitmap`
+
+A raster image as its encoded file, PNG or JPEG, to draw on any canvas: PDFs embed it as it is, an `sc::image` decodes it, an `sc::drawing` keeps it (and SVG holds it as a data: URI). Copies share the bytes.
+
+| Signature | Description |
+|---|---|
+| `explicit bitmap(std::string bytes);` | A PNG or JPEG file's bytes. **Throws** `std::runtime_error` for anything else, or when its size can't be read from it. |
+| `static bitmap load(const std::filesystem::path &file);` | **Throws** `std::runtime_error` when it can't be read. |
+| `static bitmap from_data_uri(std::string_view uri);` | A `data:image/png;base64,...` URI (base64 or percent-encoded). **Throws** `std::runtime_error` when it isn't one, or holds no PNG or JPEG. |
+| `const std::string &bytes() const;` `format type() const;` | The file, and `bitmap::format::png` or `jpeg`. |
+| `std::string_view media_type() const;` `std::string data_uri() const;` | `"image/png"` or `"image/jpeg"`; the image as a data: URI. |
+| `sc::size size() const;` | In pixels, read from the header (PNG's IHDR, JPEG's start of frame). |
+| `static bool recognised(std::string_view bytes);` | Whether a file's bytes start as a PNG's or a JPEG's. |
+
+```cpp
+const auto logo = sc::bitmap::load("logo.png");
+canvas.draw(logo, sc::rect{10, 10, 120, 120 * logo.size().height() / logo.size().width()}); // undistorted
+```
+
+---
+
 ## drawing.h
 
 ```cpp
@@ -295,6 +325,13 @@ struct drawable {                 // a shape and how it looks
     rect bounds() const;          // the shape's, within the clip's
 };
 
+struct figure {                   // a raster image, since 5.3.0
+    sc::bitmap bitmap;
+    sc::transform placement;      // its unit square onto the drawing
+    std::optional<path> clip;
+    rect bounds() const;          // where its corners land, within the clip's
+};
+
 struct label {                    // a line of text and its fill
     sc::text text;
     sc::fill fill;                // black by default
@@ -304,7 +341,7 @@ struct label {                    // a line of text and its fill
 
 class drawing : public canvas {
 public:
-    using item = std::variant<drawable, label>;
+    using item = std::variant<drawable, label, figure>;
     drawing();                                    // no page: its bounds() stand in for one
     explicit drawing(sc::size page);              // a page from the origin, in its own units
     static drawing from_svg(std::string_view svg);
@@ -314,6 +351,7 @@ public:
     sc::size page() const;  void page(const sc::size &);
     void add(sc::shape shape, sc::appearance look = {}, std::optional<path> clip = {});
     void add(sc::text text, sc::fill fill = black, std::optional<path> clip = {});
+    void add(sc::bitmap picture, const rect &position, std::optional<path> clip = {});   // stretched to fill it
     void add(item thing);
     const std::vector<item> &items() const;  std::size_t size() const;  bool empty() const;  void clear();
     rect bounds() const;
@@ -327,7 +365,7 @@ public:
 
 | | |
 |---|---|
-| `from_svg()`, `load_svg()` | Read SVG: paths (arcs included), `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `<text>` (and its `<tspan>`s' text), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours, `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, `text-anchor`, font properties and `style="..."`. Shapes keep their kind where their transform allows; a mask is read as a clip of its shapes; linear gradients with their stops (through `href`), units and `gradientTransform`. Not read: radial gradients (their middle colour is), patterns, markers, filters, CSS stylesheets. The page is `width` x `height` in pixels (units converted) with the viewBox fitted into it, or the viewBox's size. **Throw** `std::runtime_error` for bad XML, a root that isn't `<svg>`, or a file that can't be read. |
+| `from_svg()`, `load_svg()` | Read SVG: paths (arcs included), `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `<text>` (and its `<tspan>`s' text), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours, `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, `text-anchor`, font properties and `style="..."`, `<image>`s of PNG or JPEG data: URIs (with `preserveAspectRatio`). Shapes keep their kind where their transform allows; a mask is read as a clip of its shapes; linear gradients with their stops (through `href`), units and `gradientTransform`. Not read: radial gradients (their middle colour is), patterns, markers, filters, CSS stylesheets. The page is `width` x `height` in pixels (units converted) with the viewBox fitted into it, or the viewBox's size. **Throw** `std::runtime_error` for bad XML, a root that isn't `<svg>`, or a file that can't be read. |
 | `to_svg()`, `save_svg()` | Each shape as its own element (a `rotated_rect` as a rotated `<rect>`, a group as `<g>`), labels as `<text>`, clips as `<clipPath>`s, colours with their opacity. Read back, a drawing is the same but for a group, which comes back as its shapes. Without a page, one from the origin to what's drawn. `save_svg()` **throws** `std::runtime_error` when it can't write. |
 | `add()` | Adds a shape as it is: drawing it through the canvas calls instead records what the primitives get (a rect as a polygon). |
 | `bounds()` | Its items' bounds together; an empty rect when it has none. |

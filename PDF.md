@@ -21,6 +21,7 @@ Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
 - [Lines and shapes](#lines-and-shapes)
 - [Images and SVG](#images-and-svg)
 - [Pages and links](#pages-and-links)
+- [Passwords](#passwords)
 - [Finishing the file and errors](#finishing-the-file-and-errors)
 - [Demo and tests](#demo-and-tests)
 - [Caveats](#caveats)
@@ -169,16 +170,23 @@ Code written against `sc::canvas &` draws on a PDF page or an image alike.
 ## Images and SVG
 
 ```cpp
-pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG, PNG or TIFF
+pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG, PNG or TIFF, fitted
+pdf.draw(sc::bitmap::load("photo.jpg"), {400, 120, 150, 100});  // PNG or JPEG, stretched to the box
 pdf.draw(sc::drawing::from_svg(svg_text), sc::rect{50, 230, 100, 100});      // SVG text; sc::drawing::load_svg(file) reads a file
 ```
 
-Both are scaled to fit the rect with their aspect ratio kept, and centred in it. SVG becomes
+`draw_image()` and an SVG are scaled to fit the rect with their aspect ratio kept, and centred in
+it; a bitmap fills the rect (keep its `size()`'s ratio to keep it undistorted) and is written into
+the file once however often it's drawn. SVG becomes
 vector graphics, so it stays sharp at any zoom. sc-graphics' [`sc::drawing`](Graphics#paths-drawings-and-svg)
 reads paths, the basic shapes, text, groups, `transform`s, clip paths, `<defs>`/`<use>`, and flat
 colours with opacity, which covers icons and logos; a drawing built in code draws the same way.
 
 ## Pages and links
+
+(For whole documents from HTML, with pages, headers and a table of contents, see
+[HTML to PDF](HTML-to-PDF).)
+
 
 ```cpp
 pdf.new_page();                  // adds a page and makes it current
@@ -189,6 +197,26 @@ pdf.add_link("https://example.com", {50, 30, 120, 25});   // on the current page
 
 Pages stay open until the file is finished, so going back to fill in a page count or a total
 works. Each page is the size the `sc::pdf` was created with.
+
+Links can go to a page of the file too, and bookmarks fill the reader's outline (since 3.1.0):
+
+```cpp
+pdf.add_link(3, {50, 60, 120, 20});            // to page 3 (it needn't exist yet), from its top
+pdf.add_link(1, {50, 90, 120, 20}, 400);       // to page 1, 400 points down
+pdf.add_outline("Summary", 1);                 // a bookmark
+pdf.add_outline("By region", 2, 300, 1);       // nested under the one before
+pdf.metadata("Title", "Quarterly report");     // "Author", "Subject", "Keywords", "Creator", "Producer"
+```
+
+## Passwords
+
+```cpp
+sc::pdf locked{"statement.pdf", sc::page_size::a4, sc::orientation::portrait,
+               {.user_password = "open", .owner_password = "admin", .print = true, .copy = false}};
+```
+
+The file is encrypted (128-bit RC4, as PDF 1.4 has it): the user password opens it with the rights
+given (printing by default; copying and editing not), the owner password with all of them.
 
 ## Finishing the file and errors
 

@@ -33,8 +33,15 @@ down. `pdf` is an [`sc::canvas`](Reference-sc-graphics#canvash): shapes and text
 ```cpp
 class pdf : public canvas {
 public:
+    struct protection {                       // since 3.1.0
+        std::string user_password;            // to open it; empty lets anyone open it
+        std::string owner_password;           // for every right; empty is the user password
+        bool print = true, copy = false, edit = false;
+    };
+
     explicit pdf(const std::filesystem::path &filename, page_size size = page_size::a4,
                  orientation turned = orientation::portrait);
+    pdf(const std::filesystem::path &filename, page_size size, orientation turned, const protection &locked);
     ~pdf() override;
     pdf(pdf &&) noexcept;
     pdf &operator=(pdf &&) noexcept;
@@ -50,6 +57,10 @@ public:
 
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
+    void add_link(unsigned page, const rect &pos, double top = 0);             // since 3.1.0
+    void add_outline(const std::string &title, unsigned page, double top = 0, int level = 0);
+    void metadata(const std::string &key, const std::string &value);
+    void push_clip(const path &shape);  void pop_clip();
     // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
     // draw(paragraph, fill), draw(drawing), draw(drawing, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
@@ -68,7 +79,12 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
 | `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
+| `pdf(filename, size, turned, locked)` | The same, encrypted (128-bit RC4, as PDF 1.4 has it) with these passwords and rights. With neither password it isn't encrypted. Since 3.1.0. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
+| `add_link(page, pos, top)` | Makes `pos` on the current page a link to `page` (from 1), shown from `top` points down. The page needn't exist yet; one that's still missing at `close()` makes it throw `std::out_of_range`. Since 3.1.0. |
+| `add_outline(title, page, top, level)` | A bookmark in the reader's outline; level 0 is the outermost, each deeper level goes under the bookmark before it. They keep the order they're added in, and open the file with the outline shown. Since 3.1.0. |
+| `metadata(key, value)` | The document's information: `"Title"`, `"Author"`, `"Subject"`, `"Keywords"`, `"Creator"`, `"Producer"` or a key of your own, as [`sc::mupdf::document::metadata()`](Reference-sc-mupdf) reads it. UTF-8. Since 3.1.0. |
+| `draw(bitmap, pos)` | A PNG or JPEG (`sc::bitmap`, sc-graphics), stretched to `pos`; each bitmap is written into the file once (a JPEG as it is) and used from every page. Since 3.1.0. |
 | `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
 | `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 

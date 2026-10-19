@@ -31,6 +31,8 @@ sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
 sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: PDFHummus, fontconfig (Apache-2.0)
 sudo apt -y install simply-cpp-mupdf-dev      # sc-mupdf: MuPDF, reads and writes (AGPL-3.0)
+sudo apt -y install simply-cpp-litehtml-dev   # sc-litehtml: HTML and CSS on any canvas (litehtml)
+sudo apt -y install simply-cpp-html2pdf-dev   # sc-html2pdf: HTML as pages of a PDF
 ```
 
 A machine that only runs your program needs the runtime packages, without `-dev`
@@ -49,7 +51,7 @@ brew install simply-cpp-ai                    # sc-ai
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf and sc-mupdf are currently packaged for apt only.
+sc-redis, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -143,6 +145,8 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
 | sc-pdf | `sc-pdf` | `sc::sc-pdf` | `pdf.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
+| sc-litehtml | `sc-litehtml` | `sc::sc-litehtml` | `html.h` |
+| sc-html2pdf | `sc-html2pdf` | `sc::sc-html2pdf` | `html2pdf.h` |
 
 Each module also has a shared-library target, `sc::sc-<module>-shared`. A program linked to it
 needs the module's runtime package installed wherever it runs.

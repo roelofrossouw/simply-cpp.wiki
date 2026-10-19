@@ -15,6 +15,7 @@ Every declaration is listed in the [sc-graphics reference](Reference-sc-graphics
 - [Installed fonts](#installed-fonts)
 - [Paragraphs](#paragraphs)
 - [Paths, drawings and SVG](#paths-drawings-and-svg)
+- [Images and clips](#images-and-clips)
 - [Writing an engine](#writing-an-engine)
 
 ## Install
@@ -175,10 +176,25 @@ it (a rect as a polygon, a circle as a circle), inside the innermost clip. So co
 `sc::canvas &` can draw a page once into a drawing, which is then measured (`bounds()` for a page
 break), flipped, saved, or replayed onto a PDF or an image.
 
+## Images and clips
+
+An `sc::bitmap` is a PNG or JPEG kept as its file, its size read from its header. Every canvas
+draws one stretched to a box: PDFs embed it as it is, `sc::image` decodes and resamples it, a
+drawing keeps it as a figure (an SVG `<image>` with a data: URI) that moves, turns and mirrors with
+the rest.
+
+```cpp
+const auto photo = sc::bitmap::load("photo.jpg");               // or sc::bitmap{bytes}, from_data_uri(uri)
+canvas.push_clip(sc::to_path(sc::circle{{60, 60}, 50}));         // only inside the circle, until popped
+canvas.draw(photo, sc::rect{10, 10, 100, 100});
+canvas.pop_clip();
+```
+
 ## Writing an engine
 
 Derive from `sc::canvas` and implement the protected primitives: `paint_polygon`, `paint_circle`,
-`paint_line`, `paint_text` and the three `measure_*`. `paint_rounded_rect`, `paint_path` and
+`paint_line`, `paint_text`, `paint_bitmap` (the image's unit square through a transform) and the
+three `measure_*`. `paint_rounded_rect`, `paint_path` and
 `push_clip`/`pop_clip` have defaults (straight segments, no clipping) to override when the engine
 can do better. The shape primitives get an `sc::appearance` (a part that wouldn't show comes as
 `none()`), `paint_line` a stroke and `paint_text` a fill. `sc-graphics-demo` is a canvas that
