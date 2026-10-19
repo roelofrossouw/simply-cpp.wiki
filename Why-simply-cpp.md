@@ -98,10 +98,11 @@ ran twice: as it is, embedding the part of each font it uses, and with `--builti
 
 What the pages show:
 
-- **html2pdf** is the quickest at every size, five to six times quicker than the others from the
-  third document on, and it lays every document out as written. Built-in fonts take a quarter off
-  the time and half or more off the file, until TrueType fonts named in the CSS come in (they're
-  embedded either way). Its memory grows with the document, as it lays out the whole of it before
+- **html2pdf** is the quickest at every size: 1.6 to 7 times quicker than wkhtmltopdf (the gap
+  widening once TrueType fonts come in, at document 5) and 5 to 6 times quicker than xhtml2pdf from
+  the third document on, and it lays every document out as written. Built-in fonts take a sixth to
+  a quarter off the time and a third to a half off the file; less once TrueType fonts named in the
+  CSS come in, as those are embedded either way. Its memory grows with the document, as it lays out the whole of it before
   cutting it into pages: about 1 MB a page.
 - **wkhtmltopdf** draws the CSS faithfully but shrinks every page, which Ubuntu's build can't turn
   off, so its page counts are low; it ignores headers and footers (`--header-html` needs a patched
