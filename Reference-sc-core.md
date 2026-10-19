@@ -26,6 +26,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [base64.h](#base64h) - `sc::base64`
   - [utf8.h](#utf8h) - `sc::utf8`, `sc::TextAnalysis`
   - [percent.h](#percenth) - `sc::percent`
+  - [distance.h](#distanceh) - `sc::distance`, the units in `sc::dist`
   - [console.h](#consoleh) - `sc::console`, `SC_SHOW`, `SC_STEP`
   - [timer.h](#timerh) - `sc::timer`
 - Dates and times
@@ -209,6 +210,31 @@ std::string{"Done: "} + sc::percent{0.75, 0};   // "Done: 75%"
 ```
 
 ---
+
+## distance.h
+
+```cpp
+#include <distance.h>   // included by sc.h
+```
+
+A length kept in points (1/72 inch, PDF's unit), and the units it can be given in (since 1.15.0).
+Every distance converts to its number of points as a `double`, so shapes and drawing calls take
+distances as they are, mixed with plain numbers (points). On a canvas measured in pixels (an
+`sc::image`), a distance counts as pixels: 72 to the inch.
+
+| Declaration | Description |
+|---|---|
+| `class sc::distance` | `constexpr distance(double points = 0)`; `points()`, `millimetres()`, `inches()`; `constexpr operator double()` (points); `points_per_inch` (72), `mm_per_inch` (25.4). |
+| `class sc::dist::mm : public distance` | `constexpr explicit mm(double millimetres)` |
+| `class sc::dist::cm : public distance` | `constexpr explicit cm(double centimetres)` |
+| `class sc::dist::inch : public distance` | `constexpr explicit inch(double inches)` |
+| `class sc::dist::point : public distance` | `constexpr explicit point(double points)`: the same as a plain number, named for clarity (not `sc::point`, the 2D point) |
+
+```cpp
+sc::rect box{sc::dist::mm(10), sc::dist::inch(1.1), sc::dist::point(72), 72};   // 28.35, 79.2, 72 x 72
+const double margin = sc::dist::mm(15) + sc::dist::inch(0.5);                   // 78.52 points
+sc::distance(72).millimetres();                                                 // 25.4
+```
 
 ## console.h
 

@@ -4,28 +4,31 @@
 zlib. It's bare bones for now, and growing: for quick PDFs, and for building the writer without
 touching [sc-pdf](PDF). When it's grown enough it can become sc-pdf's engine, in place of
 PDFHummus. It isn't an [`sc::canvas`](Graphics) yet: you write a page's content operator by
-operator, in PDF's own coordinates (points, y up from the bottom of the page).
+operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
+[`sc::distance`](Reference-sc-core#distanceh) (`sc::dist::mm`, `sc::dist::inch` or a plain
+number of points), and areas are `sc::rect`. They're turned into PDF's own as they're written.
 
 ```cpp
 #include <pdflite.h>
-#include <standard_font.h>
 
-sc::pdflite::document pdf{"hello.pdf", 595.2756, 841.8898}; // A4, in points
+sc::pdflite::document pdf{"hello.pdf", sc::page_size::A4};  // sc-graphics' paper sizes, or any size
 auto &page = pdf.page_content();
-const auto font = pdf.standard_font("Helvetica-Bold");   // a built-in font: nothing embedded
+const auto font = pdf.standard_font("Helvetica-Bold");      // a built-in font: nothing embedded
 
 page.begin_text();
 page.font(font, 24);
-page.text_position(72, 760);
+page.text_position(sc::dist::inch(1), sc::dist::inch(1));    // the baseline, an inch in and down
 page.show(*sc::pdflite::document::win_ansi("Hello, café!")); // UTF-8 to the font's encoding
 page.end_text();
 
 page.save();
 page.fill_colour(0.85, 0.93, 0.98);
-page.rectangle(72, 600, 200, 100);
+page.rectangle(sc::dist::mm(25), sc::dist::mm(40), sc::dist::mm(80), sc::dist::mm(30)); // left, top, width, height
 page.fill();
 page.restore();
 
+pdf.link(sc::rect{sc::dist::mm(25), sc::dist::mm(40), sc::dist::mm(80), sc::dist::mm(30)}, "https://example.com");
+pdf.bookmark("Hello", 1);   // the top of page 1
 pdf.info("Title", "Hello");
 pdf.close();
 ```
@@ -34,18 +37,35 @@ pdf.close();
 
 - **The file:** objects written as they're finished, a cross-reference table of exact 20-byte
   entries, a trailer with the file's identifier.
-- **Pages** of one size, with content streams compressed with zlib; an earlier page can be drawn
-  on again (`set_page()`) until `close()`.
+- **Pages** of one size (`sc::page_size` and `sc::orientation`, or any width and height), with
+  content streams compressed with zlib; an earlier page can be drawn on again (`set_page()`)
+  until `close()`.
 - **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`), painting (`fill`,
   `stroke`, `fill_and_stroke`, nonzero or even-odd), `clip`, colours, line width, transforms,
   graphics states and text.
 - **The twelve Latin built-in fonts** (Helvetica, Times-Roman and Courier, each with bold and
   italic), in WinAnsiEncoding. Measure text with sc-graphics'
   [`sc::standard_font`](Reference-sc-graphics#standard_fonth), which has Adobe's metrics for them.
+- **Links** to a web address (written in ASCII, percent-encoded) or to a page and a height on it,
+  which needn't exist yet; **bookmarks** for the reader's outline, nested by level.
 - **The document's information:** title, author and the like (Unicode), plus the dates and the
   producer.
 
-Coming: images, links, bookmarks, then embedded fonts through FreeType.
+Coming: images, then embedded fonts through FreeType.
+
+## Built from PDF's own objects
+
+Everything in the file is built from [`pdflite/object.h`](Reference-sc-pdflite#objecth)'s
+values: `name`, `string`, `reference`, `array`, `dictionary` and `object`, which holds any of
+them. Each writes itself and is checked as it's made, so what's written is valid: a dictionary
+has each key once, an integer fits in 32 bits, a real is finite, and text has to be said to be a
+name or a string.
+
+```cpp
+const sc::pdflite::dictionary page{{"Type", sc::pdflite::name{"Page"}},
+                                   {"MediaBox", sc::pdflite::array{0, 0, 612, 792}}};
+page.write();   // << /Type /Page /MediaBox [0 0 612 792] >>
+```
 
 ## Strict by design
 
@@ -54,9 +74,17 @@ The content stream refuses what PDF forbids, throwing `std::logic_error`: an unb
 without a path, anything between `clip()` and the path's painting operator. Values are checked
 too: a number that isn't finite, a page side outside 3 to 14,400 points, malformed UTF-8 or a
 built-in font that doesn't exist throws `std::invalid_argument`. `close()` refuses a page whose
-content isn't complete.
+content isn't complete, or a link or bookmark to a page that isn't there, before it writes
+anything.
 
 Its tests check the files byte by byte, and ctest runs every PDF checker that's installed over
-them: `qpdf --check`, `pdfcpu validate -m strict` and mutool (drawing every page).
+them: `qpdf --check`, `pdfcpu validate -m strict` and mutool (drawing every page). The build
+servers have all three.
+
+## Demos
+
+A demo for each feature as it's added, so they read as a short course: `sc-pdflite-demo` (text in
+the built-in fonts, shapes and clipping) and `sc-pdflite-links` (a contents page linking to its
+chapters, links back, a web link and nested bookmarks).
 
 See the [sc-pdflite reference](Reference-sc-pdflite) for every call.

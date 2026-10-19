@@ -27,6 +27,19 @@ p.x();                                 // -> 5
 - `+ - * /` and the compound forms work with another pair (coordinate by coordinate) or with a number (both coordinates). `==` compares.
 - A point prints as `(x,y)`, a size as `[w,h]`.
 
+### Distances in units
+
+Coordinates are plain numbers, but they can be given in units: `sc::distance` (`distance.h`) and
+the units in `sc::dist` (`mm`, `cm`, `inch`, `point`) convert to points as a `double`, so every
+shape takes them as they are, mixed with numbers:
+
+```cpp
+sc::rect box{sc::dist::mm(10), sc::dist::inch(1.1), sc::dist::point(72), 72};   // 28.35, 79.2, 72 x 72
+sc::size a4{sc::dist::mm(210), sc::dist::mm(297)};                              // [595.276,841.89]
+```
+
+Points are PDF's unit; on an image, a distance counts as pixels (72 to the inch).
+
 ## Rectangles
 
 `sc::rect` (`rect_<double>`) and `sc::rect_i` (`rect_<int>`) are axis-aligned rectangles, made from left, top, width and height.
