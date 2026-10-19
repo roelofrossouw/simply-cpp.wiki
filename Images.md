@@ -209,7 +209,7 @@ aspect ratio. The background is white unless given. A UTF-8 byte-order mark is i
 
 Since sc-image 4.0.0 the SVG is read by sc-graphics' `sc::drawing` and drawn on an `sc::image`, so it draws what those do: paths, the basic shapes, groups, transforms, flat colours and strokes, with text in OpenCV's Hershey fonts.
 
-**TODO:** gradients, masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white), the nonzero fill rule (outlines that overlap within one path cancel out, as even-odd fills them) and text in real fonts. Clip paths are drawn (sc-image 4.0.1).
+**TODO:** gradients, masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white) and text in real fonts. Clip paths are drawn (sc-image 4.0.1), and paths fill by their rule, nonzero or even-odd, open outlines as if closed (4.0.2).
 
 ## svg2img
 

@@ -147,7 +147,7 @@ public:
 };
 ```
 
-How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdf and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it, and sc-image always fills even-odd.
+How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdf and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it; sc-image, sc-pdf and sc-mupdf keep it.
 
 Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; gradients and patterns or images for fills.
 
@@ -254,7 +254,7 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 
 | Paths and drawings | |
 |---|---|
-| `void draw(const path &shape, look);` | A path of lines and curves; open subpaths are only stroked. |
+| `void draw(const path &shape, look);` | A path of lines and curves; an open subpath is filled as if closed (as SVG and PDF fill it) and stroked open. |
 | `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
 | `void draw(const group &shapes, const sc::appearance &look = {});` | Each of the group's shapes as itself (nested groups too), in this appearance. |
 | `void draw(const shape &held, const sc::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
