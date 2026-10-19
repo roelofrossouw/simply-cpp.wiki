@@ -2,6 +2,8 @@
 
 **[Getting started](Getting-Started)**
 
+**[Programs](Programs)**
+
 **Guides**
 - [Configuration files](Configuration-Files)
 - [Command-line parameters](Command-Line-Parameters)

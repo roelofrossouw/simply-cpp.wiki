@@ -1,0 +1,48 @@
+# Programs
+
+Ready-to-use tools built on simply-cpp, each an apt package: install it and use it, no C++ needed.
+Every one has `--help` (with a link back here), and the packages bring what they need.
+
+```bash
+curl -fsSL https://apt.roelof.co.za/setup.sh | sudo bash      # once, to add the repository
+```
+
+| Program | What it does | Install | Guide |
+|---|---|---|---|
+| **html2pdf** | Turns an HTML file into a PDF: headers and footers with page numbers, a table of contents, links and bookmarks, passwords, emoji | `sudo apt install html2pdf` | [HTML to PDF](HTML-to-PDF) |
+| **sc** (PHP extension) | `SC\Html2Pdf`, `SC\svg_to_png()` and base64 in PHP, for php-fpm, Apache and the command line | `sudo apt install simply-cpp-phplib` | [PHP](PHP) |
+| **svg2img** | Renders an SVG as a PNG, JPEG, WebP, BMP or TIFF | `sudo apt install simply-cpp-image` | [Images](Images) |
+| **sc_pglib** (PostgreSQL extension) | base64 and Redis from SQL: `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
+
+## html2pdf
+
+```bash
+html2pdf invoice.html                                    # writes invoice.pdf next to it
+html2pdf report.html report.pdf -H header.html -f footer.html -c site.css --toc 2
+html2pdf card.html --size A5 --landscape -s 10 -l 10 -u https://www.example.com
+html2pdf statement.html -w open -p admin                 # passwords: readers may only print
+```
+
+Margins are in mm (`--start` is the first page's top, 60 by default, room for a letterhead).
+Headers and footers can show `#Page#`, `#ToPage#` and `#section#`; `<section>` in the content
+starts a page and a table of contents entry. See [HTML to PDF](HTML-to-PDF) for what the HTML can
+do.
+
+## The sc PHP extension
+
+```php
+$pdf = new SC\Html2Pdf($html, ['header' => '<p>page #Page# of #ToPage#</p>', 'toc_page' => 2]);
+header('Content-Type: application/pdf');
+echo $pdf->output();
+```
+
+Installing enables it for every PHP SAPI and restarts php-fpm. Point your IDE at
+`/usr/share/doc/simply-cpp-phplib/sc.stub.php` for autocompletion. Coming from the `rjr`
+extension (`c_html2pdf`)? See [PHP: moving from rjr](PHP#moving-from-the-rjr-extension).
+
+## svg2img
+
+```bash
+svg2img logo.svg                     # logo.png next to it, at the SVG's own size
+svg2img logo.svg logo.jpg -W 800     # 800 wide, the aspect ratio kept
+```

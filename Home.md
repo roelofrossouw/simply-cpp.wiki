@@ -24,6 +24,8 @@ int main(int argc, char *argv[]) {
 ## Start here
 
 - [Getting started](Getting-Started): install the packages and build your first program.
+- [Programs](Programs): ready-to-use tools, no C++ needed: **html2pdf** (HTML to PDF), the
+  **sc PHP extension** (`SC\Html2Pdf` in PHP), svg2img and a PostgreSQL extension.
 
 ## Modules
 
