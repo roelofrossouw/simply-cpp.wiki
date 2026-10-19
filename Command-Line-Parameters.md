@@ -172,6 +172,24 @@ add_executable(myapp main.cpp)
 sc_program_info(myapp)                          # LICENSE <name> to give it yourself
 ```
 
+**The Apache notice in `--help`** (since sc-core 1.14.0). For an Apache-2.0 program with a
+`NOTICE` file, help shows the copyright and the boilerplate the Apache License asks for, after
+the description and before the lists:
+
+```
+Copyright 2026 Roelof Rossouw
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+...
+limitations under the License.
+```
+
+The copyright line comes from the project's `NOTICE` (`Copyright <first year> <owner>`), its
+years running on to the year the program was built (`2026-2027`), so it needs no yearly edit.
+Programs under other licences (sc-mupdf's, AGPL-3.0) show no notice. The `NOTICE` is installed
+next to the licence, in `/usr/share/doc/<package>/`.
+
 ## Example: options and positional arguments
 
 Adapted from the `sc-core-params` demo:
