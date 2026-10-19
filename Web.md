@@ -28,6 +28,7 @@ target_link_libraries(myapp PRIVATE sc::sc-web-shared)   # or sc::sc-web (static
 const auto doc = sc::web::document::load("drawing.svg");   // or document::parse(text)
 const auto svg = doc.root();
 svg.name();                          // "svg": the local name, without a namespace prefix
+svg.is("svg");                       // the same, as a check
 svg["width"];                        // an attribute by key, as a map: "200", or empty when it has none
 svg.attribute("width");              // std::optional<std::string_view>, to tell missing from empty
 svg.attribute("height", "100");      // with a fallback

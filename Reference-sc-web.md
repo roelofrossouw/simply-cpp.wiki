@@ -26,6 +26,7 @@ A cheap handle that keeps its document alive; `==` compares whether two handles 
 |---|---|
 | `std::string_view name() const;` | The local name, without a namespace prefix: `rect` for `<svg:rect>`. |
 | `std::string qualified_name() const;` | As written: `svg:rect`. |
+| `bool is(std::string_view local_name) const;` | Whether its local name is this: `if (!root.is("svg")) throw ...`. Since 1.2.0. |
 | `std::string_view operator[](std::string_view name) const;` | An attribute's value by its name as written (`"width"`, `"xlink:href"`); empty when it has none. Since 1.1.0. |
 | `bool contains(std::string_view name) const;` | Whether it has that attribute. Since 1.1.0. |
 | `std::optional<std::string_view> attribute(std::string_view name) const;` | The value, or nothing: tells an empty value from a missing one. |
