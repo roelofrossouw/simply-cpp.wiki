@@ -100,7 +100,7 @@ What the pages show:
 
 - **html2pdf** is the quickest at every size: 1.6 to 7 times quicker than wkhtmltopdf (7 for
   the hello world, where its start-up is most of the time; 4 to 6 once TrueType fonts come in, at
-  document 5) and 5 to 6 times quicker than xhtml2pdf from the third document on, and it lays every document out as written. Built-in fonts take a sixth to
+  document 5) and 5 to 6.3 times quicker than xhtml2pdf from the third document on, and it lays every document out as written. Built-in fonts take a sixth to
   a quarter off the time and a third to a half off the file; less once TrueType fonts named in the
   CSS come in, as those are embedded either way. Its memory grows with the document, as it lays out the whole of it before
   cutting it into pages: about 1 MB a page.
