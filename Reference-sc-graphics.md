@@ -149,7 +149,22 @@ public:
 
 How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdf and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it; sc-image, sc-pdf and sc-mupdf keep it.
 
-Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; gradients and patterns or images for fills.
+A fill can be an `sc::linear_gradient` (below). Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; radial gradients and patterns or images for fills.
+
+```cpp
+class linear_gradient {
+public:
+    struct stop { double offset; sc::color colour; };     // offset 0 to 1
+    linear_gradient(point from, point to, std::vector<stop> stops);   // stops sorted; none is black
+    point from() const;  point to() const;  const std::vector<stop> &stops() const;
+    double offset_of(const point &at) const;              // 0 at from, 1 at to
+    sc::color colour_at(double offset) const;             // between the stops either side; the ends past them
+    linear_gradient transformed(const transform &change) const;   // through any transform
+};
+// sc::fill: fill(const linear_gradient &, fill_rule = nonzero); gradient() gives it; colour() its middle colour
+```
+
+Colour lines run straight across the line from `from` to `to`. sc-image draws it, each pixel the colour at its centre; sc-pdf and sc-mupdf fill with its middle colour for now. A drawing's `apply()` and flips carry gradients with their shapes. Since sc-graphics 5.1.0.
 
 ---
 
@@ -312,7 +327,7 @@ public:
 
 | | |
 |---|---|
-| `from_svg()`, `load_svg()` | Read SVG: paths (arcs included), `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `<text>` (and its `<tspan>`s' text), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours, `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, `text-anchor`, font properties and `style="..."`. Shapes keep their kind where their transform allows; a mask is read as a clip of its shapes. Not read: gradients (a fallback colour is), patterns, markers, filters, CSS stylesheets. The page is the viewBox (moved to the origin) or `width`/`height`. **Throw** `std::runtime_error` for bad XML, a root that isn't `<svg>`, or a file that can't be read. |
+| `from_svg()`, `load_svg()` | Read SVG: paths (arcs included), `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `<text>` (and its `<tspan>`s' text), groups, `transform`s, clip paths, `<defs>`/`<use>`, flat colours, `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, `text-anchor`, font properties and `style="..."`. Shapes keep their kind where their transform allows; a mask is read as a clip of its shapes; linear gradients with their stops (through `href`), units and `gradientTransform`. Not read: radial gradients (their middle colour is), patterns, markers, filters, CSS stylesheets. The page is `width` x `height` in pixels (units converted) with the viewBox fitted into it, or the viewBox's size. **Throw** `std::runtime_error` for bad XML, a root that isn't `<svg>`, or a file that can't be read. |
 | `to_svg()`, `save_svg()` | Each shape as its own element (a `rotated_rect` as a rotated `<rect>`, a group as `<g>`), labels as `<text>`, clips as `<clipPath>`s, colours with their opacity. Read back, a drawing is the same but for a group, which comes back as its shapes. Without a page, one from the origin to what's drawn. `save_svg()` **throws** `std::runtime_error` when it can't write. |
 | `add()` | Adds a shape as it is: drawing it through the canvas calls instead records what the primitives get (a rect as a polygon). |
 | `bounds()` | Its items' bounds together; an empty rect when it has none. |

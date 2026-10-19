@@ -189,9 +189,9 @@ friend std::ostream &operator<<(std::ostream &lhs, const yolo &rhs);
 The same detections as compact JSON text.
 
 ```cpp
-bool display(int timeout = 0) const;
+[[nodiscard]] image annotated() const;
 ```
-Shows the last image with each detection drawn as a box labelled with its name and confidence, via `image::show(timeout)` (so only on Apple platforms), and returns its result. Throws `std::runtime_error` if nothing has been detected yet.
+The last image with each detection drawn as a box labelled with its name and confidence, to save or draw on (since sc-ai 2.0.0, replacing `display()`). Throws `std::runtime_error` if nothing has been detected yet.
 
 ```cpp
 [[nodiscard]] static std::string object_name(int type);
@@ -298,9 +298,9 @@ The most faces returned per image. Default 2.
 Letterboxes a copy of the image to a supported size (640 x 640 on Apple platforms; elsewhere the smallest of 128 x 128, 320 x 320, 640 x 640, 1024 x 640, 640 x 1024 and 1024 x 1024 that fits), detects faces scoring at least the threshold, drops any overlapping a more confident one, and keeps up to `max_faces`, most confident first. Each is aligned to 112 x 112 from its landmarks and its features extracted. With `include_face_images` the aligned image is kept in each `face`. Throws `std::invalid_argument` for an empty image and `std::runtime_error` for a file that can't be opened.
 
 ```cpp
-[[nodiscard]] bool display(int timeout = 0) const;
+[[nodiscard]] image annotated() const;
 ```
-Shows the last (letterboxed) image with each face's box, score and landmarks drawn, via `image::show(timeout)`, and returns its result. Throws `std::runtime_error` if nothing has been detected yet.
+The last (letterboxed) image with each face's box, score and landmarks drawn, to save or draw on (since sc-ai 2.0.0, replacing `display()`). Throws `std::runtime_error` if nothing has been detected yet.
 
 ```cpp
 sc::facedetector detector;
@@ -404,9 +404,9 @@ friend std::ostream &operator<<(std::ostream &lhs, const ocr &rhs);
 The same JSON as compact text.
 
 ```cpp
-[[nodiscard]] bool display(int timeout = 0) const;
+[[nodiscard]] image annotated() const;
 ```
-Shows the last image with each line's box and text drawn, via `image::show(timeout)`, and returns its result. Throws `std::runtime_error` if nothing has been detected yet.
+The last image with each line's box and text drawn, to save or draw on (since sc-ai 2.0.0, replacing `display()`). Throws `std::runtime_error` if nothing has been detected yet.
 
 ```cpp
 sc::ocr reader;

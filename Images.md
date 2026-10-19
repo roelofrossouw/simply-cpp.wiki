@@ -22,7 +22,7 @@ Install sc-core (`simply-cpp-dev` / `simply-cpp`) explicitly as well: sc-image's
 
 Dependencies:
 
-- **OpenCV** (`libopencv-dev` on apt, `opencv` on brew), with the `core`, `ml`, `imgproc`, `imgcodecs`, `dnn`, `highgui` components (and `calib3d` on non-Apple platforms). It is linked dynamically, so it must also be present on any machine that runs your program.
+- **OpenCV** (`libopencv-dev` on apt, `opencv` on brew), with the `core`, `ml`, `imgproc`, `imgcodecs`, `dnn` components (and `calib3d` on non-Apple platforms). It is linked dynamically, so it must also be present on any machine that runs your program.
 - **sc-graphics** comes with the packages (`simply-cpp-graphics`): the canvas `sc::image` implements, and the SVG reader `sc::svg2png` uses.
 
 CMake:
@@ -59,15 +59,7 @@ The string constructor also accepts PNG data in memory: a string that starts wit
 sc::image rendered{sc::svg2png::FromString(svg_text)};
 ```
 
-`show()` opens a preview window and waits for a key:
-
-```cpp
-if (!photo.show(1000, "Preview")) {
-    // Escape was pressed
-}
-```
-
-A timeout of `0` (the default) waits until a key is pressed; a negative timeout doesn't wait. The window is only implemented on Apple platforms: elsewhere `show()` opens nothing and returns `true`.
+To look at an image, save it (sc-image 5.0.0 dropped `show()` and with it OpenCV's highgui, which on Ubuntu also pulled in videoio and FFmpeg).
 
 Copies are deep: copying an `sc::image` copies its pixels. Moving leaves the source empty.
 
@@ -209,7 +201,7 @@ aspect ratio. The background is white unless given. A UTF-8 byte-order mark is i
 
 Since sc-image 4.0.0 the SVG is read by sc-graphics' `sc::drawing` and drawn on an `sc::image`, so it draws what those do: paths, the basic shapes, groups, transforms, flat colours and strokes, with text in OpenCV's Hershey fonts.
 
-**TODO:** gradients, masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white) and text in real fonts. Clip paths are drawn (sc-image 4.0.1), and paths fill by their rule, nonzero or even-odd, open outlines as if closed (4.0.2).
+**TODO:** radial gradients (drawn in their middle colour), masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white) and text in real fonts. Clip paths are drawn (sc-image 4.0.1), paths fill by their rule, nonzero or even-odd, open outlines as if closed (4.0.2), and linear gradients are drawn (5.0.0).
 
 ## svg2img
 

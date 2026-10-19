@@ -146,10 +146,7 @@ std::string encoded(const std::string &type = "png", int quality = 95) const;
 ```
 The image as a file's bytes, without writing one: `type` is an extension (`png`, `jpg`, `webp`, `bmp`, `tiff`), `quality` as for `save()`. Throws `std::runtime_error` when OpenCV can't encode it (an empty image, an unknown type). Since sc-image 4.0.0.
 
-```cpp
-bool show(int timeout = 0, const std::string &window_name = "Preview") const;
-```
-Shows the image in a window and waits for a key for `timeout` milliseconds: `0` waits indefinitely, a negative value doesn't wait. Returns `false` if Escape was pressed, `true` otherwise. Only implemented on Apple platforms; elsewhere it opens no window and returns `true`.
+`show()` was removed in sc-image 5.0.0 (with the highgui dependency): save an image to look at it.
 
 ### Resizing, cropping and rotating
 
@@ -334,4 +331,4 @@ const sc::image logo{sc::svg2png::FromFile("logo.svg")};
 
 It draws paths, the basic shapes, groups, transforms, flat colours and strokes, and text in OpenCV's Hershey fonts.
 
-**TODO:** gradients, masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white) and text in real fonts. Clip paths are drawn (sc-image 4.0.1), and paths fill by their rule, nonzero or even-odd, open outlines as if closed (4.0.2).
+**TODO:** radial gradients (drawn in their middle colour), masks by their luminance (a white mask works: it's read as a clip), opacity (a transparent background comes out white) and text in real fonts. Clip paths are drawn (sc-image 4.0.1), paths fill by their rule, nonzero or even-odd, open outlines as if closed (4.0.2), and linear gradients are drawn (5.0.0).

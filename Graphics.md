@@ -42,9 +42,10 @@ only), `{stroke, fill}` gives both and `sc::appearance::filled(fill)` only the i
 `sc::stroke::none()` or a transparent colour leaves a part out; a partly transparent one is painted as it is by the PDF
 engines (sc-image paints it opaque). A line has no inside: `draw(line, stroke)`. Any
 [geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or
-an `sc::shape` from a mixed list. Dashes, caps
-and joins, nibs, gradients and patterns are planned there; each engine draws what it supports
-and ignores the rest.
+an `sc::shape` from a mixed list. A fill can also be an `sc::linear_gradient`: colour stops along
+a line, the same all across it (sc-image draws it; sc-pdf and sc-mupdf fill with its middle colour
+for now). Dashes, caps and joins, nibs, radial gradients and patterns are planned there; each
+engine draws what it supports and ignores the rest.
 
 ```cpp
 void frame(sc::canvas &on, const sc::rect &box) {
@@ -161,8 +162,10 @@ text, font and `text-anchor`), groups, `transform`s, clip paths, `<defs>`/`<use>
 with `opacity`/`fill-opacity`/`stroke-opacity`, `fill-rule`, and `style="..."`. Shapes keep their
 kind where their transform allows (see [Transforms](Geometry#transforms)): a moved `<rect>` is an
 `sc::rect`, a turned one an `sc::rotated_rect`. A mask is read as a clip of its shapes, as icon
-exports use masks. Not read: gradients (a fallback colour is), patterns, markers, filters and CSS
-stylesheets. The page is the viewBox, moved to the origin, or else `width` and `height`.
+exports use masks. Linear gradients are read with their stops (through `href` too), units and
+`gradientTransform`. Not read: radial gradients (their middle colour is), patterns, markers, filters
+and CSS stylesheets. The page is `width` x `height` in pixels (units converted) with the viewBox
+fitted into it, or the viewBox's size.
 `to_svg()` writes each shape as its own element (a rotated rect as a rotated `<rect>`, a group as a
 `<g>`, labels as `<text>`, clips as `<clipPath>`), so a drawing reads back as it was, except that a
 group comes back as its shapes.

@@ -64,7 +64,7 @@ int main() {
 
 Positions and sizes are percentages of the image's width and height, so they don't depend on the image's resolution. `object_name()` gives the COCO name of a type (`"person"`, `"car"`, ...), or `"unknown"`.
 
-`set_threshold()` takes a percentage: values above 1 are read as percentages (50 = 50%), values of 1 or less as fractions (0.5 = 50%). On macOS, `yolo.display()` shows the image with the detections drawn on it.
+`set_threshold()` takes a percentage: values above 1 are read as percentages (50 = 50%), values of 1 or less as fractions (0.5 = 50%). `yolo.annotated()` gives the image with the detections drawn on it, to save.
 
 The constructor throws `std::runtime_error` if the model file isn't found or isn't YOLO26-compatible.
 
