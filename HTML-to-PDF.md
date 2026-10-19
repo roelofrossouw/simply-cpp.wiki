@@ -138,6 +138,9 @@ PNG, JPEG and SVG images, repeated and sized as CSS says); borders (solid, doubl
 inset and outset, rounded corners); list markers; `overflow: hidden` clips (rounded too); tables,
 floats, flexbox and the rest of litehtml's layout. SVG images stay vector graphics.
 
+Characters the CSS font lacks come from an installed face that has them, and emoji are drawn in
+colour (see [Graphics](Graphics#fallback-and-emoji)).
+
 Not yet: radial and conic gradients (their middle colour), groove and ridge borders' two tones,
 `position: fixed` repeated on every page, and text that doesn't fit cut with an ellipsis. Without
 a `<!DOCTYPE html>` a document is laid out in quirks mode, as browsers do (tables don't inherit

@@ -76,6 +76,17 @@ const double x = on.text_x_height(title.font), cap = on.text_cap_height(title.fo
 
 ## Installed fonts
 
+### Fallback and emoji
+
+Since sc-graphics 5.4.0, characters a font lacks are drawn and measured in an installed face that
+has them (as browsers do), so `✓`, `★` or `€` show whatever the font. Emoji go to a colour emoji
+font (Noto Color Emoji, Apple Color Emoji, Segoe UI Emoji), shaped with HarfBuzz so flags (🇿🇦),
+skin tones (👍🏽) and joined sequences (👩‍👩‍👧) are one glyph each, and are drawn as bitmaps in their own
+colours on every canvas: a PDF embeds each once, an `sc::drawing` keeps them as figures. A VS15
+(`❤︎`) asks for the text form. `canvas::text_width()` and `font::width()` measure the same runs, so
+layouts fit. On Ubuntu the package brings `fonts-noto-color-emoji`. In a PDF an emoji is a picture,
+not searchable text.
+
 Fonts come in three levels, found through fontconfig and read with FreeType:
 
 | | What it is | Example |
