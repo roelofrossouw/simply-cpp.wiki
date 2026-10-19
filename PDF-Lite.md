@@ -13,7 +13,7 @@ number of points), and areas are `sc::rect`. They're turned into PDF's own as th
 
 sc::pdflite::document pdf{"hello.pdf", sc::page_size::A4};  // sc-graphics' paper sizes, or any size
 auto &page = pdf.page_content();
-const auto font = pdf.standard_font("Helvetica-Bold");      // a built-in font: nothing embedded
+const auto font = pdf.standard_font(sc::standard_font::face::helvetica_bold); // built in: nothing embedded
 
 page.begin_text();
 page.font(font, 24);
@@ -37,7 +37,7 @@ pdf.close();
 
 - **The file:** objects written as they're finished, a cross-reference table of exact 20-byte
   entries, a trailer with the file's identifier.
-- **Pages** of one size (`sc::page_size` and `sc::orientation`, or any width and height), with
+- **Pages**, each of its own size (`sc::page_size` and `sc::orientation`, or any width and height), with
   content streams compressed with zlib; an earlier page can be drawn on again (`set_page()`)
   until `close()`.
 - **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`), painting (`fill`,
@@ -85,6 +85,7 @@ servers have all three.
 
 A demo for each feature as it's added, so they read as a short course: `sc-pdflite-demo` (text in
 the built-in fonts, shapes and clipping) and `sc-pdflite-links` (a contents page linking to its
-chapters, links back, a web link and nested bookmarks).
+chapters, links back, a web link and nested bookmarks) and `sc-pdflite-pages` (an A4 portrait page
+and an A3 landscape one in one file).
 
 See the [sc-pdflite reference](Reference-sc-pdflite) for every call.

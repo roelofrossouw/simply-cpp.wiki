@@ -224,8 +224,8 @@ distances as they are, mixed with plain numbers (points). On a canvas measured i
 
 | Declaration | Description |
 |---|---|
-| `class sc::distance` | `constexpr distance(double points = 0)`; `points()`, `millimetres()`, `inches()`; `constexpr operator double()` (points); `points_per_inch` (72), `mm_per_inch` (25.4). |
-| `class sc::dist::mm : public distance` | `constexpr explicit mm(double millimetres)` |
+| `class sc::distance` | `constexpr distance(double points = 0)`; `points()`, `millimetres()`, `centimetres()`, `inches()`; `constexpr operator double()` (points); `points_per_inch` (72), `mm_per_inch` (25.4); `<<` writes it in points (`595.276pt`). |
+| `class sc::dist::mm : public distance` | `constexpr explicit mm(double millimetres)`; `constexpr explicit mm(const distance &)`, the same length: `static_cast<sc::dist::mm>(width)` (since 1.16.0); `<<` writes `210mm`. The other units alike (`cm`, `in`, `pt`). |
 | `class sc::dist::cm : public distance` | `constexpr explicit cm(double centimetres)` |
 | `class sc::dist::inch : public distance` | `constexpr explicit inch(double inches)` |
 | `class sc::dist::point : public distance` | `constexpr explicit point(double points)`: the same as a plain number, named for clarity (not `sc::point`, the 2D point) |

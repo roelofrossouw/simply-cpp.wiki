@@ -222,6 +222,11 @@ like. sc-pdf's `builtin_fonts(true)` draws in them; sc-litehtml's `builtin_fonts
 
 | Member | |
 |---|---|
+| `enum class face` | `helvetica`, `helvetica_bold`, `helvetica_oblique`, `helvetica_bold_oblique`, `times_roman`, `times_bold`, `times_italic`, `times_bold_italic`, `courier`, `courier_bold`, `courier_oblique`, `courier_bold_oblique` (since 6.2.0): a misspelt font doesn't compile. |
+| `static constexpr std::array<face, 12> faces` | Every face, in that order. |
+| `explicit standard_font(face which);` | The font, with its metrics. |
+| `static std::string_view name(face which);`, `static std::optional<face> named(std::string_view pdf_name);` | A face's PDF name, and the face for an exact PDF name (as a reader finds it in a font's `/BaseFont`). |
+| `face which() const;` | |
 | `static std::optional<standard_font> of(const font &spec);` | The built-in font for `spec`: Helvetica for `sans-serif`, Helvetica or Arial; Times for `serif`, Times or Times New Roman; Courier for `monospace`, Courier or Courier New; bold from weight 600, italic as asked. Nothing for another family. |
 | `const std::string &name() const;` | Its PostScript name, as the PDF names it: `Helvetica-BoldOblique`, `Times-Roman`, ... |
 | `double width(std::string_view text, double size) const;` | How far UTF-8 `text` advances at `size`; characters outside Windows-1252 count 0. |
@@ -265,11 +270,14 @@ page_size page_size_from(std::string_view name);
 
 | Size | Points, portrait |
 |---|---|
-| `A3` | 842 x 1191 |
-| `A4` | 595 x 842 |
-| `A5` | 420 x 595 |
-| `letter` | 612 x 792 |
-| `legal` | 612 x 1008 |
+| `A3` | 297 x 420 mm (841.89 x 1190.55 points) |
+| `A4` | 210 x 297 mm (595.28 x 841.89) |
+| `A5` | 148 x 210 mm (419.53 x 595.28) |
+| `letter` | 8.5 x 11 inches (612 x 792) |
+| `legal` | 8.5 x 14 inches (612 x 1008) |
+
+ISO's sizes are whole millimetres, as ISO 216 has them, so in points they have fractions (since
+sc-graphics 6.2.0; before, they were rounded to whole points).
 
 `page_dimensions` gives the width and height, swapped for landscape. `page_size_from` reads a name
 in any case (`"A3"`, `"a4"`, `"letter"`, ...), as from a command line's `--size`, and **throws**

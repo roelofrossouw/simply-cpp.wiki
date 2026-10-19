@@ -77,18 +77,19 @@ break PDF's rules, `std::invalid_argument` for a bad value.
 
 ## document.h
 
-Pages of one size with their content, built-in fonts, links, bookmarks and the document's
+Pages, each of its own size, with their content, built-in fonts, links, bookmarks and the document's
 information. Starts with one page, the current one; not copyable.
 
 | Member | |
 |---|---|
 | `document(path, sc::distance width, sc::distance height)` | Throws `std::invalid_argument` for a side outside 3 to 14,400 points (checked before the file is made). |
 | `explicit document(path, sc::page_size = A4, sc::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdf and sc-mupdf take them. |
-| `void add_page()` | Adds a page after the last, and makes it current. |
+| `void add_page()`, `add_page(sc::distance width, sc::distance height)`, `add_page(sc::page_size, sc::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
 | `void set_page(std::size_t page)` | Makes page (from 1) current; `std::out_of_range` when there's none. |
-| `std::size_t page() const`, `page_count() const`, `double width() const`, `height() const` | |
+| `std::size_t page() const`, `page_count() const` | |
+| `sc::distance width() const`, `height() const` | The current page's size; `<<` writes `595.276pt`, `static_cast<sc::dist::mm>(pdf.width())` is `210mm`. |
 | `content &page_content()` | The current page's content. |
-| `std::string standard_font(std::string_view base_font)` | The resource name (`F1`) of a built-in font on the current page: `Helvetica`, `Helvetica-Bold`, `Helvetica-Oblique`, `Helvetica-BoldOblique`, `Times-Roman`, `Times-Bold`, `Times-Italic`, `Times-BoldItalic`, `Courier`, `Courier-Bold`, `Courier-Oblique` or `Courier-BoldOblique`. Throws `std::invalid_argument` for another name. |
+| `std::string standard_font(sc::standard_font::face which)` | The resource name (`F1`) of a built-in font on the current page, by sc-graphics' [`sc::standard_font::face`](Reference-sc-graphics#standard_fonth) (`helvetica_bold`, `times_roman`, ...; since 3.0.0, so a typo doesn't compile). Its metrics: `sc::standard_font{which}`. |
 | `static std::optional<std::string> win_ansi(std::string_view utf8)` | The text in WinAnsiEncoding; `nullopt` when a character isn't in it. |
 | `void link(const sc::rect &where, std::string_view url)` | A link on the current page to a URI (12.6.4.7), written in 7-bit ASCII with other bytes, spaces and control characters percent-encoded. Throws `std::invalid_argument` for an empty URI or an area that isn't finite. |
 | `void link(const sc::rect &where, std::size_t page, sc::distance top = 0)` | A link to a page, shown from `top` (from the page's top) down (an `/XYZ` destination); the page is checked by `close()`. |

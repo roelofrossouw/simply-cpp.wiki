@@ -62,12 +62,12 @@ int main() {
 Everything is in **points**, 1/72 of an inch. Positions count from the **top-left** corner of the
 page, x to the right and y down, as on a screen or in SVG. (PDF itself counts y up from the bottom
 of the page; `sc::pdf` converts.) The paper is an `sc::page_size` from sc-graphics' `page.h`:
-`A3` (842 x 1191), `A4` (595 x 842, the default), `A5` (420 x 595), `letter` (612 x 792) or
-`legal` (612 x 1008), portrait or `sc::orientation::landscape`; `page_width()` and
+`A3` (297 x 420 mm), `A4` (210 x 297 mm, the default), `A5` (148 x 210 mm), `letter` (8.5 x 11
+inches, 612 x 792 points) or `legal` (8.5 x 14 inches), portrait or `sc::orientation::landscape`; `page_width()` and
 `page_height()` give the current one.
 
 ```cpp
-sc::pdf wide{"plan.pdf", sc::page_size::A3, sc::orientation::landscape};   // 1191 x 842
+sc::pdf wide{"plan.pdf", sc::page_size::A3, sc::orientation::landscape};   // 420 x 297 mm
 sc::pdf chosen{"out.pdf", sc::page_size_from("letter")};                   // from a command line's --size
 ```
 
