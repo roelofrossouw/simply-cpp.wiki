@@ -49,13 +49,34 @@ svg.child("rect")->parent();         // back up; nothing for the root
 svg.line();                          // where it starts, for messages
 ```
 
+## Styles
+
+`element.style()` parses its `style="..."` attribute (and `sc::web::style{text}` any CSS
+declarations) into something read like a `std::map`:
+
+```cpp
+#include <style.h>   // xml.h includes it
+
+const auto style = rect.style();       // empty when it has no style attribute
+style["fill"];                         // "#2a6f97", or empty
+style.contains("stroke");
+style.value("stroke");                 // std::optional, to tell missing from empty
+for (const auto &[name, value]: style) { /* in order */ }
+rect.style()["fill"] == "#2a6f97";     // straight off the call is fine too: a copy
+```
+
+Property names are case-insensitive, as CSS's are (kept lowercased); values stay as written,
+trimmed. A `;` inside quotes or parentheses doesn't end a declaration, so
+`url(data:image/png;base64,...)` stays whole; comments are dropped, `!important` comes off the
+value, and a property given twice keeps its last value.
+
 ## Handles and lifetimes
 
 An `sc::web::element` is a cheap handle that keeps its document alive: copy it freely, keep it
-after the `document` is gone. The names, values and text it gives are `std::string_view`s into the
-document, valid while any handle or iterator of it lives. So keep a handle rather than chaining off
-a temporary: `document::load(file).root().name()` would outlive its document. Iterators keep the
-document alive too, so they can outlive the range they came from.
+after the `document` is gone. The names and values it gives are `std::string_view`s into the
+document, valid while any handle or iterator of it lives; iterators keep the document alive too.
+Called on a temporary element or style, the same accessors give `std::string` copies instead, so
+`document::load(file).root().name()` and `el.style()["fill"]` can't outlive what they'd point into.
 
 ## Safety and errors
 

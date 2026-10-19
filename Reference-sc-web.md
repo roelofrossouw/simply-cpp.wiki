@@ -1,6 +1,6 @@
 # sc-web reference
 
-Header: `<xml.h>` · Namespace: `sc::web` · CMake: `find_package(sc-web CONFIG REQUIRED)`, target
+Headers: `<xml.h>`, `<style.h>` · Namespace: `sc::web` · CMake: `find_package(sc-web CONFIG REQUIRED)`, target
 `sc::sc-web` (static) or `sc::sc-web-shared` · Packages: `simply-cpp-web`, `simply-cpp-web-dev` ·
 Licence: Apache-2.0 (libxml2 is MIT)
 
@@ -20,7 +20,7 @@ Parsing never fetches anything (no network, no external DTD or entity). Entities
 
 ### `class sc::web::element`
 
-A cheap handle that keeps its document alive; `==` compares whether two handles are the same element. Strings it returns are views into the document, valid while any handle or iterator of it lives.
+A cheap handle that keeps its document alive; `==` compares whether two handles are the same element. Strings it returns are views into the document, valid while any handle or iterator of it lives. Called on a temporary element, `name()`, `attribute()` and `[]` return `std::string` copies instead (since 1.4.0), so `document::load(file).root().name()` is safe.
 
 | Signature | Description |
 |---|---|
@@ -31,12 +31,27 @@ A cheap handle that keeps its document alive; `==` compares whether two handles 
 | `bool contains(std::string_view name) const;` | Whether it has that attribute. Since 1.1.0. |
 | `std::optional<std::string_view> attribute(std::string_view name) const;` | The value, or nothing: tells an empty value from a missing one. |
 | `std::string_view attribute(std::string_view name, std::string_view fallback) const;` | The value, or `fallback`. |
+| `web::style style() const;` | Its `style="..."` attribute parsed (empty when it has none): see `style` below. Since 1.3.0. |
 | `web::attributes attributes() const;` | Its attributes in document order: a forward range of `sc::web::attribute { std::string_view name, value; }` (namespace declarations aren't attributes). |
 | `elements children() const;` `elements children(std::string_view name) const;` | Its child elements (no text, comments or processing instructions), or those with that local name: a `std::ranges::forward_range` of `element`, whose iterators keep the document alive. `empty()` tells whether there are any. |
 | `std::optional<element> child(std::string_view name) const;` | The first child element with that local name. |
 | `std::optional<element> parent() const;` | The element it's in; nothing for the root. |
 | `std::string text() const;` | All the text inside it, its descendants' included, in document order, entities decoded, white space as written (CDATA included). |
 | `long line() const;` | The line it starts on in the source. |
+
+## style.h
+
+### `class sc::web::style`
+
+CSS declarations, as in a style attribute, read like a `std::map`. Since sc-web 1.3.0.
+
+| Signature | Description |
+|---|---|
+| `explicit style(std::string_view declarations);` `style();` | Parses `name: value; ...`: names lowercased (CSS's are case-insensitive), values trimmed and as written; a `;` inside quotes or parentheses doesn't split; comments dropped; `!important` stripped; a repeated property keeps its last value, where it first appeared; text without a `:` left out. |
+| `std::string_view operator[](std::string_view name) const &;` | A property's value, case-insensitively by name; empty when it has none. On a temporary style, a `std::string` copy. |
+| `std::optional<std::string_view> value(std::string_view name) const &;` | The value or nothing (a `std::optional<std::string>` from a temporary). |
+| `bool contains(std::string_view name) const;` | |
+| `begin()`, `end()`, `size()`, `empty()` | A forward range of `declaration { std::string name, value; }`, in order. |
 
 ### `class sc::web::error`
 
