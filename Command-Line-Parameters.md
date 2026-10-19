@@ -173,8 +173,8 @@ sc_program_info(myapp)                          # LICENSE <name> to give it your
 ```
 
 **The Apache notice in `--help`** (since sc-core 1.14.0). For an Apache-2.0 program with a
-`NOTICE` file, help shows the copyright and the boilerplate the Apache License asks for, after
-the description and before the lists:
+`NOTICE` file, help ends with the copyright and the boilerplate the Apache License asks for,
+after the options (and the epilog):
 
 ```
 Copyright 2026 Roelof Rossouw
