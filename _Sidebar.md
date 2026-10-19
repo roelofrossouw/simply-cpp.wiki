@@ -21,6 +21,7 @@
 - [PDF](PDF)
 - [MuPDF](MuPDF)
 - [HTML to PDF](HTML-to-PDF)
+- [PHP](PHP)
 
 **Reference**
 - [sc-core](Reference-sc-core)
