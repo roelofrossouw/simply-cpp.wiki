@@ -2,7 +2,7 @@
 
 Headers: `<pdf.h>` · Namespace: `sc` · CMake:
 `find_package(sc-pdf CONFIG REQUIRED)`, target `sc::sc-pdf` (static) or `sc::sc-pdf-shared` ·
-Packages: `simply-cpp-pdf`, `simply-cpp-pdf-dev` (and `simply-cpp-pdfhummus`, which they pull in) ·
+Packages: `simply-cpp-pdf`, `simply-cpp-pdf-dev` (and `simply-cpp-pdflite`, which they pull in; no PDFHummus since 4.0.0) ·
 Licence: Apache-2.0 ([sc-mupdf](Reference-sc-mupdf) has the same calls on MuPDF, plus reading, under the AGPL; see
 [PDF engines](PDF-Engines))
 
@@ -67,7 +67,7 @@ public:
 };
 ```
 
-Writes one PDF file. Not copyable; movable. Not thread-safe.
+Writes one PDF file (PDF 1.7, through [sc-pdflite](Reference-sc-pdflite) since 4.0.0). Not copyable; movable. Not thread-safe.
 
 | Member | Does |
 |---|---|
@@ -80,8 +80,8 @@ Writes one PDF file. Not copyable; movable. Not thread-safe.
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
 | `builtin_fonts(on)` | From then on, text in Helvetica, Times or Courier (and Arial, Times New Roman, Courier New, `sans-serif`, `serif`, `monospace`) is written in PDF's built-in fonts, embedding nothing, and measured with Adobe's metrics ([`sc::standard_font`](Reference-sc-graphics#standard_fonth)). Characters outside Windows-1252, and other families, are embedded from the installed font as before. Off by default. |
-| `draw_image(filename, pos)` | A JPEG, PNG or TIFF image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
-| `pdf(filename, size, turned, locked)` | The same, encrypted (128-bit RC4, as PDF 1.4 has it) with these passwords and rights. With neither password it isn't encrypted. Since 3.1.0. |
+| `draw_image(filename, pos)` | A JPEG or PNG image (TIFF no longer, since 4.0.0), scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
+| `pdf(filename, size, turned, locked)` | The same, encrypted with these passwords and rights: AES-256, as PDF 2.0 and Adobe's extension level 8 have it (since 4.0.0; 128-bit RC4 before). With neither password it isn't encrypted. Since 3.1.0. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
 | `add_link(page, pos, top)` | Makes `pos` on the current page a link to `page` (from 1), shown from `top` points down. The page needn't exist yet; one that's still missing at `close()` makes it throw `std::out_of_range`. Since 3.1.0. |
 | `add_outline(title, page, top, level)` | A bookmark in the reader's outline; level 0 is the outermost, each deeper level goes under the bookmark before it. They keep the order they're added in, and open the file with the outline shown. Since 3.1.0. |

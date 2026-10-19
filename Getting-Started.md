@@ -29,9 +29,9 @@ sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
 sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
 sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
-sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: PDFHummus, fontconfig (Apache-2.0)
+sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: on sc-pdflite, fontconfig (Apache-2.0)
 sudo apt -y install simply-cpp-mupdf-dev      # sc-mupdf: MuPDF, reads and writes (AGPL-3.0)
-sudo apt -y install simply-cpp-pdflite-dev    # sc-pdflite: our own PDF writer, bare bones
+sudo apt -y install simply-cpp-pdflite-dev    # sc-pdflite: our own PDF writer (zlib, FreeType, OpenSSL)
 sudo apt -y install simply-cpp-litehtml-dev   # sc-litehtml: HTML and CSS on any canvas (litehtml)
 sudo apt -y install simply-cpp-html2pdf-dev   # sc-html2pdf: HTML as pages of a PDF
 ```

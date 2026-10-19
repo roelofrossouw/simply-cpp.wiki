@@ -1,10 +1,9 @@
 # PDF lite: our own writer
 
-**sc-pdflite** is simply-cpp's own PDF writer: strict ISO 32000-1 (PDF 1.7), with no library but
-zlib. It's bare bones for now, and growing: for quick PDFs, and for building the writer without
-touching [sc-pdf](PDF). When it's grown enough it can become sc-pdf's engine, in place of
-PDFHummus. It isn't an [`sc::canvas`](Graphics) yet: you write a page's content operator by
-operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
+**sc-pdflite** is simply-cpp's own PDF writer: strict ISO 32000-1 (PDF 1.7), on zlib, FreeType
+and OpenSSL. It's the engine under [sc-pdf](PDF), whose `sc::pdf` canvas draws through it (since
+sc-pdf 4.0.0, in place of PDFHummus); use it directly for PDFs object by object. It isn't an
+[`sc::canvas`](Graphics) itself: you write a page's content operator by operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
 [`sc::distance`](Reference-sc-core#distanceh) (`sc::dist::mm`, `sc::dist::inch` or a plain
 number of points), and areas are `sc::rect`. They're turned into PDF's own as they're written.
 
@@ -44,19 +43,45 @@ pdf.close();
   until `close()`.
 - **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`), painting (`fill`,
   `stroke`, `fill_and_stroke`, nonzero or even-odd), `clip`, colours, line width, transforms,
-  graphics states and text.
+  graphics states and text, and transparency: `graphics_state(fill_alpha, stroke_alpha)` gives
+  an ExtGState ("GS1") to set with `content::state()`.
 - **The twelve Latin built-in fonts** (Helvetica, Times-Roman and Courier, each with bold and
   italic), in WinAnsiEncoding. Measure text with sc-graphics'
   [`sc::standard_font`](Reference-sc-graphics#standard_fonth), which has Adobe's metrics for them.
+- **Embedded fonts** (`pdflite/font.h`): any font FreeType reads, found as an `sc::font` asks
+  (fontconfig) or loaded from a file, embedded as a subset of the glyphs used (Type0 over
+  CIDFontType2, Identity-H), with a ToUnicode map so the text can be copied and searched.
+  `encode()` turns UTF-8 into its glyphs, `covers()` says whether it has them all, and `width()`,
+  `ascender()`, `descender()`, `cap_height()` and `x_height()` measure it.
+- **Passwords and permissions** (`pdflite/encryption.h`, `document::protect()`): AES-256
+  (revision 6, with Adobe's extension level 8 in a PDF 1.7 file), a user password to open the file
+  (or none) and an owner password for every right; printing, copying, changing, commenting, forms
+  and assembling allowed or not. The cryptography is OpenSSL's.
 - **Links** to a web address (written in ASCII, percent-encoded) or to a page and a height on it,
   which needn't exist yet; **bookmarks** for the reader's outline, nested by level.
 - **The document's information:** title, author and the like (Unicode), plus the dates and the
   producer.
-
 - **Pictures:** JPEG (as it is), PNG (copied when it can be, else decoded, transparency kept) and
   SVG (as vectors), each drawn into a box or through any `sc::transform`: mirrored, turned, scaled.
 
-Coming: embedded fonts through FreeType.
+Still to come: a font chosen per character when one font lacks it.
+
+```cpp
+const sc::pdflite::font sans{sc::font{"sans-serif", 14}};   // fontconfig finds it, FreeType reads it
+page.begin_text();
+page.font(pdf.font(sans), 14);
+page.text_position(sc::dist::mm(20), sc::dist::mm(30));
+page.show(sans.encode("Καλημέρα, café"));                  // glyphs, recorded for the subset
+page.end_text();
+
+page.save();
+page.state(pdf.graphics_state(0.5));                       // fills and text half opaque
+page.rectangle(sc::dist::mm(20), sc::dist::mm(40), sc::dist::mm(60), sc::dist::mm(20));
+page.fill();
+page.restore();
+
+pdf.protect({"open sesame", "admin"});                     // user password, owner password
+```
 
 ## Built from PDF's own objects
 
@@ -90,8 +115,11 @@ servers have all three.
 
 A demo for each feature as it's added, so they read as a short course: `sc-pdflite-demo` (text in
 the built-in fonts, shapes and clipping) and `sc-pdflite-links` (a contents page linking to its
-chapters, links back, a web link and nested bookmarks) `sc-pdflite-pages` (an A4 portrait page
+chapters, links back, a web link and nested bookmarks), `sc-pdflite-pages` (an A4 portrait page
 and an A3 landscape one in one file), `sc-pdflite-images` (JPEGs mirrored, turned and scaled),
-`sc-pdflite-png` (transparency over stripes) and `sc-pdflite-svg` (a scene in vectors).
+`sc-pdflite-png` (transparency over stripes), `sc-pdflite-svg` (a scene in vectors),
+`sc-pdflite-fonts` (installed fonts embedded as subsets: weights, other alphabets) and
+`sc-pdflite-passwords` (a file that asks for a password to open, and one anyone may open but only
+print).
 
 See the [sc-pdflite reference](Reference-sc-pdflite) for every call.

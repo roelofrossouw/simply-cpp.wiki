@@ -43,8 +43,8 @@ int main(int argc, char *argv[]) {
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
-| **sc-pdf** | PDF files: text, shapes, images, SVG and links, on PDFHummus (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
-| **sc-pdflite** | Our own PDF writer, bare bones and growing: strict PDF 1.7, built-in fonts, no library but zlib | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
+| **sc-pdf** | PDF files: text, shapes, images, SVG and links, on sc-pdflite (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
+| **sc-pdflite** | Our own PDF writer, under sc-pdf: strict PDF 1.7, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
 | **sc-html2pdf** | HTML as pages of a PDF: headers, footers, page numbers, a table of contents, links and bookmarks | [HTML to PDF](HTML-to-PDF) | [sc-html2pdf](Reference-sc-html2pdf) |
@@ -55,7 +55,7 @@ Every module depends on sc-core. Each has its own repository; this wiki covers t
 ## Writing PDFs: pick the engine by licence
 
 PDFs are written with one set of calls and two engines, so an app can choose the licence it
-lives under: **[sc-pdf](PDF)** (PDFHummus, **Apache-2.0**, permissive) or **[sc-mupdf](MuPDF)**
+lives under: **[sc-pdf](PDF)** (sc-pdflite, **Apache-2.0**, permissive) or **[sc-mupdf](MuPDF)**
 (MuPDF, **AGPL-3.0**, which also reads, searches and renders PDFs). Switching is one class name.
 See **[PDF engines](PDF-Engines)**. Everything else in simply-cpp is Apache-2.0.
 

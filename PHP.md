@@ -63,7 +63,7 @@ Instead of setters, the options go in one array when the document is made:
 | `->Save($file, $owner, $user, $draw_borders)` | `'owner_password' => $owner, 'user_password' => $user, 'draw_margins' => true`, then `->save($file)` |
 | (write a file, then read it) | `->output()`, the PDF as a string |
 | `svg2png($svg)` | `SC\svg_to_png($svg)` |
-| `c_html2pdf::Merge(...)` | not yet (it used Ghostscript; a merge on PDFHummus is planned) |
+| `c_html2pdf::Merge(...)` | not yet (it used Ghostscript; a merge is planned) |
 
 Three things look different:
 

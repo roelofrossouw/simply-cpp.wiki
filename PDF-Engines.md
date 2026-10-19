@@ -7,7 +7,7 @@ decides the licence your program has to live under, so pick the engine for the l
 
 | | [sc-pdf](PDF) | [sc-mupdf](MuPDF) |
 |---|---|---|
-| Engine | [PDFHummus](https://github.com/galkahana/PDF-Writer) | [MuPDF](https://mupdf.com/) |
+| Engine | [sc-pdflite](PDF-Lite), simply-cpp's own (Apache-2.0) | [MuPDF](https://mupdf.com/) |
 | **Licence** | **Apache-2.0**: permissive. Use it in closed-source and commercial programs; keep the notices. | **AGPL-3.0**: copyleft. A program that links it must be offered as source under the AGPL to the people you give it to, and to the users of a network service built on it. Or buy [Artifex](https://artifex.com/licensing/)'s commercial licence. |
 | Class | `sc::pdf` (`pdf.h`) | `sc::mupdf::writer` (`mupdf_writer.h`) |
 | Writes PDFs | yes | yes |
@@ -17,9 +17,9 @@ decides the licence your program has to live under, so pick the engine for the l
 | Page sizes, transparency | both: `sc::page_size` (A3, A4, A5, Letter, Legal) and `sc::orientation` from sc-graphics' `page.h`; a colour's alpha | the same |
 | Packages | `simply-cpp-pdf`, `simply-cpp-pdf-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
 
-A third writer is on its way: **[sc-pdflite](PDF-Lite)**, our own (Apache-2.0, no library but
-zlib), strict PDF 1.7. It's bare bones and not a canvas yet; when it has grown enough it can
-become sc-pdf's engine.
+sc-pdf's engine, **[sc-pdflite](PDF-Lite)**, is simply-cpp's own writer (Apache-2.0, on zlib,
+FreeType and OpenSSL), strict PDF 1.7; it took PDFHummus' place in sc-pdf 4.0.0. It isn't a
+canvas itself: use it directly for PDFs written object by object.
 
 **In short:** for writing PDFs from a program you'll distribute under any licence, use
 **sc-pdf**. When you also need to read, search or render PDFs, and an AGPL (or a commercial
@@ -57,7 +57,7 @@ pages look the same and read back the same text. To see for yourself, `sc-pdf-de
 `sc-mupdf-write` draw the same page call for call:
 
 ```bash
-sc-pdf-demo hummus.pdf
+sc-pdf-demo pdflite.pdf
 sc-mupdf-write mupdf.pdf
 sc-pdf-demo --size A3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
 ```

@@ -5,7 +5,7 @@ Headers: `<canvas.h>`, `<drawing.h>`, `<font.h>`, `<text.h>`, `<paint.h>`, `<pag
 `sc::sc-graphics-shared` · Packages: `simply-cpp-graphics`, `simply-cpp-graphics-dev`
 
 The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) and
-[sc-pdf](Reference-sc-pdf) (`sc::pdf`, PDFHummus) implement. Shapes are sc-core's
+[sc-pdf](Reference-sc-pdf) (`sc::pdf`, sc-pdflite) implement. Shapes are sc-core's
 [geometry](Geometry) and colours `sc::color`. For a task-oriented introduction, see the
 [Graphics guide](Graphics).
 

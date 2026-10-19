@@ -1,10 +1,10 @@
 # PDF
 
 `sc-pdf` writes PDF files: pages of text in any installed font, lines, rectangles (rounded if
-you like), JPEG/PNG/TIFF images, SVG drawings as vector graphics, and links. It's built on
-[PDFHummus](https://github.com/galkahana/PDF-Writer), which stays hidden behind `sc::pdf`: you
-work in points from the top-left corner of the page, with sc-core's `sc::rect`, `sc::point` and
-`sc::color`.
+you like), JPEG and PNG images, SVG drawings as vector graphics, and links. It's built on
+[sc-pdflite](PDF-Lite), simply-cpp's own PDF writer (strict PDF 1.7; since sc-pdf 4.0.0, before
+that PDFHummus), which stays hidden behind `sc::pdf`: you work in points from the top-left
+corner of the page, with sc-core's `sc::rect`, `sc::point` and `sc::color`.
 
 > **Apache-2.0**, so it can go into programs under any licence. [sc-mupdf](MuPDF) writes PDFs
 > with the same calls on MuPDF and can also read, search and render them, but it's **AGPL-3.0**,
@@ -35,10 +35,10 @@ sudo apt install simply-cpp-pdf-dev   # headers and CMake files
 sudo apt install simply-cpp-pdf       # runtime library and sc-pdf-demo only
 ```
 
-PDFHummus isn't in Ubuntu or Homebrew, so the suite packages it as `simply-cpp-pdfhummus`
-(apt, and the `roelofrossouw/sc` Homebrew tap); the packages above pull it in. There is no
-Homebrew formula for sc-pdf itself yet; on macOS, build it from source with CMake, which installs
-`simply-cpp-pdfhummus` and `fontconfig` through Homebrew (libxml2, for SVG, is the macOS SDK's) when they're missing.
+The packages above pull in `simply-cpp-pdflite`, which writes the file with zlib, FreeType
+(fonts, as subsets) and OpenSSL (passwords); fontconfig finds the fonts. No PDFHummus is needed
+any more. There is no Homebrew formula for sc-pdf itself yet; on macOS, build it from source with
+CMake (libxml2, for SVG, is the macOS SDK's).
 
 ```cmake
 find_package(sc-pdf CONFIG REQUIRED)
@@ -187,7 +187,7 @@ Code written against `sc::canvas &` draws on a PDF page or an image alike.
 ## Images and SVG
 
 ```cpp
-pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG, PNG or TIFF, fitted
+pdf.draw_image("logo.png", {400, 40, 150, 60});                // JPEG or PNG, fitted
 pdf.draw(sc::bitmap::load("photo.jpg"), {400, 120, 150, 100});  // PNG or JPEG, stretched to the box
 pdf.draw(sc::drawing::from_svg(svg_text), sc::rect{50, 230, 100, 100});      // SVG text; sc::drawing::load_svg(file) reads a file
 ```
@@ -232,7 +232,8 @@ sc::pdf locked{"statement.pdf", sc::page_size::A4, sc::orientation::portrait,
                {.user_password = "open", .owner_password = "admin", .print = true, .copy = false}};
 ```
 
-The file is encrypted (128-bit RC4, as PDF 1.4 has it): the user password opens it with the rights
+The file is encrypted with AES-256 (as PDF 2.0 and Adobe's extension level 8 have it; since
+4.0.0, before that 128-bit RC4): the user password opens it with the rights
 given (printing by default; copying and editing not), the owner password with all of them.
 
 ## Finishing the file and errors

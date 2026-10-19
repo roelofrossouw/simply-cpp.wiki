@@ -2,9 +2,9 @@
 
 Headers: `<pdflite.h>` (all of them), or each part's own: `<pdflite/object.h>`, `<pdflite/file.h>`,
 `<pdflite/content.h>`, `<pdflite/document.h>`, `<pdflite/resource.h>`, `<pdflite/image.h>`,
-`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>` · Namespace: `sc::pdflite` · CMake:
+`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>`, `<pdflite/font.h>`, `<pdflite/encryption.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
-Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` · Licence: Apache-2.0
+Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL) · Licence: Apache-2.0
 
 For a task-oriented introduction, see [PDF lite](PDF-Lite). Positions are sc-graphics'
 canvas's: from the page's top-left corner, y down, as [`sc::distance`](Reference-sc-core#distanceh)
@@ -18,6 +18,8 @@ written in PDF's own coordinates (y up from the bottom). Section numbers are ISO
 - [content.h](#contenth)
 - [document.h](#documenth)
 - [Pictures: image.h, jpeg.h, png.h, svg.h](#pictures)
+- [font.h](#fonth)
+- [encryption.h](#encryptionh)
 
 ---
 
@@ -65,7 +67,7 @@ break PDF's rules, `std::invalid_argument` for a bad value.
 | `transform(a, b, c, d, e, f)` | `cm`, as `x' = a x + c y + e`, `y' = b x + d y + f` in these coordinates (y down); `e` and `f` are distances |
 | `line_width(w)` | `w` |
 | `fill_colour(r, g, b)`, `stroke_colour(r, g, b)` | `rg`, `RG`, each 0 to 1 |
-| `state(resource)` | `gs` |
+| `state(resource)` | `gs`, a graphics state's resource name (`GS1`, from `document::graphics_state()`) |
 | `move(x, y)`, `line(x, y)`, `curve(x1, y1, x2, y2, x3, y3)`, `close_path()` | `m`, `l`, `c`, `h` |
 | `rectangle(left, top, width, height)` | `re`, from its top-left corner |
 | `fill(even_odd = false)`, `stroke()`, `fill_and_stroke(even_odd = false)`, `end_path()` | `f`/`f*`, `S`, `B`/`B*`, `n` |
@@ -73,15 +75,15 @@ break PDF's rules, `std::invalid_argument` for a bad value.
 | `begin_text()`, `end_text()` | `BT`, `ET` |
 | `font(resource, size)` | `Tf` |
 | `text_position(x, y)` | `Tm`: the baseline starts at (x, y), wherever the text before it ended |
-| `show(bytes)` | `Tj`, bytes in the font's encoding (WinAnsiEncoding for the built-in fonts) |
+| `show(bytes)` | `Tj`, bytes in the font's encoding (WinAnsiEncoding for the built-in fonts, `font::encode()` for an embedded one) |
 | `draw(resource, const sc::transform &placement)`, `draw(resource, const sc::rect &where)` | `Do`: a picture's unit square (top-left (0, 0), bottom-right (1, 1)) through `placement`, or filling `where`; inside `q ... Q` |
 | `const std::string &text() const` | What's been written. |
 | `bool complete() const` | No open `q`, text object or path. |
 
 ## document.h
 
-Pages, each of its own size, with their content, built-in fonts, links, bookmarks and the document's
-information. Starts with one page, the current one; not copyable.
+Pages, each of its own size, with their content, fonts, transparency, links, bookmarks and the document's
+information, and passwords. Starts with one page, the current one; not copyable.
 
 | Member | |
 |---|---|
@@ -94,11 +96,14 @@ information. Starts with one page, the current one; not copyable.
 | `std::string image(const pdflite::image &picture)` | The resource name (`Im1`, `Fm1`) of a JPEG, PNG or SVG on the current page, written into the file once however often it's drawn (copies count as the same). Draw it with `content::draw()`. |
 | `content &page_content()` | The current page's content. |
 | `std::string standard_font(sc::standard_font::face which)` | The resource name (`F1`) of a built-in font on the current page, by sc-graphics' [`sc::standard_font::face`](Reference-sc-graphics#standard_fonth) (`helvetica_bold`, `times_roman`, ...; since 3.0.0, so a typo doesn't compile). Its metrics: `sc::standard_font{which}`. |
+| `std::string font(const pdflite::font &embedded)` | The resource name (`F2`) of an embedded font on the current page; put its text into glyphs with `embedded.encode()` for `content::show()`. Written by `close()`, once, as a subset of every glyph used. Since 4.1.0. |
+| `std::string graphics_state(double fill_alpha, double stroke_alpha = 1)` | The resource name (`GS1`) of a graphics state (8.4.5, an ExtGState) painting fills and text at `fill_alpha` and strokes at `stroke_alpha` (0 transparent to 1 opaque), on the current page; set it with `content::state()`, inside `q ... Q`. Throws `std::invalid_argument` for an alpha outside 0 to 1. Since 4.1.0. |
 | `static std::optional<std::string> win_ansi(std::string_view utf8)` | The text in WinAnsiEncoding; `nullopt` when a character isn't in it. |
 | `void link(const sc::rect &where, std::string_view url)` | A link on the current page to a URI (12.6.4.7), written in 7-bit ASCII with other bytes, spaces and control characters percent-encoded. Throws `std::invalid_argument` for an empty URI or an area that isn't finite. |
 | `void link(const sc::rect &where, std::size_t page, sc::distance top = 0)` | A link to a page, shown from `top` (from the page's top) down (an `/XYZ` destination); the page is checked by `close()`. |
 | `void bookmark(std::string_view title, std::size_t page, sc::distance top = 0, int level = 0)` | A bookmark in the outline (12.3.3): level 0 outermost, each deeper level under the bookmark before it; closed; the file opens with the outline showing. |
 | `void info(key, value)` | An entry of the information dictionary, UTF-8 (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer` or your own). `CreationDate` and `ModDate` are set by `close()`, and `Producer` when it isn't given. |
+| `void protect(const protection &settings)` | Encrypts the file as `close()` writes it ([encryption.h](#encryptionh): AES-256), any time before then: `pdf.protect({"open sesame", "admin"})`, or `pdf.protect({"", "admin", allowed})` for a file anyone may open with only those rights. Throws `std::invalid_argument` without a password. Since 4.1.0. |
 | `void close()` | Checks every page's content, link and bookmark (`std::logic_error`, `std::out_of_range`) before writing anything, then finishes the file. Again: nothing. The destructor closes it too, reporting a failure on `std::cerr`. |
 | `bool closed() const` | |
 
@@ -113,3 +118,39 @@ from `resource` (`resource.h`): what a page uses by name, written once.
 | `jpeg` (`jpeg.h`) | `jpeg::load(path)`, `jpeg{bytes}`: written as it is (DCTDecode). Grey, RGB or CMYK (Adobe's inverted CMYK corrected), baseline or progressive; lossless, arithmetic-coded or 12-bit ones throw `std::invalid_argument`. `components()`. |
 | `png` (`png.h`) | `png::load(path)`, `png{bytes}`: checked as it's made (signature, every chunk's CRC, their order, IHDR). Without transparency and not interlaced it's copied as it is (FlateDecode with PNG's predictors); otherwise decoded with zlib, Adam7 undone, transparency (alpha, palette alphas, a key colour) as a soft mask. `bit_depth()`, `colour_type()`, `interlaced()`, `transparent()`, `copied()`. |
 | `svg` (`svg.h`) | `svg::load(path)`, `svg::parse(text)`, `svg{sc::drawing}`: read by sc-graphics and written as a form XObject (vectors): strokes, fills (nonzero, even-odd), clips, transparency, text in the built-in fonts, and the PNGs and JPEGs in it. `drawing()`. |
+
+## font.h
+
+`font` is a font embedded in the document (9.7, 9.9), read by FreeType and written as a Type0
+font (Identity-H, two bytes a glyph) over a CIDFontType2 whose TrueType program holds just the
+glyphs used: a variable font's at the instance asked for, composite glyphs flattened, a CFF
+font's curves made quadratic, no hinting. A ToUnicode map lets readers copy and search the text;
+widths are the font's own. No kerning or ligatures. Copies share the font and its glyphs, and the
+document writes it once. A `resource` (prefix `F`). Since 4.1.0.
+
+| Member | |
+|---|---|
+| `static font load(const std::filesystem::path &file, long index = 0)` | A font file, and the face in it (a collection's or a variable font's named instance, numbered as FreeType and fontconfig number them). Throws `std::runtime_error` when FreeType can't read it. |
+| `explicit font(const sc::font &spec)` | The installed font closest to `spec`, as fontconfig finds it (sc-graphics' `sc::font::face()`): `sc::pdflite::font{sc::font{"sans-serif", 12, 700}}`. Throws `std::runtime_error` when there's none. |
+| `const std::string &name() const` | Its PostScript name (`DejaVuSans-Bold`). |
+| `std::string encode(std::string_view utf8) const` | The bytes `content::show()` writes for the text: each character's glyph, two bytes, recorded for the subset. A character without a glyph is drawn as `.notdef` (usually a box). Throws `std::invalid_argument` on malformed UTF-8. |
+| `bool covers(std::string_view utf8) const` | Whether it has a glyph for every character. |
+| `sc::distance width(std::string_view utf8, sc::distance size) const` | How far the text advances at `size`. |
+| `sc::distance ascender(sc::distance size) const`, `descender(size)` | The font's vertical metrics at `size`; the descender is positive, below the baseline. |
+| `sc::distance cap_height(sc::distance size) const`, `x_height(size)` | OS/2's, or else how high an H and an x rise. |
+
+## encryption.h
+
+The standard security handler, revision 6 (ISO 32000-2, 7.6): AES-256, with OpenSSL's libcrypto
+doing the cryptography. In a PDF 1.7 file it's written with Adobe's extension level 8. Every string
+and stream is encrypted with AES-256-CBC, a fresh random IV before each. Since 4.1.0.
+
+| Declaration | |
+|---|---|
+| `struct permissions` | What a reader without the owner's password may do (table 22): `print = true`, `print_high_quality = true`, `copy = false`, `modify = false`, `annotate = false`, `fill_forms = false`, `assemble = false`. Extracting text for accessibility is always allowed. `std::int32_t bits() const`: as `/P` has them. |
+| `struct protection` | `user_password` (opens the file; empty: anyone opens it, the permissions applying), `owner_password` (every right; empty: the user password), `permissions`. Passwords are UTF-8, at most 127 bytes (longer ones are cut, as the standard does), not SASLprep-normalised: ASCII letters and digits are the safest to type in any reader. |
+| `explicit encryption(const protection &settings)` | A random 256-bit file key, wrapped for each password, and the `/Encrypt` dictionary (`/V 5 /R 6`, AESV3). Throws `std::invalid_argument` when neither password is given, `std::runtime_error` when OpenSSL fails. `document::protect()` makes one. |
+| `const dictionary &dictionary() const` | The `/Encrypt` dictionary (written unencrypted). |
+| `std::string encrypt(std::string_view data) const` | A random IV, then AES-256-CBC with PKCS#7 padding (7.6.3). |
+| `static std::optional<std::string> key_for(const dictionary &encrypt, std::string_view password)` | Opening a file: the file key a password unlocks (user or owner), or `nullopt` for a wrong one. Throws `std::invalid_argument` for a dictionary that isn't revision 6. |
+| `static std::string decrypt(std::string_view key, std::string_view data)` | Data `encrypt()` made, decrypted; throws `std::invalid_argument` when it isn't. |
