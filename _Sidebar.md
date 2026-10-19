@@ -1,5 +1,7 @@
 **[Home](Home)**
 
+**[Why simply-cpp](Why-simply-cpp)**
+
 **[Getting started](Getting-Started)**
 
 **[Programs](Programs)**

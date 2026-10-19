@@ -23,6 +23,8 @@ int main(int argc, char *argv[]) {
 
 ## Start here
 
+- [Why simply-cpp](Why-simply-cpp): a small footprint, fast, modern C++20, one way of doing
+  things, Apache-2.0 throughout, and easy to deploy.
 - [Getting started](Getting-Started): install the packages and build your first program.
 - [Programs](Programs): ready-to-use tools, no C++ needed: **html2pdf** (HTML to PDF), the
   **sc PHP extension** (`SC\Html2Pdf` in PHP), svg2img and a PostgreSQL extension.
