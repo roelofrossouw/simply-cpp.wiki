@@ -27,6 +27,7 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [wait_until_running()](#wait_until_running)
   - [api_info()](#api_info)
   - [documentation()](#documentation)
+  - [log_level()](#log_level)
   - [show_usage(), usage(), usage_metrics(), reset_usage()](#show_usage-usage-usage_metrics-reset_usage)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
 - [GET /usage](#get-usage)
@@ -387,6 +388,17 @@ void documentation(bool served);
 
 Whether [`run()`](#run) adds the documentation's routes (it does by default). `false` leaves
 them out, and the 404s are then oatpp's plain ones. Call it before `run()`. Since 1.2.0.
+
+### log_level()
+
+```cpp
+static void log_level(sc::log_level level);
+```
+
+What oatpp writes to stderr, for every server in the process (since 1.3.2): `warning` (the default)
+its errors and warnings, `error` only errors, `info` also its info messages, `debug` also its debug
+and verbose ones. `sc::log_level` is sc-core's (`log_level.h`, syslog's levels). May be called before
+or while a server runs.
 
 ### show_usage(), usage(), usage_metrics(), reset_usage()
 

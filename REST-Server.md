@@ -24,6 +24,7 @@ Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-
 - [Running on a thread: wait_until_running and stop](#running-on-a-thread-wait_until_running-and-stop)
 - [Documentation of the API](#documentation-of-the-api)
 - [Usage figures](#usage-figures)
+- [Logging](#logging)
 - [The demo](#the-demo)
 - [Limits](#limits)
 
@@ -462,6 +463,14 @@ program's own; the figures are still kept, for `server.usage()` (JSON) and `serv
 to zero. A request is counted when it is answered, so a request to `/usage` shows in the next one.
 With `documentation(false)` there is no catch-all route, so paths no route has get oatpp's plain 404
 and aren't counted.
+
+## Logging
+
+oatpp, underneath, writes its errors and warnings to stderr; since 1.3.2 not its info and debug
+messages, which it shows by default (such as `assignThreadToCpu ... error code - 22` in a container
+that doesn't let it pin threads). `sc::rest_server::log_level(sc::log_level::debug)` brings them back,
+for every server in the process; `sc::log_level::error` keeps only errors. It can be called before or
+while a server runs.
 
 ## The demo
 
