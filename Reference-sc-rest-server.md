@@ -470,7 +470,7 @@ the same method and path is kept instead.
 |---|---|
 | `GET /` | `text/plain`: the title, version and description, then each route's method, path and description, `(needs a bearer token)` after the bearer routes |
 | `GET /openapi.json` | `application/json`: an OpenAPI 3.0.3 document of the same routes, bearer routes with a `bearer` (HTTP, JWT) security scheme |
-| `GET /docs`, `GET /swagger` | `text/html`: Swagger UI (from unpkg's `swagger-ui-dist`) on `/openapi.json` |
+| `GET /docs` | `text/html`: Swagger UI (from unpkg's `swagger-ui-dist`) on `/openapi.json` |
 | any other GET or POST path | 404, `text/plain`: the list of `GET /` |
 
 ## Built-in error responses
