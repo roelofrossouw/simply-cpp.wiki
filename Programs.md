@@ -29,6 +29,21 @@ Headers and footers can show `#Page#`, `#ToPage#` and `#section#`; `<section>` i
 starts a page and a table of contents entry. See [HTML to PDF](HTML-to-PDF) for what the HTML can
 do.
 
+## yolo
+
+```bash
+yolo photo.jpg                       # its detections, as JSON
+yolo dashcam.mp4 --full              # a video's summary: each kind of object's frames and best moment
+yolo /vms_files/today --recursive    # every image and video in a folder, by file name
+yolo photo.jpg -m medium -c 50       # the medium model, only detections at least 50% sure
+```
+
+Finds objects with YOLO ([AI](AI)) and prints only JSON. One file gives a clean list of
+detections, `[centre x %, centre y %, width %, height %, confidence %, type]` (COCO types:
+0 person, 2 car, ...); a folder gives an object of them by file name. A video is looked at a
+frame a second (`--every`) and gives each kind of object's surest detection, or with `--full` a
+summary. `--model` is `nano` (the default) or `medium`; `--gpu` picks the GPU. In the `yolo` package.
+
 ## The sc PHP extension
 
 ```php
