@@ -64,11 +64,11 @@ class onnx;   // <onnx.h>
 A loaded ONNX Runtime session for one model.
 
 ```cpp
-explicit onnx(const std::string &model, bool use_metal = true);
+explicit onnx(const std::string &model, bool use_metal = true, int gpu = 0);
 ```
 Loads `model` (see [Finding models](#finding-models)). Execution provider:
-- On Apple platforms, with `use_metal` true the CoreML execution provider is added.
-- Elsewhere `use_metal` is ignored. The CUDA execution provider is added when ONNX Runtime offers it and `libcublasLt` can be loaded; otherwise a note is written to stderr and the default (CPU) provider is used, with 4 intra-op threads.
+- On Apple platforms, with `use_metal` true the CoreML execution provider is added; `gpu` is ignored.
+- Elsewhere `use_metal` is ignored. The CUDA execution provider is added, on CUDA device `gpu` (since 2.2.0), when ONNX Runtime offers it and `libcublasLt` can be loaded; otherwise a note is written to stderr and the default (CPU) provider is used, with 4 intra-op threads. With CUDA, a `gpu` below 0 or not below `gpus()` throws `std::invalid_argument`.
 
 Graph optimisation is set to the highest level. Throws `std::runtime_error` if the model isn't found; ONNX Runtime errors (an invalid model, a provider failing) propagate as `Ort::Exception`.
 
@@ -89,6 +89,11 @@ std::vector<output> process_images(const std::vector<image> &images, double scal
 Runs one inference for a batch of images (defaults as for `process_image`). Each image is blobbed as above and copied into a zero-padded `[batch, 3, height, width]` tensor, where height and width are the model's fixed dimensions or else the largest among the images; images are meant to be equally tall. Returns an empty vector for an empty batch.
 
 Throws `std::runtime_error` unless the model has exactly one `[N, 3, H, W]` input; `std::invalid_argument` if the model has a fixed batch size different from the number of images, an image is empty, an image's height differs from a fixed model height, or its width exceeds a fixed model width.
+
+```cpp
+[[nodiscard]] static int gpus();
+```
+Since 2.2.0: the CUDA devices models can run on, counted through the NVIDIA driver (`libcuda`, loaded when asked); 0 without CUDA, and always on Apple platforms.
 
 ```cpp
 [[nodiscard]] int yolo26_size() const;
@@ -157,9 +162,9 @@ class yolo;   // <yolo.h>
 Object detection with a YOLO26-compatible model (one `[1, N, 6]` output of left, top, right, bottom, confidence and class).
 
 ```cpp
-yolo(const std::string &model);
+explicit yolo(const std::string &model, int gpu = 0);
 ```
-Loads the model (see [Finding models](#finding-models)). Throws `std::runtime_error` if it isn't found or its output isn't YOLO26-compatible ("Model is not yolo26 compatible").
+Loads the model (see [Finding models](#finding-models)), on CUDA device `gpu` where there is CUDA (since 2.2.0; see `onnx`). Throws `std::runtime_error` if it isn't found or its output isn't YOLO26-compatible ("Model is not yolo26 compatible").
 
 ```cpp
 ~yolo();
@@ -282,10 +287,10 @@ class facedetector;   // <facedetector.h>
 Detects faces and extracts an embedding for each, using `det_10g.onnx` (detection with five landmarks) and `w600k_r50.onnx` (512-value features) from the models package.
 
 ```cpp
-facedetector();
+explicit facedetector(int gpu = 0);
 ~facedetector();
 ```
-Loads both models. Throws `std::runtime_error` if either isn't found.
+Loads both models, on CUDA device `gpu` where there is CUDA (since 2.2.0; see `onnx`). Throws `std::runtime_error` if either isn't found.
 
 ```cpp
 void set_threshold(double threshold);

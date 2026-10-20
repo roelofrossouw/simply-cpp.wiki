@@ -264,6 +264,13 @@ Model names are looked up as given, then with `.onnx` added, then in the models 
 ## GPU and CPU
 
 - **Linux**: the apt ONNX Runtime package is the GPU/CUDA build. sc-ai uses CUDA when ONNX Runtime offers the CUDA execution provider and the CUDA libraries (`libcublasLt`) can be loaded; otherwise it prints a note to stderr and runs on the CPU (4 threads per model). A matching NVIDIA driver and CUDA setup must already be installed; the note suggests a CUDA 13 toolkit.
+- **Several GPUs** (since 2.2.0): a model runs on one CUDA device, 0 unless you choose another. `sc::onnx`, `sc::yolo` and `sc::facedetector` take the GPU to use; `sc::onnx::gpus()` says how many there are (0 without CUDA, and on macOS). A GPU that isn't there throws `std::invalid_argument`. To use them all, give each thread its own models on a GPU of its own, in turn:
+
+  ```cpp
+  const int gpus = std::max(1, sc::onnx::gpus());
+  sc::yolo objects{"yolo26n", thread_number % gpus};
+  sc::facedetector faces{thread_number % gpus};
+  ```
 - **macOS**: `sc::onnx` adds the CoreML execution provider by default (`use_metal = true`). sc-ai uses it for YOLO, face detection and OCR text detection, and not for OCR recognition and the orientation classifiers, where CoreML would recompile for every new input size. On macOS face detection runs at a fixed 640 x 640; elsewhere it picks a size from a small set to suit the image.
 - Debug builds print model loading details and shapes to stderr.
 
