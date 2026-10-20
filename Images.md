@@ -179,6 +179,27 @@ const auto back = sc::image::from_blob(input.blob(), input.size().width(), input
 const auto map = sc::image::from_blob(probabilities, width, height, 1);
 ```
 
+## Reading video
+
+`sc::video` (`<video.h>`, since sc-image 5.2.0) reads a video file a frame at a time; each frame is
+an `sc::image`, so everything on this page works on it, and so does [sc-ai](AI):
+
+```cpp
+#include <video.h>
+
+sc::video clip{"dashcam.mp4"};          // MP4, MOV, MKV, AVI, ... (OpenCV's videoio, FFmpeg)
+clip.size();                            // [704,576]
+clip.fps();                             // 15.07
+clip.duration();                        // 15000ms
+while (const auto frame = clip.next(std::chrono::seconds(1))) {   // a frame a second; next() for every one
+    // frame->picture is an sc::image, frame->number its number, frame->time its time from the start
+    frame->picture.save("frame-" + std::to_string(frame->number) + ".jpg");
+}
+```
+
+`next(every)` takes the frame nearest each time `every` apart, so they don't drift when the frame
+rate doesn't divide it, and skips the frames between without decoding them.
+
 ## Rendering SVG
 
 ```cpp

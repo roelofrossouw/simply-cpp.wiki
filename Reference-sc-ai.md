@@ -177,6 +177,13 @@ void detect(const image &input) const;
 Runs detection, replacing the previous results. When the model has a fixed input size, a copy of the image is letterboxed to it first. Loading a file that can't be opened throws `std::runtime_error`.
 
 ```cpp
+enum class detail { best, full };
+[[nodiscard]] nlohmann::ordered_json detect(video &clip, std::chrono::milliseconds every = std::chrono::seconds(1),
+                                            detail amount = detail::best) const;
+```
+Runs over an [`sc::video`](Reference-sc-image#scvideo) a frame every `every` (`video::next(every)`). Since sc-ai 2.1.0. `detail::best` gives what `to_json()` gives for an image: each kind of object's surest detection in the whole video, most certain first (an empty array when nothing passed). `detail::full` gives a summary instead: `{"frames": n, "every": ms, "objects": {"<name>": {"count": frames it was in, "confidence": highest %, "frame": n, "time": ms, "detections": [that frame's detections, of every kind]}, ...}}`, most certain first (`{}` objects when nothing passed). Afterwards `to_json()` and `annotated()` are the last frame's.
+
+```cpp
 nlohmann::ordered_json to_json() const;
 operator nlohmann::ordered_json() const;
 ```

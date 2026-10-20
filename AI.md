@@ -68,6 +68,34 @@ Positions and sizes are percentages of the image's width and height, so they don
 
 The constructor throws `std::runtime_error` if the model file isn't found or isn't YOLO26-compatible.
 
+Two COCO detectors come with the models package: `yolo26n`, the nano model (quick: about 11 ms a
+picture on an Apple M-series CPU), and `yolo26m`, the medium one (since simply-cpp-models
+2026.10.20; about 2.5 times as long, but much surer, and it finds what the nano model misses, such
+as the driver in close-up dashcam footage). Both report up to 10 objects a picture.
+
+### Videos
+
+`yolo.detect(video, every)` (since sc-ai 2.1.0) runs over a [video](Images#reading-video) a frame
+every so often and gives what `to_json()` gives for a photo, so a video reads the same: each kind of
+object's surest detection in the whole video, most certain first. With
+`sc::yolo::detail::full` it sums up instead: for each kind, how many frames it was in, how sure it
+was at most, and that frame's number, time (ms) and detections.
+
+```cpp
+#include <video.h>
+#include <yolo.h>
+
+sc::yolo yolo{"yolo26m"};
+sc::video clip{"dashcam.mp4"};
+std::cout << yolo.detect(clip, std::chrono::seconds(1)) << '\n';
+// [[38.14,56.46,75.2,84.97,93.6,0],[37.64,73.66,11.68,7.25,68.8,67]]   a person, a cell phone
+
+sc::video again{"dashcam.mp4"};
+std::cout << yolo.detect(again, std::chrono::seconds(1), sc::yolo::detail::full).dump(2) << '\n';
+// {"frames": 15, "every": 1000, "objects": {"person": {"count": 15, "confidence": 93.6,
+//   "frame": 45, "time": 2987, "detections": [...]}, "cell phone": {...}}}
+```
+
 ## Faces
 
 `sc::facedetector` finds faces, aligns each to 112 x 112 pixels from its five landmarks, and extracts a 512-value embedding. It uses `det_10g.onnx` and `w600k_r50.onnx` from the models package.
@@ -245,7 +273,7 @@ Model names are looked up as given, then with `.onnx` added, then in the models 
 
 | Model | Used by |
 |---|---|
-| `yolo26n.onnx` | `sc::yolo` (your choice of model; the demo uses this one) |
+| `yolo26n.onnx`, `yolo26m.onnx` | `sc::yolo`: COCO objects, nano (quick; the demo's default) and medium (surer; since 2026.10.20) |
 | `det_10g.onnx`, `w600k_r50.onnx` | `sc::facedetector`: face detection and face embeddings |
 | `paddle_det_monkt_5.onnx` | `sc::ocr`, `sc::ocr_detector`: text detection (default) |
 | `paddle_rec_monkt_latin.onnx` + `.txt` | `sc::ocr`, `sc::ocr_recognizer`: text recognition and its dictionary (default) |
@@ -260,12 +288,14 @@ Installed with the runtime package (`simply-cpp-ai`). They are demonstrations, n
 
 | Program | Shows |
 |---|---|
-| `sc-ai-demo [photo]` | YOLO object detection: lists each object with its confidence, centre and size. Without a photo it uses a rendered landscape with no objects, which still shows the model, ONNX Runtime and sc-image loading and running |
+| `sc-ai-demo [photo]` | YOLO object detection: lists each object with its confidence, centre and size. `--video FILE` does a video, a frame a second (`--every SECONDS`, 0 for every frame), `--model yolo26m` uses the medium model, `--threshold PERCENT` sets the cut-off, and `--json` prints only JSON (`-f`/`--full` for a video's summary). Without a photo or video it uses a rendered landscape with no objects, which still shows the model, ONNX Runtime and sc-image loading and running |
 | `sc-ai-ocr [image]` | reading text with `sc::ocr`: each line with its confidence and position, then all the text. Without an image it renders a few lines of text and reads them |
 | `sc-ai-identity [photo]` | checking identity numbers (`valid_id_number`, `id_date_of_birth`, `id_sex`) with made-up numbers, and reading an ID card, ID book or passport photo when given one |
 
 ```bash
 sc-ai-demo street.jpg
+sc-ai-demo --video dashcam.mp4 --model yolo26m
+sc-ai-demo --video dashcam.mp4 --model yolo26m --json
 ```
 
 ```

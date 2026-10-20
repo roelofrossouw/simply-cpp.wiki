@@ -21,14 +21,16 @@ CMake: `find_package(sc-image CONFIG REQUIRED)`, target `sc::sc-image` (static) 
   - [Letterboxing and stride alignment](#letterboxing-and-stride-alignment)
   - [DNN blobs](#dnn-blobs)
   - [Warping](#warping)
+- [sc::video](#scvideo)
 - [sc::svg2png](#scsvg2png)
 
 ## Headers
 
 | Header | Contains |
 |---|---|
-| `<image.h>` | includes both headers below |
+| `<image.h>` | includes the headers below |
 | `<opencv.h>` | `sc::image` |
+| `<video.h>` | `sc::video` (since 5.2.0) |
 | `<svg2png.h>` | `sc::svg2png` |
 
 ## sc::image
@@ -294,6 +296,40 @@ image warp(const std::array<point, 5> &map_from, const std::array<point, 5> &map
            size_i tosize = {112, 112}) const;
 ```
 Returns a copy warped by the similarity transform (rotation, uniform scale, translation; estimated robustly from the five point pairs) that maps `map_from` onto `map_to`, with output size `tosize`. Used by sc-ai to align faces from their five landmarks.
+
+## sc::video
+
+```cpp
+class video;   // <video.h>
+struct video::frame { sc::image picture; std::size_t number; std::chrono::milliseconds time; };
+```
+
+A video file read a frame at a time through OpenCV's videoio (FFmpeg on Ubuntu and Homebrew: MP4, MOV, MKV, AVI and the rest). Each frame is an `sc::image`, three-channel BGR like a loaded photo, with its number (from 0) and its time from the start. Since sc-image 5.2.0. Move-only.
+
+```cpp
+explicit video(const std::filesystem::path &file);
+```
+Opens the file. Throws `std::runtime_error` when it doesn't exist or can't be read as a video.
+
+```cpp
+[[nodiscard]] size_i size() const;
+[[nodiscard]] double fps() const;
+[[nodiscard]] std::size_t frame_count() const;
+[[nodiscard]] std::chrono::milliseconds duration() const;
+```
+The frames' size in pixels, and the frame rate, frame count and length as the file declares them (0 when it doesn't; some containers only estimate the count).
+
+```cpp
+[[nodiscard]] std::optional<frame> next();
+[[nodiscard]] std::optional<frame> next(std::chrono::milliseconds every);
+```
+The next frame, or nothing at the end. With `every`, a frame every so often: the first frame, then the one nearest each time `every` after it (within half a frame), so a frame rate that doesn't divide `every` doesn't make them drift. The frames between are skipped without being decoded. A frame's time is its number over the frame rate.
+
+```cpp
+sc::video clip{"dashcam.mp4"};
+while (const auto frame = clip.next(std::chrono::seconds(1)))   // a frame a second
+    frame->picture.save("at-" + std::to_string(frame->time.count()) + "ms.jpg");
+```
 
 ## sc::svg2png
 
