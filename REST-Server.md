@@ -24,6 +24,7 @@ Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-
 - [Running on a thread: wait_until_running and stop](#running-on-a-thread-wait_until_running-and-stop)
 - [Documentation of the API](#documentation-of-the-api)
 - [Usage figures](#usage-figures)
+- [Behind a proxy](#behind-a-proxy)
 - [Logging](#logging)
 - [The demo](#the-demo)
 - [Limits](#limits)
@@ -489,6 +490,23 @@ program's own; the figures are still kept, for `server.usage()` (JSON) and `serv
 to zero. A request is counted when it is answered, so a request to `/usage` shows in the next one.
 With `documentation(false)` there is no catch-all route, so paths no route has get oatpp's plain 404
 and aren't counted.
+
+## Behind a proxy
+
+A proxy in front of the server (Apache or nginx for TLS) makes every request come from its own
+address. Since 1.5.0 the server believes the `X-Forwarded-For` header of the proxies it trusts, by
+default the local machine's (`127.0.0.1`, `::1`): `request.remote_address`, the usage figures' clients
+and a token's `source` are then the client the proxy served, the nearest address in the header that
+isn't a trusted proxy itself. `request.peer_address` keeps the connection's own address. A request
+from anywhere else keeps its address, so a client can't claim another by sending the header.
+
+```cpp
+server.trusted_proxies({"127.0.0.1", "10.0.100.5"}); // a proxy on another server too
+server.trusted_proxies({});                          // believe none
+```
+
+Apache's `ProxyPass` sends the header by default; nginx needs
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
 
 ## Logging
 

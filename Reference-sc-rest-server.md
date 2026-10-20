@@ -29,6 +29,7 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [documentation()](#documentation)
   - [log_level()](#log_level)
   - [Documented parameters: sc::rest_parameter](#documented-parameters-screst_parameter)
+  - [trusted_proxies()](#trusted_proxies)
   - [deprecated()](#deprecated)
   - [show_usage(), usage(), usage_metrics(), reset_usage()](#show_usage-usage-usage_metrics-reset_usage)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
@@ -69,6 +70,7 @@ What a handler receives for each request.
 | `query` | The query string as a JSON object of decoded strings (`%XX`, and `+` as a space): `{"one": "abc", "two": "5"}`. A name given more than once, or ending in `[]` (`tag[]=a`), is a list; a name without `=` is `""`; values are never converted to numbers. An empty object when there is no query string. |
 | `content_type` | The request's `Content-Type` header, or empty. |
 | `parameters` | The values of the route's `{name}` segments, `%XX` decoded, as a JSON object of strings; empty for a route without them. Since 1.3.0. |
+| `peer_address` | The connection's own address: the proxy's, when a trusted proxy forwarded the request (`remote_address` is then the client's). Since 1.5.0. |
 | `json` | The body as JSON when the `Content-Type` is JSON (`application/json`, or a `+json` type such as `application/problem+json`, with or without parameters), or when there is no `Content-Type` and the body is a JSON object or array. `null` for anything else, or when the body doesn't parse; `body` still holds the text. |
 
 ## content_type
@@ -425,6 +427,18 @@ description, example}`, the path's first (described or not), then the query's in
 list at `/` shows them under the route, `{name}  description` or `?name=  description`, with
 `(required)` after a required query parameter. They are documentation only: nothing checks them.
 Throws `std::invalid_argument` for a parameter without a name.
+
+### trusted_proxies()
+
+```cpp
+void trusted_proxies(std::vector<std::string> addresses);
+```
+
+The proxies, by IP address, whose `X-Forwarded-For` header is believed (since 1.5.0); by default
+`{"127.0.0.1", "::1"}`, `{}` believes none. For a request from one of them, `remote_address` is the
+nearest address in the header that isn't a trusted proxy (all of them trusted: the first), and
+`peer_address` the proxy's. Requests from other addresses keep theirs. Before `run()`; throws
+`std::logic_error` after.
 
 ### deprecated()
 
