@@ -137,7 +137,7 @@ read the record yourself. The record's priority and event IO ID are not exposed.
 The constructor never throws for bad input. Instead:
 
 - `IsValid()` is `true` when the length and CRC check passed, and `false` for frames shorter
-  than 12 bytes, a wrong data length (also written to `std::cerr`) or a CRC mismatch.
+  than 12 bytes, a wrong data length (also reported on `std::cerr`) or a CRC mismatch.
 - `Items()` is the number of records (or Codec 12 commands) in the frame, or 0 when the two
   counts in the frame disagree, the codec was not recognised, or the codec data could not be
   read to the end. A read error is written to `std::cerr`; it does not clear `IsValid()`, so
@@ -158,6 +158,14 @@ std::string acknowledgement(const Teltonika &message) {
     std::memcpy(reply.data(), &count, sizeof(count));
     return reply;
 }
+```
+
+The reports on `std::cerr` (a wrong data length, an unknown codec, a read error) are warnings: since
+sc-teltonika 3.1.0 they follow `sc::teltonika::log_level()`, written at `sc::log_level::warning`
+(the default) and above, so a server that sees many bad frames can keep them out of its log:
+
+```cpp
+sc::teltonika::log_level(sc::log_level::error);
 ```
 
 The device's initial IMEI handshake (and the reply to it) is not handled by the library; read

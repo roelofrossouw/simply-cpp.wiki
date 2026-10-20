@@ -29,6 +29,18 @@ For a task-oriented introduction, see the [Teltonika guide](Teltonika).
 
 ## Teltonika.h
 
+### log_level
+
+```cpp
+namespace sc::teltonika {
+    void log_level(sc::log_level level);   // since 3.1.0
+    [[nodiscard]] sc::log_level log_level();
+}
+```
+
+What `Teltonika` writes to `std::cerr` about frames it can't read (a wrong length, an unknown codec,
+a read past the end): warnings, written at `sc::log_level::warning` (the default) and above.
+
 ### avl_record, timepoint
 
 ```cpp

@@ -200,6 +200,10 @@ while (const auto frame = clip.next(std::chrono::seconds(1))) {   // a frame a s
 `next(every)` takes the frame nearest each time `every` apart, so they don't drift when the frame
 rate doesn't divide it, and skips the frames between without decoding them.
 
+Damaged files make libjpeg, OpenCV and FFmpeg write warnings to stderr ("Corrupt JPEG data",
+"moov atom not found"). `sc::image::log_level(sc::log_level::error)` keeps them quiet; set it before
+opening the first video.
+
 ## Rendering SVG
 
 ```cpp

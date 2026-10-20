@@ -297,6 +297,21 @@ image warp(const std::array<point, 5> &map_from, const std::array<point, 5> &map
 ```
 Returns a copy warped by the similarity transform (rotation, uniform scale, translation; estimated robustly from the five point pairs) that maps `map_from` onto `map_to`, with output size `tosize`. Used by sc-ai to align faces from their five landmarks.
 
+### Log level
+
+```cpp
+static void log_level(sc::log_level level);   // since 5.3.0
+[[nodiscard]] static sc::log_level log_level();
+```
+
+What reading images and videos writes to stderr, as `sc::log_level` (sc-core's `log_level.h`):
+warnings are written at `warning` (the default) and above. They are libjpeg's about damaged JPEGs
+("Corrupt JPEG data: premature end of data segment"; on Linux, where sc-image takes the place of
+libjpeg's `jpeg_std_error()` for this, OpenCV having no setting), OpenCV's own messages (since
+5.3.1), and below `warning` also FFmpeg's about videos it can't read ("moov atom not found",
+through OpenCV's `OPENCV_FFMPEG_LOGLEVEL`, read when the first video is opened: set the level
+before that).
+
 ## sc::video
 
 ```cpp
@@ -304,7 +319,7 @@ class video;   // <video.h>
 struct video::frame { sc::image picture; std::size_t number; std::chrono::milliseconds time; };
 ```
 
-A video file read a frame at a time through OpenCV's videoio (FFmpeg on Ubuntu and Homebrew: MP4, MOV, MKV, AVI and the rest). Each frame is an `sc::image`, three-channel BGR like a loaded photo, with its number (from 0) and its time from the start. Since sc-image 5.2.0. Move-only.
+A video file read a frame at a time through OpenCV's videoio: with FFmpeg alone where OpenCV has it (Ubuntu, Homebrew; since 5.3.1, so GStreamer isn't tried for a file FFmpeg can't read), MP4, MOV, MKV, AVI and the rest. Each frame is an `sc::image`, three-channel BGR like a loaded photo, with its number (from 0) and its time from the start. Since sc-image 5.2.0. Move-only.
 
 ```cpp
 explicit video(const std::filesystem::path &file);

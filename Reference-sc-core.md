@@ -29,6 +29,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [distance.h](#distanceh) - `sc::distance`, the units in `sc::dist`
   - [console.h](#consoleh) - `sc::console`, `SC_SHOW`, `SC_STEP`
   - [timer.h](#timerh) - `sc::timer`
+  - [log_level.h](#log_levelh) - `sc::log_level`, `sc::log_level_from`
 - Dates and times
   - [date.h](#dateh) - `sc::date`
   - [datetime.h](#datetimeh) - `sc::datetime`
@@ -321,6 +322,31 @@ sc::timer t;
 do_work();
 std::cout << "took " << t.millis() << " ms (" << t << ")\n";
 std::string(sc::timer::from_millis(90'000));   // "00:01:30.000000000"
+```
+
+---
+
+## log_level.h
+
+```cpp
+#include <log_level.h>   // since sc-core 1.18.0; header-only
+```
+
+```cpp
+enum class log_level : int { emergency, alert, critical, error, warning, notice, info, debug };
+constexpr log_level log_level_from(int level);
+```
+
+syslog's levels, for modules that write warnings to stderr: a message is written when its level is
+at or below the one set. Each module that has such messages keeps its own level
+(`sc::image::log_level()`, `sc::teltonika::log_level()`), because each carries its own copy of
+sc-core; they default to `warning`. `log_level_from(n)` turns a configuration file's number into
+one, taking numbers outside 0 to 7 as the nearest.
+
+```cpp
+const auto level = sc::log_level_from(config["log_level"].get<int>());   // 3: error
+sc::image::log_level(level);       // no "Corrupt JPEG data" warnings
+sc::teltonika::log_level(level);   // no "Invalid data length" for bad frames
 ```
 
 ---
