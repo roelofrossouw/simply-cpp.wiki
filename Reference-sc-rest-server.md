@@ -28,6 +28,8 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [api_info()](#api_info)
   - [documentation()](#documentation)
   - [log_level()](#log_level)
+  - [Documented parameters: sc::rest_parameter](#documented-parameters-screst_parameter)
+  - [deprecated()](#deprecated)
   - [show_usage(), usage(), usage_metrics(), reset_usage()](#show_usage-usage-usage_metrics-reset_usage)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
 - [GET /usage](#get-usage)
@@ -399,6 +401,41 @@ What oatpp writes to stderr, for every server in the process (since 1.3.2): `war
 its errors and warnings, `error` only errors, `info` also its info messages, `debug` also its debug
 and verbose ones. `sc::log_level` is sc-core's (`log_level.h`, syslog's levels). May be called before
 or while a server runs.
+
+### Documented parameters: sc::rest_parameter
+
+```cpp
+enum class rest_parameter_type { string, integer, number, boolean };
+
+struct rest_parameter {
+    std::string name;
+    std::string description;
+    bool required = false;                                   // path parameters always are
+    rest_parameter_type type = rest_parameter_type::string;
+    std::string example;                                     // shown, and filled in, by Swagger UI
+};
+
+void get(std::string path, rest_handler handler, std::string description, std::vector<rest_parameter> parameters);
+void post(...);  void bearer_get(...);  void bearer_post(...);   // the same arguments
+```
+
+Since 1.4.0. A parameter named like a `{segment}` of the path describes that path parameter; any
+other is a query parameter. In the OpenAPI document each is `{name, in, required, schema: {type},
+description, example}`, the path's first (described or not), then the query's in their order. The
+list at `/` shows them under the route, `{name}  description` or `?name=  description`, with
+`(required)` after a required query parameter. They are documentation only: nothing checks them.
+Throws `std::invalid_argument` for a parameter without a name.
+
+### deprecated()
+
+```cpp
+void deprecated(const std::string &method, const std::string &path, std::string replacement = {});
+```
+
+Marks a route already added as deprecated (since 1.4.0): its OpenAPI operation gets
+`"deprecated": true` and, with a replacement, the description `Deprecated: use <replacement>.`; the
+list at `/` adds `(deprecated: use <replacement>)`. The route still works. Before `run()`: throws
+`std::logic_error` after, and `std::invalid_argument` for a method and path no route has.
 
 ### show_usage(), usage(), usage_metrics(), reset_usage()
 

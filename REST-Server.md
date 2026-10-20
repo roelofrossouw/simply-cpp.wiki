@@ -431,6 +431,32 @@ GET  /hello          A greeting, as plain text
 ...
 ```
 
+Routes can document their parameters too (since 1.4.0), as a last argument, an `sc::rest_parameter`
+each: `{name, description, required, type, example}`. A name like one of the path's `{segments}`
+describes that path parameter; any other is a query parameter. Swagger UI shows a field for each,
+filled in with the example, and the list at `/` shows them under the route:
+
+```cpp
+server.get("/loci/{device}", loci, "A device's positions, newest first", {
+    {.name = "device", .description = "the VMS device", .example = "100000002955"},
+    {.name = "before", .description = "up to this time (default now)", .example = "202610011500"},
+    {.name = "limit", .description = "how many (10; at most 1000)", .type = sc::rest_parameter_type::integer, .example = "10"},
+});
+```
+
+The documentation only describes them: the handler still reads `request.parameters` and
+`request.query`, and checks what it gets.
+
+A route on its way out can be marked deprecated, once added (since 1.4.0). It keeps working,
+Swagger UI shows it struck through, and the list says what to use instead; `/usage` counts each
+route, so it shows when the old one is no longer used:
+
+```cpp
+server.get("/tel/gps/{device}", gps);
+server.bearer_get("/gps/{device}", gps);
+server.deprecated("GET", "/tel/gps/{device}", "GET /gps/{device}, with a bearer token");
+```
+
 A route of the program's own at `/`, `/openapi.json` or `/docs` is kept instead of the
 documentation's; `server.documentation(false)` (before `run()`) leaves all of it out, the 404s
 then plain.
