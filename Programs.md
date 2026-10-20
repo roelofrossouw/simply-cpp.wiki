@@ -11,6 +11,7 @@ curl -fsSL https://apt.roelof.co.za/setup.sh | sudo bash      # once, to add the
 |---|---|---|---|
 | **html2pdf** | Turns an HTML file into a PDF: headers and footers with page numbers, a table of contents, links and bookmarks, passwords, emoji | `sudo apt install html2pdf` | [HTML to PDF](HTML-to-PDF) |
 | **sc** (PHP extension) | `SC\Html2Pdf`, `SC\svg_to_png()` and base64 in PHP, for php-fpm, Apache and the command line | `sudo apt install simply-cpp-phplib` | [PHP](PHP) |
+| **yolo** | Finds objects in images, videos and folders of them with YOLO, as JSON | `sudo apt install yolo` | [AI](AI) |
 | **svg2img** | Renders an SVG as a PNG, JPEG, WebP, BMP or TIFF | `sudo apt install simply-cpp-image` | [Images](Images) |
 | **sc_pglib** (PostgreSQL extension) | base64 and Redis from SQL: `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
 
