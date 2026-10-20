@@ -25,7 +25,10 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [run()](#run)
   - [stop()](#stop)
   - [wait_until_running()](#wait_until_running)
+  - [api_info()](#api_info)
+  - [documentation()](#documentation)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
+- [HTTP endpoints of the documentation](#http-endpoints-of-the-documentation)
 - [Built-in error responses](#built-in-error-responses)
 
 ---
@@ -240,7 +243,12 @@ sc::rest_server other{sc::ip_endpoint::parse("0.0.0.0:9090")};
 ```cpp
 void get(std::string path, rest_handler handler);
 void post(std::string path, rest_handler handler);
+void get(std::string path, rest_handler handler, std::string description);  // since 1.2.0
+void post(std::string path, rest_handler handler, std::string description); // since 1.2.0
 ```
+
+The `description` is what the [documentation](#http-endpoints-of-the-documentation) says of
+the route.
 
 Registers an unauthenticated GET or POST route. The query string is not part of route
 matching. `request.claims` is `null` in these handlers.
@@ -254,6 +262,8 @@ Throws:
 ```cpp
 void bearer_get(std::string path, rest_handler handler);
 void bearer_post(std::string path, rest_handler handler);
+void bearer_get(std::string path, rest_handler handler, std::string description);  // since 1.2.0
+void bearer_post(std::string path, rest_handler handler, std::string description); // since 1.2.0
 ```
 
 Registers a GET or POST route that requires an `Authorization: Bearer <access_token>` header
@@ -356,6 +366,24 @@ server.stop();
 server_thread.join();
 ```
 
+### api_info()
+
+```cpp
+void api_info(std::string title, std::string version = {}, std::string description = {});
+```
+
+The title, version and description the documentation gives the API (the first lines of `GET /`,
+`info` in `/openapi.json`). Without it the title is `API`. Since 1.2.0.
+
+### documentation()
+
+```cpp
+void documentation(bool served);
+```
+
+Whether [`run()`](#run) adds the documentation's routes (it does by default). `false` leaves
+them out, and the 404s are then oatpp's plain ones. Call it before `run()`. Since 1.2.0.
+
 ## HTTP endpoints added by configure_jwt()
 
 Both accept a JSON body and answer with `Content-Type: application/json`.
@@ -400,11 +428,23 @@ The response has a new access token (with the refreshing client's address as `so
 same refresh token as was sent; `refresh_expires_in` counts down to that token's original
 expiry, so refreshing never extends the session beyond `refresh_token_lifetime`.
 
+## HTTP endpoints of the documentation
+
+Added by `run()` (since 1.2.0) unless `documentation(false)`; a route the program registered at
+the same method and path is kept instead.
+
+| Route | Answer |
+|---|---|
+| `GET /` | `text/plain`: the title, version and description, then each route's method, path and description, `(needs a bearer token)` after the bearer routes |
+| `GET /openapi.json` | `application/json`: an OpenAPI 3.0.3 document of the same routes, bearer routes with a `bearer` (HTTP, JWT) security scheme |
+| `GET /docs`, `GET /swagger` | `text/html`: Swagger UI (from unpkg's `swagger-ui-dist`) on `/openapi.json` |
+| any other GET or POST path | 404, `text/plain`: the list of `GET /` |
+
 ## Built-in error responses
 
 | Situation | Status | Body |
 |---|---|---|
-| No route for the method and path | 404 | oatpp's default |
+| No route for the method and path | 404 | the route list (`GET /`'s); oatpp's default with `documentation(false)` |
 | `bearer_` route without a valid access token | 401 | `{"error":"Unauthorized"}` (JSON) |
 | Handler threw a `std::exception` | 500 | `Internal Server Error` |
 | Handler returned a status outside 100-599 | 500 | `Internal Server Error` |

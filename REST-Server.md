@@ -22,6 +22,7 @@ Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-
 - [Errors and status codes](#errors-and-status-codes)
 - [JWT bearer authentication](#jwt-bearer-authentication)
 - [Running on a thread: wait_until_running and stop](#running-on-a-thread-wait_until_running-and-stop)
+- [Documentation of the API](#documentation-of-the-api)
 - [The demo](#the-demo)
 - [Limits](#limits)
 
@@ -376,6 +377,43 @@ int main() {
 The [demo](#the-demo) wraps stop-and-join in a small RAII guard so an exception on the main
 thread cannot leave a joinable `std::thread` behind.
 
+## Documentation of the API
+
+Since 1.2.0 the server documents its own routes, from what was registered, at three routes of
+its own:
+
+| Route | |
+|---|---|
+| `GET /` | A plain list: each route's method, path, description and whether it needs a bearer token. `curl -s http://host:port` shows it. |
+| `GET /openapi.json` | The same as an OpenAPI 3.0 document (bearer routes marked, `/create_token`'s body described), for Swagger UI, Postman and the like. |
+| `GET /docs` | Swagger UI on that document: open `http://host:port/docs` in a browser (the page loads Swagger UI from a CDN, so the browser needs internet). Also at `GET /swagger`. |
+
+Any other path answers **404** with the same list, so a mistyped path shows the right ones.
+Give each route a description (the last argument of `get()`, `post()`, `bearer_get()` and
+`bearer_post()`), and the API a title, version and description:
+
+```cpp
+server.api_info("OneAPI", ONEAPI_VERSION, "Logins and tracking");
+server.get("/hello", hello, "A greeting, as plain text");
+server.bearer_get("/account", account, "Who the token is for");
+```
+
+```text
+OneAPI 1.0.27
+Logins and tracking
+
+GET  /               This list of the API's routes
+GET  /account        Who the token is for (needs a bearer token)
+POST /create_token   A login: an access token (and a refresh token) for the routes that need one
+GET  /docs           Swagger UI on /openapi.json
+GET  /hello          A greeting, as plain text
+...
+```
+
+A route of the program's own at `/`, `/openapi.json` or `/docs` is kept instead of the
+documentation's; `server.documentation(false)` (before `run()`) leaves all of it out, the 404s
+then plain.
+
 ## The demo
 
 `sc-rest-server-demo` (source: `examples/sc-rest-server-demo.cpp`, installed with the
@@ -411,7 +449,8 @@ means `127.0.0.1:18080`, and an invalid value is an error.
   responses cannot set headers other than `Content-Type`.
 - Request bodies are read only when `Content-Length` is present (chunked uploads arrive empty).
 - IPv4 listening only; plain HTTP (put TLS in a reverse proxy in front of it).
-- oatpp's OpenAPI/Swagger extension is not part of the API.
+- The OpenAPI document describes paths and descriptions only, not request or response schemas
+  (except `/create_token`'s body); oatpp's own OpenAPI/Swagger extension is not used.
 
 ## See also
 
