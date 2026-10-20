@@ -36,6 +36,7 @@ int main(int argc, char *argv[]) {
 | **sc-core** | The base: configuration files, command-line parameters, text, dates and times, geometry (shapes, groups, transforms), network endpoints, an HTTP client | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities), [Geometry](Geometry), [Networking](Networking) | [sc-core](Reference-sc-core) |
 | **sc-db** | PostgreSQL through libpq | [Database](Database) | [sc-db](Reference-sc-db) |
 | **sc-redis** | Redis Cluster client | [Redis](Redis) | [sc-redis](Reference-sc-redis) |
+| **sc-cassandra** | Cassandra (CQL) client: the native protocol, no driver | [Cassandra](Cassandra) | [sc-cassandra](Reference-sc-cassandra) |
 | **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
 | **sc-web** | Web document formats through STL-style ranges: XML on libxml2 (HTML and CSS to follow); sc-graphics reads SVG with it | [Web formats](Web) | [sc-web](Reference-sc-web) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |

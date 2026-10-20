@@ -113,11 +113,12 @@ const std::string reply = create.post(R"({"name": "widget"})");
 |---|---|
 | `explicit rest(const std::string &url)` | A client for one URL. `Content-Type: application/json` is set by default. |
 | `std::string get()` | A GET request; the response body. |
-| `std::string post(const std::string &jsonData = "{}")` | A POST with that body; the response body. |
+| `std::string post(const std::string &jsonData = "{}")` | A POST with that body, any bytes (since sc-core 1.19.0; set `Content-Type` with `header()` for other than JSON); the response body. |
 | `void header(key, value)` | Sets a request header (replacing one with the same name). |
 | `void bearer(token)` | Sets `Authorization: Bearer <token>`. |
 | `rest &timeout(long seconds)` | The total request timeout; returns the object, so it chains. |
 | `void connect_timeout(long seconds)` | The connection timeout. |
+| `const std::map<std::string, std::string> &response_headers() const` | The last response's headers by lowercased name (`content-type`, `location`); empty when none came. Since sc-core 1.19.0. |
 | `static std::string fetch(url, base_url = "")` | Reads a resource that may be local or remote, with a cache (below). |
 
 **Failures.** When the request itself fails (no connection, timeout, bad host), `get()` prints `Request failed: <reason>` to stderr and returns an empty string. `post()` prints the same and returns a small JSON object, `{"error": "<reason>"}`. An HTTP error status (404, 500, ...) is not a failure: you get whatever body the server sent, and `status()` (sc-core 1.7.1) tells you which it was: 200, 404, ..., or 0 when there was no response.

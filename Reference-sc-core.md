@@ -1044,11 +1044,12 @@ A minimal HTTP client on libcurl. Every request sends the headers set on the obj
 | `explicit rest(const std::string &url);` | The URL every request goes to. |
 | `std::string get();` | Sends a GET and returns the response body. On a transport failure it writes `Request failed: ...` to `std::cerr` and returns an empty string (no exception). |
 | `long status() const;` | The HTTP status of the last `get()` or `post()` (200, 404, ...); 0 when there was no response. Since sc-core 1.7.1. |
-| `std::string post(const std::string &jsonData = R"({})");` | Sends a POST with `jsonData` as the body and returns the response body. On a transport failure it writes to `std::cerr` and returns `{"error": "<curl error>"}`. |
+| `std::string post(const std::string &jsonData = R"({})");` | Sends a POST with `jsonData` as the body (any bytes, zeros included, since sc-core 1.19.0) and returns the response body. On a transport failure it writes to `std::cerr` and returns `{"error": "<curl error>"}`. |
 | `void header(const std::string &key, const std::string &value);` | Sets (or replaces) a request header. |
 | `void bearer(const std::string &token);` | Sets `Authorization: Bearer <token>`. |
 | `rest &timeout(long timeout);` | Whole-request timeout in seconds; returns `*this` for chaining. |
 | `void connect_timeout(long timeout);` | Connect timeout in seconds. |
+| `const std::map<std::string, std::string> &response_headers() const;` | The last response's headers, by lowercased name; a redirect's or `100 Continue`'s are replaced by the final response's. Empty when none came. Since sc-core 1.19.0. |
 | `static std::string fetch(const std::string &url, const std::string &base_url = "");` | Reads a resource, cached per `url` for the life of the process: a local file at `url` (or `url` without its first character, or `url` with `base_url` removed from the front) if it exists, otherwise an HTTP GET. A `url` longer than 100 characters returns an empty string. |
 
 HTTP error statuses are not treated as failures: the body is returned as is.

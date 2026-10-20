@@ -23,6 +23,7 @@ Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-
 - [JWT bearer authentication](#jwt-bearer-authentication)
 - [Running on a thread: wait_until_running and stop](#running-on-a-thread-wait_until_running-and-stop)
 - [Documentation of the API](#documentation-of-the-api)
+- [Usage figures](#usage-figures)
 - [The demo](#the-demo)
 - [Limits](#limits)
 
@@ -99,6 +100,7 @@ Each handler receives a `const sc::rest_request &`:
 |---|---|
 | `method` | `"GET"` or `"POST"` |
 | `path` | The path, without the query string: `/echo` for `/echo?one=abc&two=5` |
+| `parameters` | The route's `{name}` segments, decoded: `{"device": "100000002623"}` (see [Path parameters](#path-parameters); since 1.3.0) |
 | `query` | The query string as a JSON object of decoded strings: `{"one": "abc", "two": "5"}` |
 | `query_string` | The raw query string, without the `?`: `one=abc&two=5` |
 | `body` | The request body. Read only when the request has a `Content-Length` header; otherwise empty |
@@ -116,6 +118,24 @@ sc::rest_response whoami(const sc::rest_request &request) {
 server.get("/whoami", whoami);
 // curl 'http://127.0.0.1:8080/whoami?x=1'  ->  127.0.0.1 asked for /whoami
 ```
+
+### Path parameters
+
+A `{name}` segment in a route matches any one segment of the path, and the handler gets its value,
+`%XX` decoded, in `request.parameters` (since 1.3.0). Routes are tried in the order they were added;
+`/tel/gps` and `/tel/gps/{device}` are separate routes.
+
+```cpp
+server.get("/tel/location/{lat}/{lng}", [](const sc::rest_request &request) {
+    const auto lat = std::stod(request.parameters["lat"].get<std::string>());
+    const auto lng = std::stod(request.parameters["lng"].get<std::string>());
+    return sc::rest_response{200, nlohmann::json{{"lat", lat}, {"lng", lng}}.dump(), sc::content_type::json};
+});
+// curl http://127.0.0.1:8080/tel/location/-26.96/28.97  ->  {"lat":-26.96,"lng":28.97}
+```
+
+The documentation lists such a route as it was registered, and the OpenAPI document gives its
+`{name}`s as path parameters.
 
 ### Query strings
 
@@ -414,6 +434,35 @@ A route of the program's own at `/`, `/openapi.json` or `/docs` is kept instead 
 documentation's; `server.documentation(false)` (before `run()`) leaves all of it out, the 404s
 then plain.
 
+## Usage figures
+
+The server counts its requests from the start (since 1.3.0) and serves the figures at
+`GET /usage`, in Prometheus' text format, or as JSON with `?format=json`:
+
+| Metric | |
+|---|---|
+| `sc_rest_requests_total{method, route, status}` | Requests answered. `route` is the registered pattern (`/vms/locus/{device}`), so a route is one series whatever its paths; `unmatched` for a path no route has |
+| `sc_rest_request_duration_seconds{method, route}` | A histogram of how long they took (1 ms to 10 s): enough for a p95 in Grafana |
+| `sc_rest_response_bytes_total{method, route}` | The response bytes sent |
+| `sc_rest_client_requests_total{client}`, `sc_rest_client_errors_total{client}` | Requests, and those answered 4xx or 5xx, by client address: the first 1000 addresses, the rest together as `other` |
+| `sc_rest_clients`, `sc_rest_requests_in_flight`, `sc_rest_uptime_seconds` | Addresses seen, requests being answered, seconds counted |
+| `sc_rest_info{title, version}` | The `api_info()` title and version, always 1 |
+
+```yaml
+# prometheus.yml
+  - job_name: oneapi
+    metrics_path: /usage
+    static_configs:
+    - targets: ["api1:8080"]
+```
+
+`server.show_usage(false)` (before `run()`) leaves the route out, as does a `/usage` route of the
+program's own; the figures are still kept, for `server.usage()` (JSON) and `server.usage_metrics()`
+(Prometheus' text), say to add them to a program's own metrics. `server.reset_usage()` sets them back
+to zero. A request is counted when it is answered, so a request to `/usage` shows in the next one.
+With `documentation(false)` there is no catch-all route, so paths no route has get oatpp's plain 404
+and aren't counted.
+
 ## The demo
 
 `sc-rest-server-demo` (source: `examples/sc-rest-server-demo.cpp`, installed with the
@@ -443,7 +492,7 @@ means `127.0.0.1:18080`, and an invalid value is an error.
 ## Limits
 
 - GET and POST only; no PUT, PATCH or DELETE routes.
-- No path parameters; routes match the path exactly.
+- Path parameters take whole segments (`/items/{id}`), not parts of one (`/items/{id}.json`).
 - Request headers other than `Authorization` and `Content-Type` (and `Content-Length`) are not
   exposed, and
   responses cannot set headers other than `Content-Type`.

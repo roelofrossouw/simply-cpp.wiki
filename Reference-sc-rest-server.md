@@ -27,7 +27,9 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [wait_until_running()](#wait_until_running)
   - [api_info()](#api_info)
   - [documentation()](#documentation)
+  - [show_usage(), usage(), usage_metrics(), reset_usage()](#show_usage-usage-usage_metrics-reset_usage)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
+- [GET /usage](#get-usage)
 - [HTTP endpoints of the documentation](#http-endpoints-of-the-documentation)
 - [Built-in error responses](#built-in-error-responses)
 
@@ -63,6 +65,7 @@ What a handler receives for each request.
 | `query_string` | The query string as sent, without the `?`: `one=abc&two=5`. Empty when there is none. |
 | `query` | The query string as a JSON object of decoded strings (`%XX`, and `+` as a space): `{"one": "abc", "two": "5"}`. A name given more than once, or ending in `[]` (`tag[]=a`), is a list; a name without `=` is `""`; values are never converted to numbers. An empty object when there is no query string. |
 | `content_type` | The request's `Content-Type` header, or empty. |
+| `parameters` | The values of the route's `{name}` segments, `%XX` decoded, as a JSON object of strings; empty for a route without them. Since 1.3.0. |
 | `json` | The body as JSON when the `Content-Type` is JSON (`application/json`, or a `+json` type such as `application/problem+json`, with or without parameters), or when there is no `Content-Type` and the body is a JSON object or array. `null` for anything else, or when the body doesn't parse; `body` still holds the text. |
 
 ## content_type
@@ -251,7 +254,8 @@ The `description` is what the [documentation](#http-endpoints-of-the-documentati
 the route.
 
 Registers an unauthenticated GET or POST route. The query string is not part of route
-matching. `request.claims` is `null` in these handlers.
+matching. A `{name}` segment matches any one segment and fills `request.parameters` (since 1.3.0);
+routes are tried in the order they were added. `request.claims` is `null` in these handlers.
 
 Throws:
 - `std::invalid_argument` if `path` does not start with `/` or `handler` is empty.
@@ -384,6 +388,25 @@ void documentation(bool served);
 Whether [`run()`](#run) adds the documentation's routes (it does by default). `false` leaves
 them out, and the 404s are then oatpp's plain ones. Call it before `run()`. Since 1.2.0.
 
+### show_usage(), usage(), usage_metrics(), reset_usage()
+
+```cpp
+void show_usage(bool served);
+nlohmann::json usage() const;
+std::string usage_metrics() const;
+void reset_usage();
+```
+
+The usage figures, kept from the start (since 1.3.0): requests by method, route (the registered
+pattern; `unmatched` for the documentation's catch-all) and status, a duration histogram, response
+bytes, and requests and errors by client address (the first 1000; the rest as `other`).
+`show_usage(false)`, before `run()`, leaves out [`GET /usage`](#get-usage); they are kept either way.
+`usage()` gives them as JSON: `since`, `uptime_s`, `in_flight`, `requests`, `clients_seen`, `routes`
+(each `method`, `route`, `requests`, `by_status`, `average_ms`, `max_ms`, `bytes`, the busiest first)
+and `clients` (each `address`, `requests`, `errors`, `last_seen`). `usage_metrics()` gives them in
+Prometheus' text format, as `GET /usage` does. `reset_usage()` sets them back to zero and forgets
+the clients.
+
 ## HTTP endpoints added by configure_jwt()
 
 Both accept a JSON body and answer with `Content-Type: application/json`.
@@ -427,6 +450,16 @@ Request: `{"refresh_token": "<JWT>"}`
 The response has a new access token (with the refreshing client's address as `source`) and the
 same refresh token as was sent; `refresh_expires_in` counts down to that token's original
 expiry, so refreshing never extends the session beyond `refresh_token_lifetime`.
+
+## GET /usage
+
+Added by `run()` (since 1.3.0) unless `show_usage(false)` or the program has a `GET /usage` of its
+own. `text/plain; version=0.0.4`: `usage_metrics()`, for Prometheus (`metrics_path: /usage`);
+with `?format=json`, `usage()` as `application/json`. Metrics: `sc_rest_info{title, version}`,
+`sc_rest_uptime_seconds`, `sc_rest_requests_in_flight`, `sc_rest_requests_total{method, route, status}`,
+`sc_rest_request_duration_seconds{method, route}` (a histogram: buckets 0.001 to 10 s, `_sum`,
+`_count`), `sc_rest_response_bytes_total{method, route}`, `sc_rest_client_requests_total{client}`,
+`sc_rest_client_errors_total{client}`, `sc_rest_clients`.
 
 ## HTTP endpoints of the documentation
 
