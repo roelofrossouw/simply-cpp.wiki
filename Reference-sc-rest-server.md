@@ -70,6 +70,7 @@ What a handler receives for each request.
 | `query` | The query string as a JSON object of decoded strings (`%XX`, and `+` as a space): `{"one": "abc", "two": "5"}`. A name given more than once, or ending in `[]` (`tag[]=a`), is a list; a name without `=` is `""`; values are never converted to numbers. An empty object when there is no query string. |
 | `content_type` | The request's `Content-Type` header, or empty. |
 | `parameters` | The values of the route's `{name}` segments, `%XX` decoded, as a JSON object of strings; empty for a route without them. Since 1.3.0. |
+| `headers` | `std::map<std::string, std::string>`: every request header by lowercased name; a header sent more than once keeps its values in order, joined with `, `. `body` stays the raw body, byte for byte (for signature checks). Since 1.6.0. |
 | `peer_address` | The connection's own address: the proxy's, when a trusted proxy forwarded the request (`remote_address` is then the client's). Since 1.5.0. |
 | `json` | The body as JSON when the `Content-Type` is JSON (`application/json`, or a `+json` type such as `application/problem+json`, with or without parameters), or when there is no `Content-Type` and the body is a JSON object or array. `null` for anything else, or when the body doesn't parse; `body` still holds the text. |
 

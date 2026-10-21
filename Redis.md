@@ -102,6 +102,15 @@ if (const auto value = cache.get("greeting")) {
 const auto missing = cache.get("no-such-key");   // std::nullopt
 ```
 
+To set a key only when nobody has yet, with an expiry, in one step (`SET NX EX`), for example
+to handle each delivery of a message once across several servers:
+
+```cpp
+if (cache.set_if_absent("seen:" + delivery_id, "1", std::chrono::hours{72})) {
+    // first time: handle it
+}
+```
+
 ### Hashes
 
 ```cpp

@@ -102,6 +102,7 @@ Each handler receives a `const sc::rest_request &`:
 |---|---|
 | `method` | `"GET"` or `"POST"` |
 | `path` | The path, without the query string: `/echo` for `/echo?one=abc&two=5` |
+| `headers` | Every request header by lowercased name (`x-2wc-signature`); a header sent twice has its values joined with `, `. Since 1.6.0 |
 | `parameters` | The route's `{name}` segments, decoded: `{"device": "100000002623"}` (see [Path parameters](#path-parameters); since 1.3.0) |
 | `query` | The query string as a JSON object of decoded strings: `{"one": "abc", "two": "5"}` |
 | `query_string` | The raw query string, without the `?`: `one=abc&two=5` |

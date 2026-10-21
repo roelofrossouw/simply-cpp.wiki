@@ -127,6 +127,15 @@ void set(const std::string &key, const std::string &value) const;
 `SET key value`. Throws `std::runtime_error` if Redis doesn't reply `OK`.
 
 ```cpp
+bool set_if_absent(const std::string &key, const std::string &value, std::chrono::seconds ttl) const;
+```
+
+`SET key value NX EX ttl`: sets the key only when it doesn't exist, with an expiry, in one step.
+Returns `true` when it was set, `false` when the key already existed (its value unchanged). Throws
+`std::invalid_argument` for a `ttl` under 1 s. Useful for de-duplicating across processes or
+servers. Since 1.3.0.
+
+```cpp
 [[nodiscard]] std::optional<std::string> get(const std::string &key) const;
 ```
 
