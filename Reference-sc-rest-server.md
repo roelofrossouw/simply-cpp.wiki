@@ -30,6 +30,7 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [log_level()](#log_level)
   - [Documented parameters: sc::rest_parameter](#documented-parameters-screst_parameter)
   - [trusted_proxies()](#trusted_proxies)
+  - [group()](#group)
   - [deprecated()](#deprecated)
   - [show_usage(), usage(), usage_metrics(), reset_usage()](#show_usage-usage-usage_metrics-reset_usage)
 - [HTTP endpoints added by configure_jwt()](#http-endpoints-added-by-configure_jwt)
@@ -439,6 +440,19 @@ The proxies, by IP address, whose `X-Forwarded-For` header is believed (since 1.
 `{"127.0.0.1", "::1"}`, `{}` believes none. For a request from one of them, `remote_address` is the
 nearest address in the header that isn't a trusted proxy (all of them trusted: the first), and
 `peer_address` the proxy's. Requests from other addresses keep theirs. Before `run()`; throws
+`std::logic_error` after.
+
+### group()
+
+```cpp
+void group(std::string name);
+```
+
+The documentation's group for the routes added after it, until the next `group()` (since 1.7.0); an
+empty name goes back to the default. Each group is an OpenAPI tag (Swagger UI shows one section each,
+in the document's `tags` order) and a heading in the list at `/`. Routes without a group, the
+library's own among them, are "General", first; then the groups in the order they're first used;
+deprecated routes are "Deprecated", last, whatever their group. Before `run()`: throws
 `std::logic_error` after.
 
 ### deprecated()
