@@ -41,6 +41,7 @@ target_link_libraries(myapp PRIVATE sc::sc-html2pdf-shared)
 
 const sc::html2pdf pdf{"<h1>Invoice</h1><p>Due in <b>30</b> days.</p>"};
 pdf.save("invoice.pdf");
+const std::string file = pdf.bytes();   // or the same PDF as bytes, since 1.3.0
 ```
 
 `sc::html2pdf` lays the HTML out when it's made (`page_count()` is known then) and writes it on

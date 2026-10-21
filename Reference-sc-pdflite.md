@@ -70,7 +70,9 @@ break PDF's rules, `std::invalid_argument` for a bad value.
 | `state(resource)` | `gs`, a graphics state's resource name (`GS1`, from `document::graphics_state()`) |
 | `move(x, y)`, `line(x, y)`, `curve(x1, y1, x2, y2, x3, y3)`, `close_path()` | `m`, `l`, `c`, `h` |
 | `rectangle(left, top, width, height)` | `re`, from its top-left corner |
+| `path(const sc::path &shape)` | A whole `sc::path`, step by step: `m`, `l`, `c` and `h`. Since 4.2.0. |
 | `fill(even_odd = false)`, `stroke()`, `fill_and_stroke(even_odd = false)`, `end_path()` | `f`/`f*`, `S`, `B`/`B*`, `n` |
+| `paint(bool filled, bool stroked, bool even_odd = false)` | Whichever of those fits: `B`/`B*`, `f`/`f*`, `S`, or `n` for neither. Since 4.2.0. |
 | `clip(even_odd = false)` | `W`/`W*`; then paint or end the path |
 | `begin_text()`, `end_text()` | `BT`, `ET` |
 | `font(resource, size)` | `Tf` |

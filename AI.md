@@ -272,6 +272,7 @@ Model names are looked up as given, then with `.onnx` added, then in the models 
   sc::facedetector faces{thread_number % gpus};
   ```
 - **macOS**: `sc::onnx` adds the CoreML execution provider by default (`use_metal = true`). sc-ai uses it for YOLO, face detection and OCR text detection, and not for OCR recognition and the orientation classifiers, where CoreML would recompile for every new input size. On macOS face detection runs at a fixed 640 x 640; elsewhere it picks a size from a small set to suit the image.
+- Model objects (`sc::onnx`, `sc::yolo`, `sc::facedetector`, `sc::ocr`, `sc::ocr_detector`, `sc::ocr_recognizer`) can be moved but not copied (since 2.3.0; a copy used to free the model's memory twice).
 - Debug builds print model loading details and shapes to stderr.
 
 ## The models package

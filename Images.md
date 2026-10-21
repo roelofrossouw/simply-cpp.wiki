@@ -65,7 +65,7 @@ Copies are deep: copying an `sc::image` copies its pixels. Moving leaves the sou
 
 ## Resizing, cropping and rotating
 
-Methods ending in `-ed` (`resized`, `cropped`, `deskewed`) return a new image; `resize_to`, `crop_to`, `rotate`, `dilate`, `mask`, `channels(int)` and `snap_to_size` change the image itself.
+Methods ending in `-ed` (`resized`, `cropped`, `deskewed`) return a new image; `resize_to`, `crop_to`, `rotate`, `mask`, `channels(int)` and `snap_to_size` change the image itself.
 
 ```cpp
 const sc::image photo{"photo.jpg"};
@@ -145,7 +145,7 @@ shapes.draw(fitted);
 for (const auto &contour: contours) shapes.draw(contour, sc::stroke{sc::color::Blue, 2});
 ```
 
-For a gray image, `mask(threshold)` turns it into black and white first (pixels above the threshold become 255), and `dilate()` thickens light areas so nearby shapes merge.
+For a gray image, `mask(threshold)` turns it into black and white first (pixels above the threshold become 255). (`dilate()` was removed in sc-image 5.4.0.)
 
 ## Preparing input for a neural network
 

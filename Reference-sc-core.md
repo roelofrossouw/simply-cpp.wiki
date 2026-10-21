@@ -22,7 +22,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
 
 - [sc.h](#sch) - aggregate header
 - Utilities
-  - [core.h](#coreh) - files, environment, `explode`, `rand`
+  - [core.h](#coreh) - files, environment, `explode`, `lowercase`
   - [base64.h](#base64h) - `sc::base64`
   - [utf8.h](#utf8h) - `sc::utf8`, `sc::TextAnalysis`
   - [percent.h](#percenth) - `sc::percent`
@@ -89,9 +89,9 @@ Small free functions that shorten common STL tasks.
 | `std::string file_get_contents(const std::string &filename);` | The whole file as a string. A file that can't be opened gives an empty string. |
 | `void file_put_contents(const std::string &filename, const std::string &content, std::ios_base::openmode mode = std::ios_base::binary);` | Writes `content` to the file (truncating by default). Pass e.g. `std::ios_base::app` to append. |
 | `std::string basename(const std::string &filename);` | The file-name part of a path (`"/var/log/app.log"` gives `"app.log"`). |
-| `double rand(double minval = 0, double maxval = 1);` | A random number between `minval` and `maxval`, from `std::random_device`. |
 | `std::string getenv(const std::string &variable, const std::string &fallback = {});` | The environment variable, or `fallback` when it is unset or empty. Takes a `std::string`, so a plain `getenv("NAME")` still calls the C function. |
 | `std::vector<std::string> explode(const std::string &text, const std::string &separator = ";");` | Splits on every occurrence of `separator`, like PHP's `explode()`. Empty items are kept (`"a;;b"` gives `"a"`, `""`, `"b"`); empty text gives one empty item. **Throws** `std::invalid_argument` when `separator` is empty. |
+| `std::string lowercase(std::string_view text);` | The text with ASCII letters lowercased; other bytes (UTF-8 included) are kept as they are. Since sc-core 1.20.0. |
 
 ```cpp
 const auto host = sc::getenv("APP_HOST", "127.0.0.1");
@@ -143,6 +143,7 @@ A static-only utility class (`utf8() = delete`). All functions are `static`.
 |---|---|
 | `static constexpr std::size_t npos` | `static_cast<std::size_t>(-1)`. |
 | `static constexpr std::uint32_t kReplacementChar` | `0xFFFD`. |
+| `struct decoded { char32_t code_point; std::size_t length; bool valid; };` | The result of `decode()`: the code point, its length in bytes, and whether it was valid. Since sc-core 1.20.0. |
 
 **Validation**
 
@@ -166,6 +167,7 @@ A static-only utility class (`utf8() = delete`). All functions are `static`.
 | Signature | Description |
 |---|---|
 | `static std::size_t length(std::string_view s);` | Number of code points. Invalid bytes count as one each. |
+| `static decoded decode(std::string_view text, std::size_t at);` | The code point starting at byte `at` (`at < text.size()`). Lenient: an invalid byte gives U+FFFD with `length` 1 and `valid` false, so stepping by `length` resynchronises. Since sc-core 1.20.0. |
 | `static std::vector<std::uint32_t> code_points(std::string_view s);` | All code points; invalid bytes become U+FFFD. |
 | `static void append_codepoint(std::string &out, std::uint32_t cp);` | Encodes one code point onto `out`. Surrogates and values above U+10FFFF are written as U+FFFD. |
 | `static std::string encode(std::uint32_t cp);` | One code point as a UTF-8 string. |
@@ -495,7 +497,7 @@ Dual numbers for forward-mode automatic differentiation: every result carries it
 
 | Declaration | Description |
 |---|---|
-| `const std::string EPS_SIGN = "\xCE\xB5";` | `ε`, used in the string form. |
+| `inline constexpr std::string_view EPS_SIGN = "\xCE\xB5";` | `ε`, used in the string form. A `std::string_view` since sc-core 1.20.0. |
 | `template<typename T> concept numeric_type = std::floating_point<T> \|\| std::integral<T>;` | |
 | `template<typename T> concept dual_type = std::floating_point<T> \|\| is_dual<T>::value;` | A floating-point type or a `dual` (for higher orders). |
 | `template<typename> struct is_dual;` | `std::true_type` for `dual<T>`. |
@@ -1050,7 +1052,7 @@ A minimal HTTP client on libcurl. Every request sends the headers set on the obj
 | `rest &timeout(long timeout);` | Whole-request timeout in seconds; returns `*this` for chaining. |
 | `void connect_timeout(long timeout);` | Connect timeout in seconds. |
 | `const std::map<std::string, std::string> &response_headers() const;` | The last response's headers, by lowercased name; a redirect's or `100 Continue`'s are replaced by the final response's. Empty when none came. Since sc-core 1.19.0. |
-| `static std::string fetch(const std::string &url, const std::string &base_url = "");` | Reads a resource, cached per `url` for the life of the process: a local file at `url` (or `url` without its first character, or `url` with `base_url` removed from the front) if it exists, otherwise an HTTP GET. A `url` longer than 100 characters returns an empty string. |
+| `static std::string fetch(const std::string &url, const std::string &base_url = "");` | Reads a resource, cached per `url` for the life of the process: a local file at `url` (or `url` without its first character, or `url` with `base_url` removed from the front) if it exists, otherwise an HTTP GET. An empty `url` (since sc-core 1.20.0) or one longer than 100 characters returns an empty string. Not thread-safe: the cache is shared and unguarded. |
 
 HTTP error statuses are not treated as failures: the body is returned as is.
 
@@ -1071,8 +1073,6 @@ const auto body = api.timeout(5).post(R"({"name": "widget"})");
 ### `class sc::ollama`
 
 A client for an [Ollama](https://ollama.com) server's `/api/generate` endpoint. Requests go through `sc::rest`.
-
-The header also declares, at global scope, an unnamed enum with `SC_OLLAMA_FORMAT_JSON` and `SC_OLLAMA_FORMAT_STRING`.
 
 **Construction and requests**
 

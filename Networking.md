@@ -130,7 +130,7 @@ Request failed: Couldn't connect to server
 {"error": "Couldn't connect to server"}
 ```
 
-**`fetch()`** returns the content for a URL, trying, in order: a local file with that exact name, the same name without its first character (so `/templates/a.html` can be found as `templates/a.html`), and the part after `base_url` as a local file, before falling back to an HTTP GET. Results are cached for the life of the program, by URL, so a later change to the file or the remote resource isn't seen. URLs longer than 100 characters return an empty string.
+**`fetch()`** returns the content for a URL, trying, in order: a local file with that exact name, the same name without its first character (so `/templates/a.html` can be found as `templates/a.html`), and the part after `base_url` as a local file, before falling back to an HTTP GET. Results are cached for the life of the program, by URL, so a later change to the file or the remote resource isn't seen. An empty URL (since sc-core 1.20.0) and URLs longer than 100 characters return an empty string. The cache isn't guarded, so don't call `fetch()` from several threads at once.
 
 ## ollama.h: a local LLM client
 

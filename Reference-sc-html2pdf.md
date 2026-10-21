@@ -16,6 +16,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `unsigned page_count() const;` | Pages in all, the table of contents' included. |
 | `const std::vector<cut> &cuts() const;` | Each content page's `top` and `bottom` in the laid out content (px), in order; without the table of contents. |
 | `void save(const std::filesystem::path &file) const;` | Writes the PDF. **Throws** `std::runtime_error` when it can't. |
+| `[[nodiscard]] std::string bytes() const;` | The PDF `save()` writes, as bytes (written to a temporary file and read back), to send or store without a file of your own. **Throws** `std::runtime_error` when it can't. Since 1.3.0. |
 
 ### `struct sc::html2pdf::options`
 

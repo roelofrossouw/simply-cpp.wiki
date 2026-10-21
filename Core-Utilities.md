@@ -25,7 +25,7 @@ PHP-style helpers that save a few lines of standard-library code.
 | `std::string basename(const std::string &filename)` | The file name part of a path. |
 | `std::string getenv(const std::string &variable, const std::string &fallback = {})` | An environment variable, or `fallback` when it is unset **or empty**. |
 | `std::vector<std::string> explode(const std::string &text, const std::string &separator = ";")` | Splits on every separator, keeping empty items, like PHP. Empty text gives one empty item; an empty separator throws `std::invalid_argument`. |
-| `double rand(double minval = 0, double maxval = 1)` | A random number between `minval` and `maxval`. |
+| `std::string lowercase(std::string_view text)` | The text with ASCII letters lowercased; other bytes (UTF-8 included) are kept. Since sc-core 1.20.0. |
 
 ```cpp
 #include <core.h>
@@ -34,6 +34,7 @@ sc::explode("a;b;;c");                      // -> ["a", "b", "", "c"]
 sc::explode("one, two, three", ", ");       // -> ["one", "two", "three"]
 sc::basename("/var/log/syslog.1");          // -> "syslog.1"
 sc::getenv("MYAPP_UNSET", "the fallback");  // -> "the fallback"
+sc::lowercase("Content-Type");              // -> "content-type"
 
 sc::file_put_contents("/tmp/demo.txt", "first line\n");
 sc::file_put_contents("/tmp/demo.txt", "second line\n", std::ios::app);
@@ -71,6 +72,7 @@ sc::utf8::analyze("plain text\n").likely_text();  // -> true
 | `find_invalid(s)` | Index of the first invalid byte, or `sc::utf8::npos`. Rejects overlong encodings, surrogates and values above U+10FFFF. |
 | `is_valid(s)` | `find_invalid(s) == npos`. |
 | `is_continuation(c)` | Whether a byte is a continuation byte (`10xxxxxx`). |
+| `decode(text, at)` | The code point starting at byte `at`, as `sc::utf8::decoded {code_point, length, valid}`. Lenient: an invalid byte gives U+FFFD with `length` 1, so stepping by `length` walks any text. Since sc-core 1.20.0. |
 | `from_latin1(s)`, `from_cp1252(s)` | Reinterpret ISO-8859-1 or Windows-1252 bytes as UTF-8. |
 | `sanitize(s)` | Replaces every malformed sequence with U+FFFD; the result is always valid. |
 | `strip_bom(s)` | Removes a leading UTF-8 byte order mark. |

@@ -158,6 +158,7 @@ sc::drawing badge{{200, 100}};                                       // its page
 badge.add(sc::rounded_rect{sc::rect{0, 0, 200, 100}, 12}, sc::appearance::filled(sc::color{"steelblue"}));
 badge.add(sc::text{"simply-cpp", {20, 60}, sc::font::bold("sans-serif", 24)}, sc::color::White);
 badge.bounds();                                // what's on it: labels by their font's measurements
+badge.frame();                                 // its page from the origin, or bounds() without one (since 6.3.0)
 badge.flip_horizontal();                       // mirrored across its page, shapes moved and mirrored
 badge.apply(sc::transform::rotate(90, {100, 50}));   // any sc::transform: outlines and text scale with it
 pdf.draw(badge);                               // at its own coordinates

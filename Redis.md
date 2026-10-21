@@ -79,8 +79,8 @@ sc::redis cache{"redis1.example.com;redis2.example.com",
 
 Set `command_timeout` for anything that must not hang when a server stops answering.
 
-There is also an older form taking an `sc::redis_connection` (host, port, db, password); see the
-[reference](Reference-sc-redis#scredis_connection).
+The older `sc::redis_connection` form was removed in 1.2.0: pass the host as `ip_endpoints` and
+the password and database in `redis_options` instead.
 
 ### Connection lifetime
 

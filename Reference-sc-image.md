@@ -41,7 +41,7 @@ class image;   // <opencv.h>
 
 An OpenCV image (8-bit, one or three channels, BGR channel order) with its letterbox padding and an optional generated DNN blob.
 
-Methods that return a new image: `resized`, `cropped`, `crop(const rect_i &)`, `deskewed`, `warp`, `side_by_side`, `from_blob`. Methods that change the image in place: `resize_to`, `crop_to`, `crop()`, `rotate`, `channels(int)`, `dilate`, `mask`, `snap_to_size`. Drawing methods are `const` but draw onto the image's pixels.
+Methods that return a new image: `resized`, `cropped`, `crop(const rect_i &)`, `deskewed`, `warp`, `side_by_side`, `from_blob`. Methods that change the image in place: `resize_to`, `crop_to`, `crop()`, `rotate`, `channels(int)`, `mask`, `snap_to_size`. Drawing methods are `const` but draw onto the image's pixels.
 
 Drawing style: shapes (rectangles, polygons, rotated rectangles, contours) are outlined in blue (BGR 255, 0, 0) 2 pixels thick; circles in green (BGR 0, 255, 0) 2 pixels thick; text in blue, OpenCV's Hershey Simplex font at scale 0.75, 1 pixel thick.
 
@@ -201,10 +201,7 @@ void mask(double threshold = 0.5);
 ```
 Binary threshold in place: pixel values above `threshold` become 255, the rest 0; the result is 8-bit. `threshold` is in pixel units (0-255 for 8-bit images), so the default keeps every non-zero pixel.
 
-```cpp
-void dilate(size_i size = {5, 3});
-```
-Dilates light areas in place with a rectangular kernel of `size` (width x height).
+`dilate()` was removed in 5.4.0.
 
 ### Shapes
 

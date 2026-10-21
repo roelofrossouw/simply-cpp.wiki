@@ -78,9 +78,6 @@ public:
     [[nodiscard]] uint8_t Items() const;
     [[nodiscard]] std::string CRC() const;
 
-    static std::string Show(const std::string& s);
-    static std::string Hex(const std::string& s);
-
     [[nodiscard]] nlohmann::ordered_json GPSInfo() const;
     [[nodiscard]] std::vector<avl_record>& AVLData();
 };
@@ -142,28 +139,9 @@ invalid, or if reading stopped with an error.
 ```
 
 The frame's last 4 bytes (the CRC field, big-endian) as a raw 4-byte string when valid; four
-zero bytes otherwise. Use [`Hex()`](#hex) to display it.
+zero bytes otherwise.
 
-#### Show()
-
-```cpp
-static std::string Show(const std::string& s);
-```
-
-Printable characters as they are, every other byte as `" xHH "` (uppercase hex, with a space
-on each side). For logging frames that mix text and binary.
-
-#### Hex()
-
-```cpp
-static std::string Hex(const std::string& s);
-```
-
-Every byte as two uppercase hex digits, no separators.
-
-```cpp
-Teltonika::Hex(std::string{"\x0c\x01", 2});   // "0C01"
-```
+The `Show()` and `Hex()` helpers were removed in 3.2.0.
 
 #### GPSInfo()
 
@@ -313,18 +291,12 @@ public:
     int64_t readInt64();
     double readNumber(int bytes, bool is_signed);
 
-    float readFloat();
-    double readDouble();
     std::string readString(std::size_t length);
     std::vector<uint8_t> readBytes(std::size_t count);
-
-    template<typename T>
-    T parseStruct();
 
     int position() const;
     void seek(std::size_t pos);
     void skip(std::size_t count);
-    void setEndian(Endian endian);
 };
 ```
 
@@ -363,16 +335,6 @@ double readNumber(int bytes, bool is_signed);
 Reads a 1, 2, 4 or 8-byte integer, signed or unsigned, and returns it as a `double`. For any
 other `bytes` value it returns 0 without reading.
 
-#### readFloat(), readDouble()
-
-```cpp
-float readFloat();
-double readDouble();
-```
-
-Read a 4-byte IEEE 754 `float` or 8-byte `double` in the parser's byte order. Throw
-`std::runtime_error` at end of data.
-
 #### readString(), readBytes()
 
 ```cpp
@@ -382,10 +344,6 @@ std::vector<uint8_t> readBytes(std::size_t count);
 
 Read exactly `length`/`count` bytes. Throw
 `std::runtime_error("Unexpected EOF while reading bytes")` if there are fewer.
-
-#### parseStruct()
-
-Declared, but its template definition is not available to users of the library; do not use it.
 
 #### position(), seek(), skip()
 
@@ -400,20 +358,8 @@ void skip(std::size_t count);
   `std::runtime_error("Seek failed")` if the stream cannot seek there.
 - `skip(count)`: `seek(position() + count)`.
 
-#### setEndian()
-
-```cpp
-void setEndian(Endian endian);
-```
-
-Changes the byte order for subsequent reads.
-
-```cpp
-BinaryParser parser{std::string{"\x12\x34\x56\x78", 4}, Endian::Big};
-parser.readUInt16();   // 0x1234
-parser.setEndian(Endian::Little);
-parser.readUInt16();   // 0x7856
-```
+`readFloat()`, `readDouble()`, `parseStruct()` and `setEndian()` were removed in 3.2.0: the byte
+order is set once, in the constructor.
 
 ---
 

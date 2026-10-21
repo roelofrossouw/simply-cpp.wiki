@@ -17,7 +17,6 @@ Every declaration is listed in the [sc-teltonika reference](Reference-sc-teltoni
 - [IO values](#io-values)
 - [Validity, errors and the acknowledgement](#validity-errors-and-the-acknowledgement)
 - [Sending a Codec 12 command](#sending-a-codec-12-command)
-- [Showing frames for debugging](#showing-frames-for-debugging)
 - [Reading other binary data with BinaryParser](#reading-other-binary-data-with-binaryparser)
 - [Demo and tests](#demo-and-tests)
 - [Caveats](#caveats)
@@ -58,7 +57,7 @@ Pass a complete frame (preamble, data length, codec data, CRC) as a `std::string
 void handle_frame(const std::string &frame) {
     Teltonika message{frame};
     if (!message.IsValid()) {
-        std::cerr << "bad frame: " << Teltonika::Hex(frame) << '\n';
+        std::cerr << "bad frame (" << frame.size() << " bytes)\n";
         return;
     }
 
@@ -195,19 +194,9 @@ Codec 12 frames too, checking length, CRC and counts (`Items()` is the command c
 does **not** expose the command or response text, so read a device's Codec 12 response with
 `BinaryParser` if you need its content.
 
-## Showing frames for debugging
-
-Two static helpers format bytes:
-
-```cpp
-Teltonika::Hex(frame);   // "000000000000000F0C0105..."  uppercase hex, no separators
-Teltonika::Show(frame);  // printable characters as is, others as " xHH ":
-                         // " x00  x00 ... x07 getinfo x01  x00  x00 C x12 "
-```
-
 ## Reading other binary data with BinaryParser
 
-`BinaryParser` reads integers, floats and byte strings from a string or stream, in little- or
+`BinaryParser` reads integers and byte strings from a string or stream, in little- or
 big-endian order (little by default; Teltonika data is big-endian):
 
 ```cpp

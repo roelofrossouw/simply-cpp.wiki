@@ -11,7 +11,6 @@ API reference for sc-redis, the Redis and Redis Cluster client. For a guided int
 ## Contents
 
 - [sc::redis_options](#scredis_options)
-- [sc::redis_connection](#scredis_connection)
 - [sc::redis_unavailable](#scredis_unavailable)
 - [sc::redis](#scredis)
   - [Constructors](#constructors)
@@ -48,26 +47,6 @@ using namespace std::chrono_literals;
 sc::redis cache{"localhost", {.password = "example-password", .command_timeout = 1s}};
 ```
 
-## sc::redis_connection
-
-```cpp
-struct redis_connection {
-    std::string host;
-    int port = 6379;
-    int db = 0;
-    bool decode_responses = true;
-    std::string password;
-};
-```
-
-A single server with password and database, for the `redis(redis_connection)` constructor.
-Timeouts are the `redis_options` defaults (2 s connect, no command timeout). Only
-`decode_responses = true` is supported.
-
-```cpp
-sc::redis cache({"localhost", 6379, 0, true, "example-password"});
-```
-
 ## sc::redis_unavailable
 
 ```cpp
@@ -88,7 +67,6 @@ class redis {
 public:
     explicit redis(ip_endpoints seeds);
     redis(ip_endpoints seeds, redis_options options);
-    explicit redis(redis_connection connection);
     ~redis();
 
     redis(const redis &) = delete;
@@ -97,8 +75,8 @@ public:
 };
 ```
 
-A synchronous client for one Redis server or a Redis Cluster. Not copyable or movable. It has no
-internal locking: don't use one object from several threads at once.
+A synchronous client for one Redis server or a Redis Cluster. Not copyable or movable. Not
+thread-safe: use one `sc::redis` per thread, or lock around a shared one.
 
 **How commands are routed.** Every command is sent to the first endpoint given. If the reply is a
 Cluster `MOVED` or `ASK` redirection, the command is re-sent to the node named in it (with `ASKING`
@@ -137,13 +115,8 @@ sc::redis cluster{"redis1.example.com;redis2.example.com:6380"};
 sc::redis listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
 ```
 
-```cpp
-explicit redis(redis_connection connection);
-```
-
-Connects to `connection.host:connection.port` with its `password` and `db`, as above.
-**Throws** `std::invalid_argument` if `decode_responses` is `false`, plus everything the other
-constructors throw.
+The `redis(redis_connection)` constructor and `sc::redis_connection` were removed in 1.2.0; use
+`redis(ip_endpoints, redis_options)`.
 
 ### Strings: set, get
 

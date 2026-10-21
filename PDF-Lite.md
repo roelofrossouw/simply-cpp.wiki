@@ -41,8 +41,9 @@ pdf.close();
 - **Pages**, each of its own size (`sc::page_size` and `sc::orientation`, or any width and height), with
   content streams compressed with zlib; an earlier page can be drawn on again (`set_page()`)
   until `close()`.
-- **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`), painting (`fill`,
-  `stroke`, `fill_and_stroke`, nonzero or even-odd), `clip`, colours, line width, transforms,
+- **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`, or a whole `sc::path`
+  with `path()`), painting (`fill`, `stroke`, `fill_and_stroke`, nonzero or even-odd, or
+  `paint(filled, stroked)` to pick one), `clip`, colours, line width, transforms,
   graphics states and text, and transparency: `graphics_state(fill_alpha, stroke_alpha)` gives
   an ExtGState ("GS1") to set with `content::state()`.
 - **The twelve Latin built-in fonts** (Helvetica, Times-Roman and Courier, each with bold and

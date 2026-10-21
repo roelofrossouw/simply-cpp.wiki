@@ -362,6 +362,7 @@ struct figure {                   // a raster image, since 5.3.0
     sc::bitmap bitmap;
     sc::transform placement;      // its unit square onto the drawing
     std::optional<path> clip;
+    static sc::transform filling(const rect &position);   // the unit square stretched over position, since 6.3.0
     rect bounds() const;          // where its corners land, within the clip's
 };
 
@@ -388,6 +389,7 @@ public:
     void add(item thing);
     const std::vector<item> &items() const;  std::size_t size() const;  bool empty() const;  void clear();
     rect bounds() const;
+    rect frame() const;                           // its page from the origin, or its bounds() without one; since 6.3.0
     drawing &apply(const transform &change);
     drawing &flip_horizontal();                   // about its page's middle (its bounds' without one)
     drawing &flip_vertical();
@@ -402,6 +404,8 @@ public:
 | `to_svg()`, `save_svg()` | Each shape as its own element (a `rotated_rect` as a rotated `<rect>`, a group as `<g>`), labels as `<text>`, clips as `<clipPath>`s, colours with their opacity. Read back, a drawing is the same but for a group, which comes back as its shapes. Without a page, one from the origin to what's drawn. `save_svg()` **throws** `std::runtime_error` when it can't write. |
 | `add()` | Adds a shape as it is: drawing it through the canvas calls instead records what the primitives get (a rect as a polygon). |
 | `bounds()` | Its items' bounds together; an empty rect when it has none. |
+| `frame()` | Its page, from the origin; its `bounds()` when it has none. Since 6.3.0. |
+| `figure::filling(position)` | The placement that stretches a figure's unit square over `position`, as `add(bitmap, position)` places it. Since 6.3.0. |
 | `apply()` | Shapes and clips through the transform (kinds kept where they can be), outline widths and font sizes scaled by its `scale_factor()`, and each label moved to where its box lands (its glyphs aren't mirrored or turned). The page stays. |
 | `flip_horizontal()`, `flip_vertical()` | The whole drawing mirrored across its page. |
 | As a canvas | Each primitive drawn on it is added, inside the innermost clip pushed; text is measured by the font's own measurements (font.h), as sc-pdf and sc-mupdf measure it. |

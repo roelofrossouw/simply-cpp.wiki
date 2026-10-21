@@ -11,6 +11,7 @@ CMake: `find_package(sc-image CONFIG REQUIRED)` then `find_package(sc-ai CONFIG 
 - [Headers](#headers)
 - [Common behaviour](#common-behaviour)
   - [Finding models](#finding-models)
+  - [Moving, not copying](#moving-not-copying)
   - [Percentages](#percentages)
 - [sc::onnx and sc::output](#sconnx-and-scoutput)
 - [sc::yolo](#scyolo)
@@ -50,6 +51,10 @@ Every class that loads a model (through `sc::onnx`) resolves the name in this or
 4. the name with `.onnx` appended in the models directory.
 
 The models directory is where the `simply-cpp-models` package installs (on Linux `/opt/simply-cpp/models`), recorded when sc-ai is built. See [The models package](AI#the-models-package).
+
+### Moving, not copying
+
+`sc::onnx`, `sc::yolo`, `sc::facedetector`, `sc::ocr`, `sc::ocr_detector` and `sc::ocr_recognizer` can be moved (constructed or assigned, `noexcept`) but not copied, since 2.3.0. Copying one used to free its model's memory twice. Keep one in a container with `emplace_back` or `std::move`, or pass it by reference.
 
 ### Percentages
 
