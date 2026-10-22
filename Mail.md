@@ -1,0 +1,123 @@
+# Mail (sc-mime)
+
+sc-mime reads mail messages, the `.eml` files mail programs save and what IMAP and POP3 hand
+over, and gives you what's in them, decoded: the sender and recipients, the subject and date, the
+body text in UTF-8, and each attachment's bytes. [GMime](https://github.com/jstedfast/gmime) does
+the parsing (MIME is full of old encodings and broken senders, and GMime has seen them all); none
+of GMime or GLib shows in the API.
+
+Full API: [Reference: sc-mime](Reference-sc-mime).
+
+## Install
+
+Register the package source once (see [Getting started](Getting-Started)), then on Ubuntu:
+
+```bash
+sudo apt -y install simply-cpp-mime-dev
+```
+
+The `-dev` package pulls in sc-core and GMime's (`libgmime-3.0-dev`). A machine that only runs
+your program needs the runtime package, `simply-cpp-mime`, which also installs `sc-mime-demo`.
+sc-mime is currently packaged for apt only; on macOS build it from source after
+`brew install gmime`.
+
+In CMake:
+
+```cmake
+find_package(sc-mime CONFIG REQUIRED)
+
+add_executable(myapp main.cpp)
+target_link_libraries(myapp PRIVATE sc::sc-mime)        # static library
+# or:  target_link_libraries(myapp PRIVATE sc::sc-mime-shared)
+```
+
+## Reading a message
+
+```cpp
+#include <sc_mime.h>
+
+const auto mail = sc::mime::message::load("invoice.eml");   // or message::parse(text)
+
+mail.subject();                             // "The résumé": encoded words decoded
+for (const auto &who: mail.from())          // also sender(), reply_to(), to(), cc(), bcc()
+    std::cout << who.name << " <" << who.address << ">\n";   // or who.str()
+if (const auto date = mail.date()) std::cout << date->format() << '\n';
+mail.message_id();                          // without the <>
+mail.header("X-Mailer");                    // any case; std::nullopt when absent
+```
+
+Address lists come as `sc::mime::mailbox {name, address}`, a group's members included
+(`Team: a@x, b@y;` gives two). Header values are unfolded and decoded to UTF-8. The `Content-`
+headers belong to the part they describe, so they're on `mail.body()`, not on the message.
+
+## The text
+
+```cpp
+if (const auto text = mail.text()) std::cout << *text;   // the plain text, UTF-8, "\n" line ends
+if (const auto html = mail.html()) show(*html);           // the HTML, if there is one
+```
+
+Mail programs send the text twice, plain and HTML, as alternatives: `text()` takes the plain one
+and `html()` the HTML one, also when it sits in a multipart/related with its pictures. When a
+message has several text pieces with pictures between them (Apple Mail does this), they're joined.
+Text files attached aren't body text. Either is `std::nullopt` when the message has none.
+
+## Attachments
+
+```cpp
+for (const auto &file: mail.attachments()) {
+    const auto name = file.filename().value_or("unnamed");  // "résumé.pdf", RFC 2231 decoded
+    file.type().name();                                     // "application/pdf"
+    if (file.is("image")) ...                               // also "image/png", "image/*"
+    const std::string bytes = file.data();                  // base64 or quoted-printable undone
+    std::ofstream{folder / std::filesystem::path{name}.filename(), std::ios::binary} << bytes;
+}
+```
+
+`attachments()` is every part that's a file rather than body text: those sent as attachments, any
+part with a file name, and anything that isn't text/plain or text/html, which takes in the pictures
+an HTML body shows (`content_id()` is what its `cid:` links name) and signatures. Keep only the
+last part of a file name, as above, before writing it: a sender can name a file `../../x`.
+
+A forwarded message is one attachment; open it with `message()`:
+
+```cpp
+if (const auto earlier = file.message()) std::cout << earlier->subject() << '\n';
+```
+
+Parts keep their message alive, so `sc::mime::message::load(path).attachments()` is fine.
+
+## The part tree
+
+`body()` is the top part. A multipart holds parts (`parts()`), anything else is a leaf, and
+`leaves()` lists the leaves in order. Each part has its `type()` (`text/plain; charset=utf-8` as
+`content_type {type, subtype, parameters}`), `disposition()` (`none`, `inline_`, `attachment`),
+`transfer_encoding()`, `headers()`, and its content as `data()` (bytes) or `text()` (UTF-8, for
+text parts).
+
+```cpp
+void show(const sc::mime::part &part, int depth = 0) {
+    std::cout << std::string(depth * 2, ' ') << part.type().str() << '\n';
+    for (const auto &each: part.parts()) show(each, depth + 1);
+}
+show(mail.body());
+```
+
+## Errors and threads
+
+`parse()` and `load()` throw `std::runtime_error` when there's no message to read (nothing, or no
+headers). GMime takes most of what turns up in real mailboxes rather than refusing it. A part's
+`text()` throws `std::logic_error` when it isn't text. A message and its parts are read only; use
+each from one thread at a time.
+
+## Not yet
+
+Writing messages, mbox files, and S/MIME or PGP signatures and encryption. GMime does all three,
+so they can come when they're needed.
+
+## The demo
+
+```bash
+sc-mime-demo invoice.eml                 # from, to, subject, date, text, attachments
+sc-mime-demo invoice.eml --extract out   # saves the attachments into out/
+```

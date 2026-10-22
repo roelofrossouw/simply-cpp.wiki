@@ -26,6 +26,7 @@ sudo apt -y install simply-cpp-cassandra-dev  # sc-cassandra
 sudo apt -y install simply-cpp-tcp-dev        # sc-tcp
 sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
 sudo apt -y install simply-cpp-web-dev        # sc-web: XML (HTML and CSS to follow)
+sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
 sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
 sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
@@ -54,7 +55,7 @@ brew install simply-cpp-ai                    # sc-ai
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-tcp, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-mime, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -143,6 +144,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-tcp | `sc-tcp` | `sc::sc-tcp` | `tcp.h` |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
 | sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
+| sc-mime | `sc-mime` | `sc::sc-mime` | `sc_mime.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
