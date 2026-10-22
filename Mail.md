@@ -103,6 +103,29 @@ void show(const sc::mime::part &part, int depth = 0) {
 show(mail.body());
 ```
 
+## Writing a message
+
+`sc::mime::draft` builds one and writes it as text, for `sendmail -t`, an SMTP client or a file.
+
+```cpp
+const auto mail = sc::mime::draft{}
+    .from({"IDs", "id@example.com"})
+    .to({"Ann Smith", "ann@example.com"})          // each call adds one; cc(), bcc(), reply_to() too
+    .subject("Re: Our IDs ✓")                       // UTF-8: encoded as it must be
+    .header("In-Reply-To", "<m1@example.com>")      // any other header, as given
+    .header("Auto-Submitted", "auto-replied")
+    .text("Thanks, 2 identities were loaded.\n")
+    .html("<p>Thanks, <b>2</b> identities were loaded.</p>\n")
+    .attach("report.pdf", "application/pdf", pdf_bytes)
+    .str();                                         // "\n" line ends; str(true): "\r\n" for SMTP
+```
+
+With both `text()` and `html()` the body is multipart/alternative (mail programs show the HTML,
+or the text when they can't); attachments put multipart/mixed around it. Text goes as UTF-8,
+quoted-printable when it isn't plain ASCII; attachments go base64. `attach(..., true, "logo@x")`
+makes an inline picture the HTML can show as `<img src="cid:logo@x">`. The Date header is set when
+it's written; sendmail adds Message-ID.
+
 ## Errors and threads
 
 `parse()` and `load()` throw `std::runtime_error` when there's no message to read (nothing, or no
@@ -112,12 +135,13 @@ each from one thread at a time.
 
 ## Not yet
 
-Writing messages, mbox files, and S/MIME or PGP signatures and encryption. GMime does all three,
-so they can come when they're needed.
+mbox files, and S/MIME or PGP signatures and encryption. GMime does all of them, so they can come
+when they're needed.
 
 ## The demo
 
 ```bash
 sc-mime-demo invoice.eml                 # from, to, subject, date, text, attachments
 sc-mime-demo invoice.eml --extract out   # saves the attachments into out/
+sc-mime-demo invoice.eml --reply         # a reply to it, text and HTML (sc::mime::draft)
 ```

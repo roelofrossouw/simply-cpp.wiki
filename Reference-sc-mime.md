@@ -15,6 +15,7 @@ Namespace `sc::mime`.
 - [sc::mime::content_type](#scmimecontent_type)
 - [sc::mime::mailbox, sc::mime::header](#scmimemailbox-scmimeheader)
 - [sc::mime::disposition, sc::mime::transfer_encoding](#scmimedisposition-scmimetransfer_encoding)
+- [sc::mime::draft](#scmimedraft)
 
 ## sc::mime::message
 
@@ -84,3 +85,17 @@ One part of a message. It keeps its message alive.
 |---|---|
 | `disposition` | `none`, `inline_`, `attachment` |
 | `transfer_encoding` | `none`, `seven_bit`, `eight_bit`, `binary`, `base64`, `quoted_printable`, `uuencode` |
+
+## sc::mime::draft
+
+A message to write (since 1.1.0). The setters return `*this`, so they chain.
+
+| Signature | Description |
+|---|---|
+| `draft &from(const mailbox &who);` | Also `to()`, `cc()`, `bcc()`, `reply_to()`; each call adds one. Names in UTF-8 are encoded (RFC 2047). |
+| `draft &subject(std::string_view text);` | UTF-8, encoded when it isn't plain ASCII. |
+| `draft &header(std::string_view name, std::string_view value);` | Any other header (In-Reply-To, References, Auto-Submitted ...), added as given; names may repeat. |
+| `draft &text(std::string_view utf8);` | The text/plain body, UTF-8, `\n` line ends. |
+| `draft &html(std::string_view utf8);` | The text/html body; with `text()` both go as multipart/alternative. |
+| `draft &attach(std::string_view filename, std::string_view type, std::string bytes, bool inline_ = false, std::string_view content_id = {});` | A file after the body (multipart/mixed), base64. `inline_` and `content_id` for a picture the HTML shows (`cid:`). |
+| `std::string str(bool crlf = false) const;` | The message as sent: headers (Date set now), a blank line, the body. `\n` line ends (sendmail), or `\r\n` (SMTP). |
