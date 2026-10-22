@@ -988,12 +988,30 @@ A host and port. See [Networking](Networking).
 | `operator<<` | `to_string()`. |
 | `[[nodiscard]] static ip_endpoint parse(const std::string_view text, const int default_port = 0);` | Reads `"host"`, `"host:port"`, `"[ipv6]"` or `"[ipv6]:port"`. A bare IPv6 address (`"::1"`, more than one `:`) has no port. `default_port` is used when the text has none. **Throws** `std::invalid_argument` for a missing host, a missing `]`, text after `]` that isn't `:port`, or a port that isn't 1 to 65535. |
 | `[[nodiscard]] static ip_endpoint from_redis(const std::string_view message);` | The target of a Redis Cluster redirect, `"MOVED <slot> <host>:<port>"` or `"ASK <slot> <host>:<port>"`; unbracketed IPv6 hosts are handled (the last `:` is the port). **Throws** `std::invalid_argument` (`"invalid Redis redirect: ..."`) otherwise. |
+| `[[nodiscard]] std::vector<socket_address> resolve(ip_use use = ip_use::connect, ip_protocol protocol = ip_protocol::tcp) const;` | The addresses the host and port name (getaddrinfo), IPv4 and IPv6 in the system's order; `ip_use::listen` for binding (an empty host is every interface). **Throws** `std::runtime_error` naming the endpoint when there are none. Since 1.21.0. |
+| `[[nodiscard]] static ip_endpoint from(const socket_address &address);` | The numeric host and port of an address; an IPv4-mapped IPv6 address (`::ffff:192.0.2.7`) as IPv4; `{"", 0}` for an empty one. Since 1.21.0. |
+| `[[nodiscard]] static ip_endpoint local_of(int socket);` `peer_of(int socket);` | A socket's own address (getsockname) and the other end's (getpeername); `{"", 0}` when the call fails. Since 1.21.0. |
+| `[[nodiscard]] std::optional<std::uint32_t> ipv4() const;` | The host as an IPv4 address in network byte order, as `in_addr::s_addr` and `sc::ip_address` keep it; nothing for IPv6 or a name. Since 1.21.0. |
 
 ```cpp
 auto ep = sc::ip_endpoint::parse("example.com", 443);   // {"example.com", 443}
 auto v6 = sc::ip_endpoint::parse("[::1]:6380");
 auto moved = sc::ip_endpoint::from_redis("MOVED 3999 127.0.0.1:6381");
 ```
+
+### `class sc::socket_address`, `enum class sc::ip_use`, `enum class sc::ip_protocol`
+
+Since 1.21.0. A socket address as the system's socket calls take it: a `sockaddr_storage` kept
+opaque, so the header needs no socket headers. `ip_use` is `connect` or `listen`; `ip_protocol`
+is `tcp` or `udp`.
+
+| Member | Description |
+|---|---|
+| `sockaddr *get();` `const sockaddr *get() const;` | For bind, connect, accept ... |
+| `std::uint32_t size() const;` | Its length (a `socklen_t`); before a call fills it in, the room there is. |
+| `std::uint32_t *size_pointer();` | For the calls that fill it and report the length (accept, getsockname, getpeername). |
+| `int family() const;` `bool ipv6() const;` | `AF_INET`, `AF_INET6` ...; 0 when empty. |
+| `int socket_type() const;` `int protocol() const;` | What to make the socket with, as getaddrinfo gave them (`SOCK_STREAM`, `IPPROTO_TCP` ...). |
 
 ---
 

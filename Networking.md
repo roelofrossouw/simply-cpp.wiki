@@ -51,6 +51,39 @@ invalid endpoint, missing host: :80
 
 The `ip-endpoint` format in [configuration structures](Configuration-Files#supported-keywords) uses this parser, and requires a port.
 
+### Socket addresses (since sc-core 1.21.0)
+
+`ip_endpoint` also gives the system's socket calls the addresses they take, and turns the ones they
+return back into endpoints, so code that opens sockets needn't include `arpa/inet.h` or `netdb.h`,
+call `getaddrinfo` or `inet_ntop`, or look inside a `sockaddr`:
+
+```cpp
+#include <ip_endpoint.h>
+#include <sys/socket.h>
+
+// Listening: resolve() for ip_use::listen ("0.0.0.0", "::" or an empty host is every interface).
+const auto address = sc::ip_endpoint{"0.0.0.0", 5800}.resolve(sc::ip_use::listen).front();
+const int fd = socket(address.family(), address.socket_type(), address.protocol());
+bind(fd, address.get(), address.size());
+listen(fd, 128);
+
+// Accepting: an empty socket_address for accept() to fill.
+sc::socket_address peer;
+const int client = accept(fd, peer.get(), peer.size_pointer());
+sc::ip_endpoint::from(peer);         // {"192.0.2.7", 51234}: an IPv4 client on an IPv6 socket as IPv4
+sc::ip_endpoint::local_of(client);   // the server's side: which address and port it came in on
+sc::ip_endpoint::peer_of(client);    // the client's, as from(peer)
+
+// Connecting: try each address in turn.
+for (const auto &each: sc::ip_endpoint{"db.example.com", 5432}.resolve()) { ... connect(s, each.get(), each.size()) ... }
+
+sc::ip_endpoint{"192.0.2.7", 0}.ipv4();   // the IPv4 address in network byte order (in_addr's s_addr); nothing for IPv6
+```
+
+`resolve()` throws `std::runtime_error` naming the endpoint when the name doesn't resolve.
+`socket_address` holds a `sockaddr_storage` without its header: `get()`, `size()`, `size_pointer()`,
+`family()`, `ipv6()`, `socket_type()` and `protocol()`.
+
 ## ip_endpoints.h
 
 `sc::ip_endpoints` is a list of endpoints written as `host[:port]` entries separated by `;`, such as `redis1:6379;redis2:6380`. It behaves like a `std::vector<sc::ip_endpoint>` and converts implicitly to and from both that vector and the string form, so any of them can be passed wherever the suite's modules take an `ip_endpoints`.
