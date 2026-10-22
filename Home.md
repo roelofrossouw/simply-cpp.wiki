@@ -40,6 +40,8 @@ int main(int argc, char *argv[]) {
 | **sc-tcp** | TCP servers and clients for many long-lived connections (devices, trackers): epoll/kqueue and a few worker threads | [TCP](TCP) | [sc-tcp](Reference-sc-tcp) |
 | **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
 | **sc-web** | Web document formats through STL-style ranges: XML on libxml2 (HTML and CSS to follow); sc-graphics reads SVG with it | [Web formats](Web) | [sc-web](Reference-sc-web) |
+| **sc-archive** | Archives (ZIP, tar) and stream compression (gzip, deflate, bzip2, xz, zstd): formats and codecs as two families of classes | [Archives and compression](Archive) | [sc-archive](Reference-sc-archive) |
+| **sc-office** | Office documents: the pictures in a Word document (Excel to come) | [Office documents](Office) | [sc-office](Reference-sc-office) |
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
 | **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
