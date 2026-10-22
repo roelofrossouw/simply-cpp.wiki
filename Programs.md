@@ -12,6 +12,7 @@ curl -fsSL https://apt.roelof.co.za/setup.sh | sudo bash      # once, to add the
 | **html2pdf** | Turns an HTML file into a PDF: headers and footers with page numbers, a table of contents, links and bookmarks, passwords, emoji | `sudo apt install html2pdf` | [HTML to PDF](HTML-to-PDF) |
 | **sc** (PHP extension) | `SC\Html2Pdf`, `SC\svg_to_png()` and base64 in PHP, for php-fpm, Apache and the command line | `sudo apt install simply-cpp-phplib` | [PHP](PHP) |
 | **yolo** | Finds objects in images, videos and folders of them with YOLO, as JSON | `sudo apt install yolo` | [AI](AI) |
+| **process-id** | Reads identity documents from images and PDFs (page by page) and stores each face's embedding in the database, moving each file read to a done folder | `sudo apt install process-id` | [AI](AI) |
 | **svg2img** | Renders an SVG as a PNG, JPEG, WebP, BMP or TIFF | `sudo apt install simply-cpp-image` | [Images](Images) |
 | **sc_pglib** (PostgreSQL extension) | base64 and Redis from SQL: `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
 
@@ -44,6 +45,24 @@ detections, `[centre x %, centre y %, width %, height %, confidence %, type]` (C
 0 person, 2 car, ...); a folder gives an object of them by file name. A video is looked at a
 frame a second (`--every`) and gives each kind of object's surest detection, or with `--full` a
 summary. `--model` is `nano` (the default) or `medium`; `--gpu` picks the GPU. In the `yolo` package.
+
+## process-id
+
+```bash
+process-id                                  # the images and PDFs in the current folder
+process-id -r /data/ids                     # and in its folders
+process-id -r --done /data/archive /data/ids
+```
+
+Reads identity documents (sc-ai's `sc::identity`: the ID or passport number, names and faces) from
+JPEG, PNG, TIFF, BMP, WebP and PDF files, and stores each face's embedding in
+`truckassist.id_embedding`. A PDF is read page by page, each page drawn at 216 dpi (sc-mupdf), as
+`scan.pdf#page 2`. Each file read moves into the done folder (`--done`, default `done` under the
+input's folder), keeping its subfolders and never overwriting; one whose database insert fails stays
+for the next run. `--recursive` skips every folder named like the done folder. The database comes
+from `--server`, `--database`, `--user` or libpq's environment (`PGHOST`, `PGDATABASE`, ...). In the
+`process-id` package, since 1.0.0 (AGPL-3.0, as it links MuPDF); until sc-ai 2.4.0 it was part of
+`simply-cpp-ai`, without PDFs.
 
 ## The sc PHP extension
 
