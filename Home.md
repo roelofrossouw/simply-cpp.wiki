@@ -37,7 +37,7 @@ int main(int argc, char *argv[]) {
 | **sc-db** | PostgreSQL through libpq | [Database](Database) | [sc-db](Reference-sc-db) |
 | **sc-redis** | Redis Cluster client | [Redis](Redis) | [sc-redis](Reference-sc-redis) |
 | **sc-cassandra** | Cassandra (CQL) client: the native protocol, no driver | [Cassandra](Cassandra) | [sc-cassandra](Reference-sc-cassandra) |
-| **sc-tcp-server** | TCP server for many long-lived connections (devices, trackers): epoll/kqueue and a few worker threads | [TCP server](TCP-Server) | [sc-tcp-server](Reference-sc-tcp-server) |
+| **sc-tcp** | TCP servers and clients for many long-lived connections (devices, trackers): epoll/kqueue and a few worker threads | [TCP](TCP) | [sc-tcp](Reference-sc-tcp) |
 | **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
 | **sc-web** | Web document formats through STL-style ranges: XML on libxml2 (HTML and CSS to follow); sc-graphics reads SVG with it | [Web formats](Web) | [sc-web](Reference-sc-web) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
