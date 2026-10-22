@@ -23,6 +23,7 @@ sudo apt -y install simply-cpp-dev            # sc-core
 sudo apt -y install simply-cpp-db-dev         # sc-db: PostgreSQL
 sudo apt -y install simply-cpp-redis-dev      # sc-redis
 sudo apt -y install simply-cpp-cassandra-dev  # sc-cassandra
+sudo apt -y install simply-cpp-tcp-server-dev # sc-tcp-server
 sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
 sudo apt -y install simply-cpp-web-dev        # sc-web: XML (HTML and CSS to follow)
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
@@ -53,7 +54,7 @@ brew install simply-cpp-ai                    # sc-ai
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp-server, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -139,6 +140,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-db | `sc-db` | `sc::sc-db` | `pgsql.h` |
 | sc-redis | `sc-redis` | `sc::sc-redis` | `redis.h` |
 | sc-cassandra | `sc-cassandra` | `sc::sc-cassandra` | `cassandra.h` |
+| sc-tcp-server | `sc-tcp-server` | `sc::sc-tcp-server` | `tcp_server.h` |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
 | sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
