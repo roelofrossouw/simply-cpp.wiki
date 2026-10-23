@@ -84,6 +84,51 @@ page.restore();
 pdf.protect({"open sesame", "admin"});                     // user password, owner password
 ```
 
+## Reading and merging existing PDFs
+
+Since 4.3.0 sc-pdflite reads PDFs too, written by anyone: `sc::pdflite::reader` gives a file's
+pages and objects, and `merge()`, `protect()` and `decorate()` write existing files again. That's
+what a report needs to have appendices put behind it, a letterhead under its pages, or passwords
+added afterwards, without pdftk.
+
+```cpp
+sc::pdflite::merge({"report.pdf", "appendix-a.pdf", "appendix-b.pdf"}, "report.pdf"); // into the first
+sc::pdflite::protect("report.pdf", "report.pdf", {"", "owner"});                       // anyone may open and print
+sc::pdflite::decorate("report.pdf", "letterhead.pdf", "report.pdf");                    // its pages behind the report's
+sc::pdflite::decorate("report.pdf", "copy.pdf", "report.pdf", sc::pdflite::layer::over); // a stamp over them
+
+const sc::pdflite::reader pdf{"scan.pdf", "password"};    // the user's or the owner's, if it's encrypted
+pdf.page_count();                                         // the page tree's pages, in order
+pdf.page(0);                                              // a page's dictionary, inherited /MediaBox etc. filled in
+pdf.decoded(*pdf.stream(12));                             // a stream's data, FlateDecode undone
+```
+
+- **What it reads:** cross-reference tables and streams, object streams, incremental updates (the
+  newest object wins), linearized files; files encrypted by the standard security handler (RC4 40
+  and 128 bits, AES-128, AES-256), opened by the user's password, the owner's, or none when only
+  an owner's is set.
+- **Damaged files:** repaired as they're read, as qpdf and MuPDF repair them. When the
+  cross-reference doesn't lead to the objects (a file cut short, offsets that are off), it's
+  rebuilt by scanning the file, objects in object streams included; a page tree that can't be
+  read gives the pages in the order they're in the file. `reader::repaired()` says it happened.
+  What can't be repaired throws: no catalog or pages left, or an RC4 or AES-128 file whose
+  trailer, and with it the `/ID` their key is made from, is lost.
+- **What a merge keeps:** each page as it was (content, resources, annotations, links to pages of
+  its own file), streams copied as they're encoded; the first file's title, bookmarks and named
+  destinations. The other files' bookmarks, form fields (their widgets still show), tagged
+  structure and metadata aren't copied.
+- **Backgrounds and stamps:** `decorate()` draws the decoration's page n on page n and its last
+  page on every page after, as pdftk's `multibackground` and `multistamp` do, and the result draws
+  exactly as pdftk's does (compared pixel for pixel): turned upright as each page is shown
+  (`/Rotate`), scaled to fit its crop box keeping its proportions, and centred. Each decoration
+  page is a form XObject, written once however many pages show it.
+- **Output:** written beside the target and renamed at the end, so it may be one of the inputs,
+  and a failure leaves it as it was. With a `protection`, it's encrypted with AES-256 whatever the
+  inputs had.
+
+`sc-pdflite-merge a.pdf b.pdf -o all.pdf [--background L.pdf] [--stamp S.pdf] [--user-password X]
+[--owner-password Y]` does it from the command line.
+
 ## Built from PDF's own objects
 
 Everything in the file is built from [`pdflite/object.h`](Reference-sc-pdflite#objecth)'s

@@ -2,7 +2,8 @@
 
 Headers: `<pdflite.h>` (all of them), or each part's own: `<pdflite/object.h>`, `<pdflite/file.h>`,
 `<pdflite/content.h>`, `<pdflite/document.h>`, `<pdflite/resource.h>`, `<pdflite/image.h>`,
-`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>`, `<pdflite/font.h>`, `<pdflite/encryption.h>` · Namespace: `sc::pdflite` · CMake:
+`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>`, `<pdflite/font.h>`, `<pdflite/encryption.h>`,
+`<pdflite/reader.h>`, `<pdflite/merge.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
 Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL) · Licence: Apache-2.0
 
@@ -20,6 +21,8 @@ written in PDF's own coordinates (y up from the bottom). Section numbers are ISO
 - [Pictures: image.h, jpeg.h, png.h, svg.h](#pictures)
 - [font.h](#fonth)
 - [encryption.h](#encryptionh)
+- [reader.h](#readerh)
+- [merge.h](#mergeh)
 
 ---
 
@@ -156,3 +159,46 @@ and stream is encrypted with AES-256-CBC, a fresh random IV before each. Since 4
 | `std::string encrypt(std::string_view data) const` | A random IV, then AES-256-CBC with PKCS#7 padding (7.6.3). |
 | `static std::optional<std::string> key_for(const dictionary &encrypt, std::string_view password)` | Opening a file: the file key a password unlocks (user or owner), or `nullopt` for a wrong one. Throws `std::invalid_argument` for a dictionary that isn't revision 6. |
 | `static std::string decrypt(std::string_view key, std::string_view data)` | Data `encrypt()` made, decrypted; throws `std::invalid_argument` when it isn't. |
+
+## reader.h
+
+An existing PDF read (7.5), for copying its pages. Since 4.3.0.
+
+It reads cross-reference tables and streams, object streams, incremental updates (the newest
+object wins) and FlateDecode with PNG and TIFF predictors. It opens files encrypted by the
+standard security handler: RC4 40 and 128 bits and AES-128 (revisions 2 to 4), and AES-256
+(revision 6). A damaged file is repaired as it's read: when its cross-reference doesn't lead to
+its objects, it's rebuilt by scanning the file for them (objects in object streams too, the
+trailer pieced together, the catalog found by its `/Type`), and a page tree that can't be read gives
+the pages in file order. The whole file is read into memory. Copies share what's been read.
+
+| Member | |
+|---|---|
+| `struct stream` | `dictionary entries`, `std::string data`: a stream as the file holds it, decrypted but still encoded by its filters. |
+| `explicit reader(const std::filesystem::path &file, std::string_view password = {})` | Reads a file and opens it with `password` (the user's or the owner's); an empty one opens a file that needs none (an owner password only). Throws `std::runtime_error` when it can't be read, isn't a PDF, is damaged beyond repair (no catalog or pages, or an RC4 or AES-128 file whose `/ID` is lost), uses another security handler, or the password doesn't open it. |
+| `static reader from_memory(std::string bytes, std::string_view password = {})` | The same, from memory. |
+| `const dictionary &trailer() const` | The newest trailer. |
+| `bool encrypted() const` | Whether it was encrypted (what's read is decrypted). |
+| `bool repaired() const` | Whether its cross-reference had to be rebuilt by scanning the file (a damaged file). |
+| `object get(std::uint32_t id) const` | An object's value, a stream's dictionary for a stream; `null` for one that's free or missing. |
+| `bool is_stream(std::uint32_t id) const`, `std::optional<stream> stream(std::uint32_t id) const` | Whether it's a stream, and the stream. |
+| `object resolve(const object &value) const` | `value`, or what it refers to when it's a reference. |
+| `std::string decoded(const stream &encoded) const` | Its data with FlateDecode undone; throws `std::runtime_error` for other filters. |
+| `const std::vector<std::uint32_t> &pages() const`, `std::size_t page_count() const` | The pages' object numbers, in order. |
+| `dictionary page(std::size_t index) const` | A page's dictionary with `/Resources`, `/MediaBox`, `/CropBox` and `/Rotate` inherited from the page tree filled in. Throws `std::out_of_range`. |
+| `dictionary catalog() const` | The catalog (`/Root`). |
+
+## merge.h
+
+Existing PDFs written again. Since 4.3.0. The output is written beside the target and renamed at
+the end: it may be one of the inputs, and a failure leaves it as it was. A file without pages isn't
+written (`std::invalid_argument`): readers refuse one.
+
+| Function | |
+|---|---|
+| `void merge(const std::vector<std::reference_wrapper<const reader>> &inputs, const std::filesystem::path &output, const std::optional<protection> &protect = std::nullopt)` | The inputs' pages, in order, in a new file. Each page as it was: content, resources, annotations, links to pages of its own file; streams copied as they're encoded. The first input's document information, bookmarks and named destinations come too; the others' bookmarks, form fields, tagged structure and metadata don't. `protect`: passwords (AES-256). Throws `std::runtime_error` when it can't be written. |
+| `void merge(const std::vector<std::filesystem::path> &inputs, ...)`, `void merge(std::initializer_list<std::filesystem::path> inputs, ...)` | The same for files, read without a password: `merge({"report.pdf", "appendix.pdf"}, "report.pdf")`. |
+| `void protect(const std::filesystem::path &input, const std::filesystem::path &output, const protection &settings, std::string_view password = {})` | `input` written again with passwords (AES-256); `password` opens it when it's encrypted already. |
+| `enum class layer { behind, over }` | Where `decorate()` draws: behind the page's content (a letterhead) or over it (a stamp). |
+| `void decorate(const reader &input, const reader &decoration, const std::filesystem::path &output, layer where = layer::behind, const std::optional<protection> &protect = std::nullopt)` | `input` written again with the decoration's page n drawn on page n and its last page on every page after (pdftk's `multibackground` and `multistamp`): turned upright as each page is shown, scaled to fit its crop box keeping its proportions, centred. Each decoration page is a form XObject written once. The input's information, bookmarks and named destinations are kept; the decoration's annotations aren't drawn. Throws `std::invalid_argument` for a decoration without pages. |
+| `void decorate(const std::filesystem::path &input, const std::filesystem::path &decoration, ...)` | The same for files, read without a password. |
