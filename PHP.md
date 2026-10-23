@@ -57,7 +57,9 @@ pdftk and pdfmerge did:
 | `... user_pw Y` | `['user_password' => 'Y']` |
 | `pdftk in.pdf input_pw Y ...` | `SC\Pdf::protect('in.pdf', 'out.pdf', [...], 'Y')`; an owner password alone needs none |
 
-`merge()` keeps the first file's title, bookmarks and named destinations; `$protection` (the
+A JPEG or PNG among `merge()`'s files becomes a page the size of the page before it, upright
+(EXIF orientation), fitted and centred (since sc-phplib 1.3.0, on sc-pdflite 4.4.0); other picture
+formats need converting first. `merge()` keeps the first file's title, bookmarks and named destinations; `$protection` (the
 last argument of `merge()` and `decorate()`) encrypts the result with AES-256. Filling PDF forms
 (pdftk's `fill_form`) isn't there yet.
 

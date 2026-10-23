@@ -93,6 +93,7 @@ added afterwards, without pdftk.
 
 ```cpp
 sc::pdflite::merge({"report.pdf", "appendix-a.pdf", "appendix-b.pdf"}, "report.pdf"); // into the first
+sc::pdflite::merge({"report.pdf", "photo.jpg", "scan.png"}, "report.pdf");             // pictures as pages (4.4.0)
 sc::pdflite::protect("report.pdf", "report.pdf", {"", "owner"});                       // anyone may open and print
 sc::pdflite::decorate("report.pdf", "letterhead.pdf", "report.pdf");                    // its pages behind the report's
 sc::pdflite::decorate("report.pdf", "copy.pdf", "report.pdf", sc::pdflite::layer::over); // a stamp over them
@@ -117,6 +118,10 @@ pdf.decoded(*pdf.stream(12));                             // a stream's data, Fl
   its own file), streams copied as they're encoded; the first file's title, bookmarks and named
   destinations. The other files' bookmarks, form fields (their widgets still show), tagged
   structure and metadata aren't copied.
+- **Pictures as pages** (since 4.4.0): a JPEG or PNG among `merge()`'s files (known by its first
+  bytes) becomes a page the size of the page before it (the next file's first page when it comes
+  first; A4 without any PDF), turned upright by its EXIF orientation, scaled to fit keeping its
+  proportions, and centred; a JPEG goes in as it is. Other formats aren't read yet.
 - **Backgrounds and stamps:** `decorate()` draws the decoration's page n on page n and its last
   page on every page after, as pdftk's `multibackground` and `multistamp` do, and the result draws
   exactly as pdftk's does (compared pixel for pixel): turned upright as each page is shown
