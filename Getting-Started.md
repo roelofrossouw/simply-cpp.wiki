@@ -12,6 +12,14 @@ macOS.
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash
 ```
 
+On Ubuntu that adds only the simply-cpp repository. A machine running sc-ai on a GPU also needs
+NVIDIA's CUDA repository, for the CUDA libraries ONNX Runtime uses; `--cuda` adds it (NVIDIA's
+`cuda-keyring` for the machine's Ubuntu release):
+
+```bash
+curl -fsSL https://apt.roelof.co.za/setup.sh | bash -s -- --cuda
+```
+
 Then install the development package of each module you use.
 
 ### Ubuntu (jammy, noble, resolute)

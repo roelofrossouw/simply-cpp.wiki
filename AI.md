@@ -9,7 +9,7 @@ Full API: [Reference: sc-ai](Reference-sc-ai).
 From the simply-cpp apt repository / Homebrew tap (see [Getting started](Getting-Started)):
 
 ```bash
-curl -fsSL https://apt.roelof.co.za/setup.sh | bash   # registers the apt repo or taps the Homebrew tap
+curl -fsSL https://apt.roelof.co.za/setup.sh | bash -s -- --cuda   # the apt repo (and NVIDIA's CUDA one), or the Homebrew tap
 
 # Ubuntu
 sudo apt -y install simply-cpp-dev simply-cpp-image-dev simply-cpp-ai-dev
@@ -263,7 +263,7 @@ Model names are looked up as given, then with `.onnx` added, then in the models 
 
 ## GPU and CPU
 
-- **Linux**: the apt ONNX Runtime package is the GPU/CUDA build. sc-ai uses CUDA when ONNX Runtime offers the CUDA execution provider and the CUDA libraries (`libcublasLt`) can be loaded; otherwise it prints a note to stderr and runs on the CPU (4 threads per model). A matching NVIDIA driver and CUDA setup must already be installed; the note suggests a CUDA 13 toolkit.
+- **Linux**: the apt ONNX Runtime package is the GPU/CUDA build. sc-ai uses CUDA when ONNX Runtime offers the CUDA execution provider and the CUDA libraries (`libcublasLt`) can be loaded; otherwise it prints a note to stderr and runs on the CPU (4 threads per model). A matching NVIDIA driver and CUDA setup must already be installed; the note suggests a CUDA 13 toolkit. `setup.sh --cuda` adds NVIDIA's CUDA repository for the CUDA libraries; the driver is the machine's own.
 - **Several GPUs** (since 2.2.0): a model runs on one CUDA device, 0 unless you choose another. `sc::onnx`, `sc::yolo` and `sc::facedetector` take the GPU to use; `sc::onnx::gpus()` says how many there are (0 without CUDA, and on macOS). A GPU that isn't there throws `std::invalid_argument`. To use them all, give each thread its own models on a GPU of its own, in turn:
 
   ```cpp
