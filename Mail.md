@@ -121,7 +121,8 @@ const auto mail = sc::mime::draft{}
 ```
 
 With both `text()` and `html()` the body is multipart/alternative (mail programs show the HTML,
-or the text when they can't); attachments put multipart/mixed around it. Text goes as UTF-8,
+or the text when they can't); pictures the HTML shows (inline, with a Content-ID) go with it in
+multipart/related (since 1.1.1), and other attachments put multipart/mixed around it all. Text goes as UTF-8,
 quoted-printable when it isn't plain ASCII; attachments go base64. `attach(..., true, "logo@x")`
 makes an inline picture the HTML can show as `<img src="cid:logo@x">`. The Date header is set when
 it's written; sendmail adds Message-ID.

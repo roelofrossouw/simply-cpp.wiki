@@ -97,5 +97,5 @@ A message to write (since 1.1.0). The setters return `*this`, so they chain.
 | `draft &header(std::string_view name, std::string_view value);` | Any other header (In-Reply-To, References, Auto-Submitted ...), added as given; names may repeat. |
 | `draft &text(std::string_view utf8);` | The text/plain body, UTF-8, `\n` line ends. |
 | `draft &html(std::string_view utf8);` | The text/html body; with `text()` both go as multipart/alternative. |
-| `draft &attach(std::string_view filename, std::string_view type, std::string bytes, bool inline_ = false, std::string_view content_id = {});` | A file after the body (multipart/mixed), base64. `inline_` and `content_id` for a picture the HTML shows (`cid:`). |
+| `draft &attach(std::string_view filename, std::string_view type, std::string bytes, bool inline_ = false, std::string_view content_id = {});` | A file after the body (multipart/mixed), base64. With `inline_` and a `content_id`: a picture the HTML shows as `<img src="cid:...">`, kept with the HTML in multipart/related (since 1.1.1). |
 | `std::string str(bool crlf = false) const;` | The message as sent: headers (Date set now), a blank line, the body. `\n` line ends (sendmail), or `\r\n` (SMTP). |
