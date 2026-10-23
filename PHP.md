@@ -2,7 +2,7 @@
 
 The `sc` PHP extension (apt `simply-cpp-phplib`, [repo](https://github.com/roelofrossouw/simply-cpp-phplib))
 brings simply-cpp to PHP in the `SC` namespace. It's a thin wrapper: the work is done by the
-modules' shared libraries (sc-html2pdf, sc-image, sc-core), which the package depends on.
+modules' shared libraries (sc-html2pdf, sc-pdflite, sc-image, sc-core), which the package depends on.
 Apache-2.0; AGPL modules (sc-mupdf) stay out of it.
 
 ```bash
@@ -17,6 +17,12 @@ $pdf->pageCount();
 
 $png = SC\svg_to_png($svg, 800);       // 800 wide, the aspect ratio kept
 SC\base64_encode($bytes);  SC\base64_decode($text);
+
+// Existing PDFs (since 1.2.0, on sc-pdflite): any PDF, encrypted or damaged
+SC\Pdf::merge(['/tmp/report.pdf', $appendix], '/tmp/report.pdf');   // into the first one
+SC\Pdf::decorate('/tmp/report.pdf', $letterhead, '/tmp/report.pdf'); // behind every page; 'over' for a stamp
+SC\Pdf::protect('/tmp/report.pdf', '/tmp/report.pdf', ['owner_password' => $secret, 'permissions' => ['annotate' => true]]);
+SC\Pdf::pageCount('/tmp/report.pdf');
 ```
 
 The options are [sc::html2pdf's](Reference-sc-html2pdf) by name: `size`, `landscape`,
@@ -34,6 +40,26 @@ runs `phpenmod -s ALL sc` and restarts php-fpm when it runs; upgrades restart it
 **Adding to it.** Each part is a file in `src/` (an area: a function table and a `startup()`
 for classes) on PHP's own C API, with `src/php_glue.h`'s helpers; `src/sc_php.cpp` lists them.
 Tests are `tests/*.php`, run by ctest with only the extension loaded.
+
+## Merging, backgrounds and passwords
+
+`SC\Pdf`'s static methods write existing PDFs again, with [sc-pdflite](PDF-Lite)'s reader:
+encrypted files (RC4, AES-128, AES-256) and damaged ones (repaired as they're read) included.
+The output may be one of the inputs, and a failure leaves it as it was. They take over what
+pdftk and pdfmerge did:
+
+| pdftk | sc |
+|---|---|
+| `pdftk a.pdf b.pdf cat output c.pdf` | `SC\Pdf::merge(['a.pdf', 'b.pdf'], 'c.pdf')` |
+| `pdftk in.pdf multibackground bg.pdf output out.pdf` | `SC\Pdf::decorate('in.pdf', 'bg.pdf', 'out.pdf')`, drawn exactly as pdftk draws it |
+| `pdftk in.pdf multistamp st.pdf output out.pdf` | `SC\Pdf::decorate('in.pdf', 'st.pdf', 'out.pdf', 'over')` |
+| `... owner_pw X allow ModifyAnnotations ScreenReaders printing` | `['owner_password' => 'X', 'permissions' => ['annotate' => true]]` (printing and screen readers are allowed by default) |
+| `... user_pw Y` | `['user_password' => 'Y']` |
+| `pdftk in.pdf input_pw Y ...` | `SC\Pdf::protect('in.pdf', 'out.pdf', [...], 'Y')`; an owner password alone needs none |
+
+`merge()` keeps the first file's title, bookmarks and named destinations; `$protection` (the
+last argument of `merge()` and `decorate()`) encrypts the result with AES-256. Filling PDF forms
+(pdftk's `fill_form`) isn't there yet.
 
 ## In your IDE
 
@@ -63,7 +89,7 @@ Instead of setters, the options go in one array when the document is made:
 | `->Save($file, $owner, $user, $draw_borders)` | `'owner_password' => $owner, 'user_password' => $user, 'draw_margins' => true`, then `->save($file)` |
 | (write a file, then read it) | `->output()`, the PDF as a string |
 | `svg2png($svg)` | `SC\svg_to_png($svg)` |
-| `c_html2pdf::Merge(...)` | not yet (it used Ghostscript; a merge is planned) |
+| `c_html2pdf::Merge(...)` | `SC\Pdf::merge([$file1, $file2], $file1, ['owner_password' => ..., 'user_password' => ...])` |
 
 Three things look different:
 
