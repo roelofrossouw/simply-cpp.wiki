@@ -91,6 +91,8 @@ $out['Prices']['B2'] = 18.5;                            // null, a number, text 
 $out['Prices']['B3']->formula = '=B2*2';                // Excel calculates it on opening
 $out['Prices']['B3']->style->font->bold = true;         // styles since sc-phplib 1.6.0
 $out['Prices']['B2']->style = ['font' => ['size' => 14, 'color' => '#1f4e79'], 'background' => '#ddebf7'];
+$out['Prices']['B3']->style->font->italic = true;       // italic, underline, borders since 1.7.0
+$out['Prices']['B3']->style->borders->bottom = ['line' => 'double', 'color' => '#1f4e79'];
 $out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
 $out->save('/tmp/prices.xlsx');
@@ -110,6 +112,15 @@ echo $out->output();                                    // the .xlsx as a string
   (`$cell->style->font->bold = true`) or set the whole style: another cell's
   (`$a->style = $b->style`), an array (`['font' => ['bold' => true], 'background' => '#ddebf7']`,
   what's left out is the default) or null for the plain style. A cell with only a style is kept.
+- **Italic, underline and borders** (since sc-phplib 1.7.0, on sc-office 1.4.0): `Font` has
+  `italic` and `underline` (Excel's names: `"single"`, `"double"`, `"singleAccounting"`,
+  `"doubleAccounting"`; true is single, null none). A style's `borders` is a `Borders` with `left`,
+  `right`, `top` and `bottom`, each an `Edge` with a `line` (Excel's names: `"thin"`, `"medium"`,
+  `"thick"`, `"hair"`, `"dotted"`, `"dashed"`, `"double"`, `"dashDot"`, `"mediumDashDot"` ...;
+  null for none) and a `color` (null: automatic). Set a side to a line, `['line' => ..., 'color'
+  => ...]` or another cell's `Edge`; set `borders` to the sides by name (`['top' => 'thin',
+  'bottom' => 'double']`, the rest none), one edge for all four (`'thin'`), another cell's
+  `Borders`, or null.
 - **Column widths:** `$sheet->width('B')` is a column's width in characters (so many `0`s, as
   Excel shows it), null for the default; `$sheet->width('B', 20)` sets it (0 to 255, null for the
   default) and `$sheet->widths` lists them by column number. A column is letters or a number
@@ -119,7 +130,7 @@ echo $out->output();                                    // the .xlsx as a string
 - **Sheets** are added by `$book[$name]` or `$book->add($name)` (which throws when the name is in
   use), with Excel's rules for names: 1 to 31 characters, none of `: \ / ? * [ ]`. They can't be
   removed or replaced.
-- **Views:** a `Sheet`, `Row`, `Cell`, `Style` or `Font` is a view into its workbook, which it keeps alive; changing
+- **Views:** a `Sheet`, `Row`, `Cell`, `Style`, `Font`, `Borders` or `Edge` is a view into its workbook, which it keeps alive; changing
   it changes the workbook. `clone $book` makes a separate workbook.
 - Every failure is an `SC\Exception`: a file that isn't an `.xlsx`, a name that isn't a cell's
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without

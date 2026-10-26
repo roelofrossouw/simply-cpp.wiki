@@ -66,6 +66,7 @@ prices["B3"].formula = "=B2*2";
 prices["A1"].style = {.font = {.size = 14, .color = sc::color::White, .bold = true},
                       .background = sc::color{"#4472c4"}};
 prices["B3"].style.font.bold = true;
+prices["B3"].style.borders.bottom = {sc::office::excel::line::doubled};   // since 1.4.0
 prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
@@ -81,7 +82,14 @@ workbook, sheet or row it's `at()`.
   style), `name()` gives `"B3"`.
 - **A style** (`excel::style`, since 1.3.0) is how a cell looks: `font.size` (an `sc::distance`, so
   a plain number is points), `font.color` and `background` (`sc::color`; a solid fill; alpha left
-  out), `font.bold`. What isn't set is Excel's default: Calibri 11, automatic colour, no fill.
+  out), `font.bold`; since 1.4.0 `font.italic`, `font.underline` (`excel::underline`: `single`,
+  `doubled`, `single_accounting`, `double_accounting`) and `borders`: `left`, `right`, `top`,
+  `bottom`, each an `excel::edge` of a `line` (`excel::line`: `thin`, `medium`, `thick`,
+  `doubled`, `hair`, `dotted`, `dashed` and the dash-dot kinds) and a `color`;
+  `excel::borders::all({excel::line::thin})` gives all four sides one edge. `name()`,
+  `line_named()` and `underline_named()` give and take Excel's names (`"double"`,
+  `"mediumDashDot"`). What isn't set is Excel's default: Calibri 11, automatic colour, no fill,
+  no borders.
 - **Column widths** (since 1.3.0): `sheet.width("B")` is a column's width in characters (so many
   `0`s, as Excel shows it), none for the default (8.43); `sheet.width("B", 20)` sets it (0 to 255,
   `std::nullopt` for the default), by letters or number; `widths()` lists them.
@@ -108,7 +116,7 @@ Writing gives each cell its value, formula and style, text inline, and the colum
 calculates the formulas when it opens the file. A workbook without sheets, a number that isn't
 finite or a font size outside 1 to 409 points throws `std::invalid_argument`, and no file is made.
 
-Not covered yet: fonts other than Calibri, italics and underlines, borders, alignment, number
+Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, alignment, number
 formats, row heights, merged cells, pictures and charts.
 
 ## Not yet

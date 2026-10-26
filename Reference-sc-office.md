@@ -58,9 +58,13 @@ How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook'
 |---|---|
 | `std::optional<sc::distance> font::size;` | In points: `14`, or `sc::dist::point(14)`. Written, it must be 1 to 409 points. |
 | `std::optional<sc::color> font::color;` | `sc::color{"#c00000"}`, `sc::color::Red`...; alpha is left out. |
-| `bool font::bold;` | |
+| `bool font::bold;`, `bool font::italic;` | Italic since 1.4.0. |
+| `excel::underline font::underline;` | `none`, `single`, `doubled`, `single_accounting`, `double_accounting` (the accounting ones run the cell's width). Since 1.4.0. |
 | `excel::font style::font;` | |
 | `std::optional<sc::color> style::background;` | A solid fill; none when it isn't set. |
+| `excel::borders style::borders;` | `edge left, right, top, bottom;` each `edge{excel::line line; std::optional<sc::color> color;}` (no colour: automatic). `static borders all(const edge &)` gives all four sides one edge: `borders::all({line::thin})`. Since 1.4.0. |
+| `enum class line` | A border's line: `none`, `thin`, `medium`, `thick`, `hair`, `dotted`, `dashed`, `doubled`, `dash_dot`, `dash_dot_dot`, `slant_dash_dot`, `medium_dashed`, `medium_dash_dot`, `medium_dash_dot_dot`. Since 1.4.0. |
+| `std::string_view name(underline)`, `name(line)`; `underline_named(std::string_view)`, `line_named(std::string_view)` | Excel's names (`"double"`, `"mediumDashDot"`) and back; `std::invalid_argument` for a name Excel doesn't have. Since 1.4.0. |
 | `bool style::empty() const;` | Whether it's Excel's plain style. Both compare with `==`. |
 
 ### cell
