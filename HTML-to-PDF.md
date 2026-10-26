@@ -30,6 +30,7 @@ BSD-3-Clause).
 - [Install the libraries](#install-the-libraries)
 - [A first PDF in C++](#a-first-pdf-in-c)
 - [Settings](#settings)
+- [From PHP](#from-php)
 - [HTML on any canvas](#html-on-any-canvas)
 
 # Using html2pdf
@@ -295,6 +296,25 @@ A few more than the command line has:
 - `draw_margins = true` outlines the margins, header and footer.
 
 The protection works as in [PDF](PDF#passwords).
+
+## From PHP
+
+**[html2pdf-php](https://github.com/roelofrossouw/html2pdf-php)** is a PHP extension that does all
+of this from PHP, with the same options by name:
+
+```bash
+sudo apt -y install html2pdf-php         # Ubuntu; enabled for every PHP SAPI, php-fpm restarted
+```
+
+```php
+$pdf = new SC\Html2Pdf($html, ['header' => '<p>page #Page# of #ToPage#</p>', 'size' => 'A4',
+                               'margins' => ['top' => 10, 'first_top' => 60], 'toc_page' => 2]);
+header('Content-Type: application/pdf');
+echo $pdf->output();                     // or $pdf->save('/tmp/report.pdf')
+```
+
+Its README lists every option, and it comes with stubs for PhpStorm and Intelephense. On macOS,
+build it from source against Homebrew's PHP.
 
 ## HTML on any canvas
 

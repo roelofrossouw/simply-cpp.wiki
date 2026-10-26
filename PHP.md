@@ -5,6 +5,10 @@ brings simply-cpp to PHP in the `SC` namespace. It's a thin wrapper: the work is
 modules' shared libraries (sc-html2pdf, sc-pdflite, sc-image, sc-core), which the package depends on.
 Apache-2.0; AGPL modules (sc-mupdf) stay out of it.
 
+Only need HTML to PDF? **[html2pdf-php](https://github.com/roelofrossouw/html2pdf-php)** is that part
+on its own (`sudo apt install html2pdf-php`), with the same `SC\Html2Pdf`: see
+[HTML to PDF](HTML-to-PDF#from-php). Install one or the other: PHP loads only one of the two.
+
 ```bash
 sudo apt install simply-cpp-phplib      # enabled for every PHP SAPI; php-fpm restarted
 ```
