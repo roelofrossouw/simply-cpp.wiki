@@ -2,7 +2,7 @@
 
 The `sc` PHP extension (apt `simply-cpp-phplib`, [repo](https://github.com/roelofrossouw/simply-cpp-phplib))
 brings simply-cpp to PHP in the `SC` namespace. It's a thin wrapper: the work is done by the
-modules' shared libraries (sc-html2pdf, sc-pdflite, sc-image, sc-core), which the package depends on.
+modules' shared libraries (sc-html2pdf, sc-pdflite, sc-office, sc-image, sc-core), which the package depends on.
 Apache-2.0; AGPL modules (sc-mupdf) stay out of it.
 
 Only need HTML to PDF? **[html2pdf-php](https://github.com/roelofrossouw/html2pdf-php)** is that part
@@ -66,6 +66,49 @@ A JPEG or PNG among `merge()`'s files becomes a page the size of the page before
 formats need converting first. `merge()` keeps the first file's title, bookmarks and named destinations; `$protection` (the
 last argument of `merge()` and `decorate()`) encrypts the result with AES-256. Filling PDF forms
 (pdftk's `fill_form`) isn't there yet.
+
+## Excel workbooks
+
+`SC\Excel` (since sc-phplib 1.5.0, on sc-office 1.2.0) reads and writes `.xlsx` files: sheets of
+cells with their values and formulas, as sc-office's [Excel classes](Office#excel-workbooks) do.
+`Workbook`, `Sheet` and `Row` work like arrays: `foreach`, `count()`, `isset()`, `[]` and
+`unset()`.
+
+```php
+use SC\Excel\Workbook;
+
+$book = Workbook::open('prices.xlsx');                  // or Workbook::fromString($bytes)
+foreach ($book as $name => $sheet)                      // the sheets, by name
+    foreach ($sheet as $r => $row)                      // the rows that have cells, from 0
+        foreach ($row as $c => $cell)                   // the cells that are set, by column
+            echo $cell->name, ' ', $cell->value, ' ', $cell->formula;   // B3 18.5 =B2*2
+if (isset($book['Prices']['B2']))                       // sheet names ignore case, as in Excel
+    $price = $book['Prices']['B2']->value;              // or $book['Prices'][[1, 1]]
+
+$out = new Workbook();
+$out['Prices']['A1'] = 'Item';                          // the sheet added, as with an array
+$out['Prices']['B2'] = 18.5;                            // null, a number, text or a bool
+$out['Prices']['B3']->formula = '=B2*2';                // Excel calculates it on opening
+unset($out['Prices']['A1']);
+$out->save('/tmp/prices.xlsx');
+header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+echo $out->output();                                    // the .xlsx as a string
+```
+
+- **Cells** are found by name (`"B3"`) or `[row, column]` from 0, and in a row by column number or
+  letters (`$row['B']`). A `Cell` has `row`, `column` and `name` (read only), `value` and
+  `formula`. Numbers come back as floats (Excel's numbers are); dates are numbers, days since
+  1899-12-30; an error such as `#DIV/0!` reads as its text; a formula's value is the one it last
+  calculated (null when it never was). Assigning a `Cell` copies its value and formula.
+- **Reading a cell that isn't there** gives a null value and no formula, and adds nothing;
+  setting its value or formula adds it. `isset()` says whether it's there.
+- **Sheets** are added by `$book[$name]` or `$book->add($name)` (which throws when the name is in
+  use), with Excel's rules for names: 1 to 31 characters, none of `: \ / ? * [ ]`. They can't be
+  removed or replaced.
+- **Views:** a `Sheet`, `Row` or `Cell` is a view into its workbook, which it keeps alive; changing
+  it changes the workbook. `clone $book` makes a separate workbook.
+- Every failure is an `SC\Exception`: a file that isn't an `.xlsx`, a name that isn't a cell's
+  (`"3B"`), a value that's an array or object, a workbook without sheets on saving.
 
 ## In your IDE
 

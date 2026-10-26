@@ -67,6 +67,7 @@ The cells in it that are set, in column order.
 | `bool contains(std::size_t column) const;` | |
 | `cell &at(std::size_t column);` | `std::out_of_range` when there's no cell there. A const overload too. |
 | `cell &operator[](std::size_t column);` | The cell, added (empty) when there's none, as `std::map` does; `std::out_of_range` beyond column XFD. The const overload is `at()`. |
+| `std::size_t erase(std::size_t column);` | Removes the cell in that column: 1, or 0 when there's none (as `std::map` does). Since 1.2.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its cells. |
 
 ### sheet
@@ -79,6 +80,7 @@ The rows that have cells, in order.
 | `bool contains(address where) const;` | |
 | `cell &at(address where);` | `std::out_of_range` when there's no cell there. A const overload too. |
 | `cell &operator[](address where);` | The cell, added (empty) when there's none, as `std::map` does; `std::out_of_range` beyond `XFD1048576`. The const overload is `at()`. |
+| `std::size_t erase(address where);` | Removes the cell, and its row when that was its last: 1, or 0 when there's none. Since 1.2.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
 
 ### workbook
@@ -100,4 +102,5 @@ are added (they're kept in a `std::deque`).
 |---|---|
 | `workbook read(const std::filesystem::path &file);` | Every sheet's cells, in the workbook's order: values, and formulas with `=` (a formula Excel keeps once for a range is given to each cell, its relative references moved). Throws `std::runtime_error` for a file that isn't an `.xlsx` (not a ZIP archive, or no `xl/workbook.xml`). |
 | `workbook read_from(std::string bytes);` | The same, for an `.xlsx` held in memory. |
+| `std::string bytes(const workbook &book);` | What `write()` writes, as bytes: to send, or keep in memory. Since 1.2.0. |
 | `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value and formula, text inline, no styles; Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file) or a number that isn't finite; no file is made then. |
