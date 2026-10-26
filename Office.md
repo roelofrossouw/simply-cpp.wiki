@@ -71,6 +71,8 @@ prices["B3"].style.number_format = "#,##0.00";                          // since
 prices["A1"].style.alignment = {.horizontal = sc::office::excel::horizontal::center, .wrap = true};
 prices.height(0, 24);                                                  // row 1, points; since 1.6.0
 prices.merge("A1:D1");                                                 // shown as one cell, A1
+prices.hidden("E", true);                                              // since 1.7.0
+prices.freeze("A2");                                                   // row 1 stays in view
 prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
@@ -132,8 +134,15 @@ finite or a font size outside 1 to 409 points throws `std::invalid_argument`, an
   its top left; one cell or an overlap with an earlier merge throws `std::invalid_argument`.
   `unmerge(range)` undoes exactly that merge; `merged()` lists them.
 
+- **Hidden columns** (since 1.7.0): `sheet.hidden("E", true)` hides a column (`false` shows it
+  again, keeping its width), `sheet.hidden("E")` says whether it is, `hidden()` lists them.
+- **Frozen panes** (since 1.7.0): `sheet.freeze("B2")` freezes the rows above and the columns left
+  of the cell, as Excel's Freeze Panes does there (`"A2"`: row 1, `"B1"`: column A, `"A1"`:
+  nothing); `unfreeze()`, and `frozen()` gives the cell or none. Read back by how many rows and
+  columns are frozen, whatever the file was scrolled to.
+
 Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, text rotation, hidden
-columns, frozen panes, pictures and charts.
+rows, split (unfrozen) panes, pictures and charts.
 
 ## Not yet
 

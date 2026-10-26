@@ -97,6 +97,8 @@ $out['Prices']['B3']->style->numberFormat = '#,##0.00';   // alignment, number f
 $out['Prices']['A1']->style->alignment = ['horizontal' => 'center', 'wrap' => true];
 $out['Prices']->height(0, 24);                          // row 1, points; heights, merges since 1.9.0
 $out['Prices']->merge('A1:D1');                         // shown as one cell, A1
+$out['Prices']->hidden('E', true);                      // hidden columns, frozen panes since 1.10.0
+$out['Prices']->freeze('A2');                           // row 1 stays in view
 $out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
 $out->save('/tmp/prices.xlsx');
@@ -139,6 +141,12 @@ echo $out->output();                                    // the .xlsx as a string
   them. `$sheet->merge('A1:D1')` (or `[first, last]`, each a cell) shows a range as one cell, its
   top left; one cell, or an overlap with a merge already there, throws. `$sheet->unmerge('A1:D1')`
   undoes exactly that merge (true when there was one); `$sheet->merged` lists them.
+- **Hidden columns and frozen panes** (since sc-phplib 1.10.0, on sc-office 1.7.0):
+  `$sheet->hidden('E')` says whether a column is hidden, `$sheet->hidden('E', true)` hides it
+  (`false` shows it again, keeping its width), `$sheet->hidden` lists them by number.
+  `$sheet->freeze('B2')` freezes the rows above and the columns left of the cell, as Excel's Freeze
+  Panes does there (`'A2'`: row 1, `'B1'`: column A, `'A1'`: nothing); `$sheet->unfreeze()`, and
+  `$sheet->frozen` is the cell or null.
 - **Column widths:** `$sheet->width('B')` is a column's width in characters (so many `0`s, as
   Excel shows it), null for the default; `$sheet->width('B', 20)` sets it (0 to 255, null for the
   default) and `$sheet->widths` lists them by column number. A column is letters or a number
