@@ -48,19 +48,12 @@ That's all: the package brings the libraries it runs on and a colour emoji font.
 
 ### macOS
 
-html2pdf isn't in Homebrew yet, so build it and the libraries it uses from source. You need the
-Xcode command line tools, CMake and git.
-
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash    # adds the simply-cpp Homebrew tap
-brew install simply-cpp simply-cpp-graphics
-for repo in simply-cpp-pdflite simply-cpp-pdf simply-cpp-litehtml simply-cpp-html2pdf html2pdf; do
-    git clone https://github.com/roelofrossouw/$repo && (cd $repo && bash scripts/install.sh)
-done
+brew install html2pdf
 ```
 
-Each `scripts/install.sh` builds, tests and installs into `/usr/local` (it asks for your password
-for that last step). The order matters: each one needs the ones before it.
+Homebrew builds it, and the libraries it runs on, from source.
 
 ## A first PDF
 
@@ -234,14 +227,9 @@ A machine that only runs your program needs `simply-cpp-html2pdf`, without `-dev
 
 ### macOS
 
-The libraries aren't in Homebrew yet, so build them from source, as for html2pdf above:
-
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash    # adds the simply-cpp Homebrew tap
-brew install simply-cpp simply-cpp-graphics
-for repo in simply-cpp-pdflite simply-cpp-pdf simply-cpp-litehtml simply-cpp-html2pdf; do
-    git clone https://github.com/roelofrossouw/$repo && (cd $repo && bash scripts/install.sh)
-done
+brew install simply-cpp-html2pdf                       # brings sc-litehtml, sc-pdf, sc-pdflite and sc-core
 ```
 
 ### CMake

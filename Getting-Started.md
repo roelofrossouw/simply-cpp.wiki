@@ -61,11 +61,16 @@ brew install simply-cpp-web                   # sc-web (libxml2 comes with macOS
 brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
+brew install simply-cpp-pdflite               # sc-pdflite: our own PDF writer
+brew install simply-cpp-pdf                   # sc-pdf
+brew install simply-cpp-litehtml              # sc-litehtml: HTML and CSS on any canvas
+brew install simply-cpp-html2pdf              # sc-html2pdf: HTML as pages of a PDF
+brew install html2pdf                         # the html2pdf program
 ```
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-kafka, sc-rest-server, sc-teltonika, sc-pdf, sc-pdflite, sc-mupdf, sc-litehtml and sc-html2pdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
 
 ## Your first program
 
