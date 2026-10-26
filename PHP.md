@@ -95,6 +95,8 @@ $out['Prices']['B3']->style->font->italic = true;       // italic, underline, bo
 $out['Prices']['B3']->style->borders->bottom = ['line' => 'double', 'color' => '#1f4e79'];
 $out['Prices']['B3']->style->numberFormat = '#,##0.00';   // alignment, number formats since 1.8.0
 $out['Prices']['A1']->style->alignment = ['horizontal' => 'center', 'wrap' => true];
+$out['Prices']->height(0, 24);                          // row 1, points; heights, merges since 1.9.0
+$out['Prices']->merge('A1:D1');                         // shown as one cell, A1
 $out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
 $out->save('/tmp/prices.xlsx');
@@ -131,6 +133,12 @@ echo $out->output();                                    // the .xlsx as a string
   `numberFormat` is Excel's format code (`"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`), `""`
   for General; dates are numbers shown as dates by a date format. Excel's built-in format 14 (the
   reader's own short date) reads as `"mm-dd-yy"`.
+- **Row heights and merged cells** (since sc-phplib 1.9.0, on sc-office 1.6.0):
+  `$sheet->height($row)` is a row's height in points (rows from 0), null for the default;
+  `$sheet->height($row, 24)` sets it (0 to 409, null for the default), `$sheet->heights` lists
+  them. `$sheet->merge('A1:D1')` (or `[first, last]`, each a cell) shows a range as one cell, its
+  top left; one cell, or an overlap with a merge already there, throws. `$sheet->unmerge('A1:D1')`
+  undoes exactly that merge (true when there was one); `$sheet->merged` lists them.
 - **Column widths:** `$sheet->width('B')` is a column's width in characters (so many `0`s, as
   Excel shows it), null for the default; `$sheet->width('B', 20)` sets it (0 to 255, null for the
   default) and `$sheet->widths` lists them by column number. A column is letters or a number

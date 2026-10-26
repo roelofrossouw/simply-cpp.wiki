@@ -69,6 +69,8 @@ prices["B3"].style.font.bold = true;
 prices["B3"].style.borders.bottom = {sc::office::excel::line::doubled};   // since 1.4.0
 prices["B3"].style.number_format = "#,##0.00";                          // since 1.5.0
 prices["A1"].style.alignment = {.horizontal = sc::office::excel::horizontal::center, .wrap = true};
+prices.height(0, 24);                                                  // row 1, points; since 1.6.0
+prices.merge("A1:D1");                                                 // shown as one cell, A1
 prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
@@ -122,8 +124,16 @@ Writing gives each cell its value, formula and style, text inline, and the colum
 calculates the formulas when it opens the file. A workbook without sheets, a number that isn't
 finite or a font size outside 1 to 409 points throws `std::invalid_argument`, and no file is made.
 
-Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, text rotation, row
-heights, merged cells, pictures and charts.
+- **Row heights** (since 1.6.0): `sheet.height(row)` is a row's height in points (an
+  `sc::distance`), none for the default; `sheet.height(row, 24)` sets it (0 to 409; `std::nullopt`
+  for the default), `heights()` lists them. A row with a height and no cells is kept.
+- **Merged cells** (since 1.6.0): `sheet.merge("A1:D1")` shows a range (`excel::range`: `"A1:D3"`
+  or two corners; `first`, `last`, `name()`, `contains()`, `overlaps()`, `size()`) as one cell,
+  its top left; one cell or an overlap with an earlier merge throws `std::invalid_argument`.
+  `unmerge(range)` undoes exactly that merge; `merged()` lists them.
+
+Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, text rotation, hidden
+columns, frozen panes, pictures and charts.
 
 ## Not yet
 

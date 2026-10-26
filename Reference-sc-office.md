@@ -49,6 +49,18 @@ number, text (UTF-8) or true/false. Dates are numbers (days since 1899-12-30); a
 `std::size_t column_index(std::string_view letters);` A column's number: `"A"` (or `"a"`) as 0,
 `"AA"` as 26. Throws `std::invalid_argument` for anything else (`"A1"`, `"XFE"`). Since 1.3.0.
 
+### range
+
+A block of cells (`excel_range.h`, since 1.6.0).
+
+| Name | Description |
+|---|---|
+| `address first, last;` | Top left and bottom right. |
+| `range(address one, address other);` | Between any two opposite corners. |
+| `range(std::string_view name);` | `"A1:D3"`, or `"B2"` for one cell; implicit, also from `const char *` and `std::string`. `std::invalid_argument` for anything else. |
+| `std::string name() const;` | `"A1:D3"` (`"B2"` for one cell). |
+| `bool contains(address) const;`, `bool overlaps(const range &) const;`, `std::size_t size() const;` | |
+
 ### font, style
 
 How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook's default
@@ -108,6 +120,12 @@ The rows that have cells, in order.
 | `std::optional<double> width(std::size_t column) const;` | A column's width in characters (so many `0`s in the default font, as Excel shows it); none: Excel's default (8.43). An overload takes the letters, `width("B")`. Since 1.3.0. |
 | `void width(std::size_t column, std::optional<double> characters);` | Sets it, from 0 to 255; `std::nullopt` gives the default. `std::out_of_range` beyond column XFD or 255. An overload takes the letters. Since 1.3.0. |
 | `const std::map<std::size_t, double> &widths() const;` | The columns given a width, by number. Since 1.3.0. |
+| `std::optional<sc::distance> height(std::size_t row) const;` | A row's height in points; none: Excel's default. Since 1.6.0. |
+| `void height(std::size_t row, std::optional<sc::distance> points);` | Sets it, 0 to 409 points; `std::nullopt` gives the default. `std::out_of_range` beyond row 1048576 or 409 points. A row with a height and no cells is kept. Since 1.6.0. |
+| `const std::map<std::size_t, sc::distance> &heights() const;` | The rows given a height. Since 1.6.0. |
+| `void merge(const range &cells);` | Shows the range as one cell, its top left. `std::invalid_argument` for one cell or an overlap with a merge already there; `std::out_of_range` beyond XFD1048576. Since 1.6.0. |
+| `std::size_t unmerge(const range &cells);` | Undoes exactly that merge: 1, or 0 when there's none. Since 1.6.0. |
+| `const std::vector<range> &merged() const;` | The merged ranges, in order. Since 1.6.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
 
 ### workbook
