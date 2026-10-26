@@ -6,7 +6,8 @@
 
 CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static) or
 `sc::sc-office-shared`. apt: `simply-cpp-office-dev`. First release: 1.0.0. Guide:
-[Office documents](Office). Namespace `sc::office`.
+[Office documents](Office). Namespaces `sc::office`, `sc::office::word` and `sc::office::excel` (Excel since the
+next release).
 
 ## sc::office::picture
 
@@ -22,3 +23,81 @@ CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static
 |---|---|
 | `std::vector<picture> images(const std::filesystem::path &docx);` | The pictures in a Word document: those in its text first, in the order they appear (each once), then any others it holds (in headers and footers, or not placed). Throws `std::runtime_error` for a file that isn't a `.docx` (not a ZIP archive, or no `word/document.xml`). |
 | `std::vector<picture> images_in(std::string docx);` | The same, for a `.docx` held in memory. |
+
+## sc::office::excel (excel.h)
+
+`#include <excel.h>`, or `office.h`, which includes it. One header per class: `excel_address.h`,
+`excel_cell.h`, `excel_row.h`, `excel_sheet.h`, `excel_workbook.h`.
+
+`using value = std::variant<std::monostate, double, std::string, bool>;` A cell's value: empty, a
+number, text (UTF-8) or true/false. Dates are numbers (days since 1899-12-30); an error
+(`"#DIV/0!"`) reads as its text.
+
+`constexpr std::size_t max_rows = 1048576, max_columns = 16384;` Excel's limits.
+
+### address
+
+| Name | Description |
+|---|---|
+| `std::size_t row, column;` | Counted from 0: `{0, 0}` is A1, `{2, 1}` is B3. |
+| `address(std::size_t row, std::size_t column);` | |
+| `address(std::string_view name);` | `"B3"` (or `"b3"`) as `{2, 1}`; implicit, also from `const char *` and `std::string`, so a name can stand for an address. Throws `std::invalid_argument` for anything else (`"3B"`, `"A0"`, `"XFE1"`). |
+| `std::string name() const;` | `{2, 1}` as `"B3"`. |
+
+`std::string column_name(std::size_t column);` A column's letters: 0 as `"A"`, 26 as `"AA"`.
+
+### cell
+
+| Name | Description |
+|---|---|
+| `std::size_t row, column;` | Its place, from 0. |
+| `excel::value value;` | With a formula, the value it last calculated (empty when it was never calculated). |
+| `std::string formula;` | `"=C6"`, with the `=`; empty: none. |
+| `cell &operator=(excel::value what);` | Sets the value: `sheet["A1"] = "Item"`. |
+| `std::string name() const;` | `"B3"`. |
+| `bool empty() const;` | Whether it has neither a value nor a formula. |
+
+### row
+
+The cells in it that are set, in column order.
+
+| Name | Description |
+|---|---|
+| `std::size_t index() const;` | Its place, from 0. |
+| `bool contains(std::size_t column) const;` | |
+| `cell &at(std::size_t column);` | `std::out_of_range` when there's no cell there. A const overload too. |
+| `cell &operator[](std::size_t column);` | The cell, added (empty) when there's none, as `std::map` does; `std::out_of_range` beyond column XFD. The const overload is `at()`. |
+| `begin()`, `end()`, `size()`, `empty()` | Its cells. |
+
+### sheet
+
+The rows that have cells, in order.
+
+| Name | Description |
+|---|---|
+| `explicit sheet(std::string name);`, `const std::string &name() const;` | |
+| `bool contains(address where) const;` | |
+| `cell &at(address where);` | `std::out_of_range` when there's no cell there. A const overload too. |
+| `cell &operator[](address where);` | The cell, added (empty) when there's none, as `std::map` does; `std::out_of_range` beyond `XFD1048576`. The const overload is `at()`. |
+| `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
+
+### workbook
+
+Its sheets in order, found by name ignoring case, as Excel does. A sheet stays where it is as more
+are added (they're kept in a `std::deque`).
+
+| Name | Description |
+|---|---|
+| `sheet &add(std::string name);` | Adds an empty sheet. Throws `std::invalid_argument` for a name Excel doesn't take: empty, longer than 31 characters, with any of `: \ / ? * [ ]`, starting or ending with `'`, or already used (ignoring case). |
+| `bool contains(std::string_view name) const;` | |
+| `sheet &at(std::string_view name);` | `std::out_of_range` when there's no such sheet. A const overload too. |
+| `sheet &operator[](std::string_view name);` | The sheet, added when there's none (as `std::map` does). The const overload is `at()`. |
+| `begin()`, `end()`, `size()`, `empty()`, `front()` | Its sheets. |
+
+### Functions
+
+| Signature | Description |
+|---|---|
+| `workbook read(const std::filesystem::path &file);` | Every sheet's cells, in the workbook's order: values, and formulas with `=` (a formula Excel keeps once for a range is given to each cell, its relative references moved). Throws `std::runtime_error` for a file that isn't an `.xlsx` (not a ZIP archive, or no `xl/workbook.xml`). |
+| `workbook read_from(std::string bytes);` | The same, for an `.xlsx` held in memory. |
+| `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value and formula, text inline, no styles; Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file) or a number that isn't finite; no file is made then. |

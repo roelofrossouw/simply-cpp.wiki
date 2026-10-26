@@ -35,7 +35,7 @@ sudo apt -y install simply-cpp-tcp-dev        # sc-tcp
 sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
 sudo apt -y install simply-cpp-web-dev        # sc-web: XML (HTML and CSS to follow)
 sudo apt -y install simply-cpp-archive-dev    # sc-archive: ZIP, tar; gzip, bzip2, xz, zstd
-sudo apt -y install simply-cpp-office-dev     # sc-office: Word documents
+sudo apt -y install simply-cpp-office-dev     # sc-office: Word pictures, Excel cells
 sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
 sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
@@ -160,7 +160,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
 | sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
 | sc-archive | `sc-archive` | `sc::sc-archive` | `sc_archive.h`, `codec_gzip.h` ... |
-| sc-office | `sc-office` | `sc::sc-office` | `office.h` |
+| sc-office | `sc-office` | `sc::sc-office` | `office.h` (includes `excel.h`) |
 | sc-mime | `sc-mime` | `sc::sc-mime` | `sc_mime.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
