@@ -97,7 +97,8 @@ workbook, sheet or row it's `at()`.
   `line_named()` and `underline_named()` give and take Excel's names (`"double"`,
   `"mediumDashDot"`). Since 1.5.0 `alignment` (`horizontal`: `general`, `left`, `center`,
   `right`, `fill`, `justify`, `center_across`, `distributed`; `vertical`: `bottom`, `top`,
-  `center`, `justify`, `distributed`; `wrap`; `indent`, 0 to 250) and `number_format`, Excel's
+  `center`, `justify`, `distributed`; `wrap`; `indent`, 0 to 250; since 1.9.0 `rotation`, degrees
+  counter-clockwise from -90 to 90, and `stacked`) and `number_format`, Excel's
   format code (`"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`; empty for General; a date is a
   number shown as one by a date format). What isn't set is Excel's default: Calibri 11, automatic
   colour, no fill, no borders, General, text left and numbers right.
@@ -144,8 +145,10 @@ finite or a font size outside 1 to 409 points throws `std::invalid_argument`, an
   nothing); `unfreeze()`, and `frozen()` gives the cell or none. Read back by how many rows and
   columns are frozen, whatever the file was scrolled to.
 
-Not covered yet: fonts other than Calibri, diagonal borders, text rotation, split (unfrozen)
-panes, pictures and charts.
+Since 1.9.0 `borders.diagonal_up` and `borders.diagonal_down` draw the diagonals; Excel draws both
+alike, so two different ones throw on writing.
+
+Not covered yet: fonts other than Calibri, split (unfrozen) panes, pictures and charts.
 
 ## Not yet
 

@@ -122,7 +122,8 @@ echo $out->output();                                    // the .xlsx as a string
 - **Italic, underline and borders** (since sc-phplib 1.7.0, on sc-office 1.4.0): `Font` has
   `italic`, `strike` (since 1.11.0) and `underline` (Excel's names: `"single"`, `"double"`, `"singleAccounting"`,
   `"doubleAccounting"`; true is single, null none). A style's `borders` is a `Borders` with `left`,
-  `right`, `top` and `bottom`, each an `Edge` with a `line` (Excel's names: `"thin"`, `"medium"`,
+  `right`, `top` and `bottom` (and since 1.12.0 the diagonals `diagonalUp` and `diagonalDown`,
+  which Excel draws alike: two different ones throw on saving), each an `Edge` with a `line` (Excel's names: `"thin"`, `"medium"`,
   `"thick"`, `"hair"`, `"dotted"`, `"dashed"`, `"double"`, `"dashDot"`, `"mediumDashDot"` ...;
   null for none) and a `color` (null: automatic). Set a side to a line, `['line' => ..., 'color'
   => ...]` or another cell's `Edge`; set `borders` to the sides by name (`['top' => 'thin',
@@ -132,7 +133,9 @@ echo $out->output();                                    // the .xlsx as a string
   `alignment` is an `Alignment` with `horizontal` (Excel's names: `"general"`, the default,
   `"left"`, `"center"`, `"right"`, `"fill"`, `"justify"`, `"centerContinuous"`, `"distributed"`),
   `vertical` (`"bottom"`, the default, `"top"`, `"center"`, `"justify"`, `"distributed"`), `wrap`
-  and `indent` (0 to 250); set it a part at a time, as an array, from another cell's, or null.
+  and `indent` (0 to 250), and since sc-phplib 1.12.0 (on sc-office 1.9.0) `rotation` (whole
+  degrees counter-clockwise, -90 to 90) and `stacked` (letters one under another); set it a part
+  at a time, as an array, from another cell's, or null.
   `numberFormat` is Excel's format code (`"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`), `""`
   for General; dates are numbers shown as dates by a date format. Excel's built-in format 14 (the
   reader's own short date) reads as `"mm-dd-yy"`.
