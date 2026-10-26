@@ -22,11 +22,13 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [get(), post()](#get-post)
   - [bearer_get(), bearer_post()](#bearer_get-bearer_post)
   - [configure_jwt()](#configure_jwt)
+  - [bearer_token()](#bearer_token)
   - [run()](#run)
   - [stop()](#stop)
   - [wait_until_running()](#wait_until_running)
   - [api_info()](#api_info)
   - [documentation()](#documentation)
+  - [documentation_needs_token()](#documentation_needs_token)
   - [log_level()](#log_level)
   - [Documented parameters: sc::rest_parameter](#documented-parameters-screst_parameter)
   - [trusted_proxies()](#trusted_proxies)
@@ -316,7 +318,8 @@ before any `bearer_` route.
 Throws:
 - `std::invalid_argument` if the secret is empty, either lifetime is not positive, or
   `validate_credentials` is empty.
-- `std::logic_error` if JWT is already configured or the server is running.
+- `std::logic_error` if JWT is already configured, [`bearer_token()`](#bearer_token) was set, or
+  the server is running.
 
 ```cpp
 std::string login(const std::string_view username, const std::string_view password) {
@@ -386,6 +389,26 @@ void api_info(std::string title, std::string version = {}, std::string descripti
 The title, version and description the documentation gives the API (the first lines of `GET /`,
 `info` in `/openapi.json`). Without it the title is `API`. Since 1.2.0.
 
+### bearer_token()
+
+```cpp
+void bearer_token(std::string token);
+```
+
+Instead of JWT (since 1.8.0): the `bearer_` routes want this one token, `Authorization: Bearer
+<token>`, compared in constant time; their handlers' `claims` are `{"sub": "token"}`. For a service
+that other programs call with a shared secret, such as an agent. Call it once, before any
+`bearer_` route.
+
+Throws `std::invalid_argument` for an empty token; `std::logic_error` if a token or JWT is already
+configured, or the server is running.
+
+```cpp
+server.bearer_token(settings.token);   // from a root-only configuration file
+server.get("/health", health, "Whether it's running (no token needed)");
+server.bearer_get("/containers", containers, "Every instance with its state");
+```
+
 ### documentation()
 
 ```cpp
@@ -394,6 +417,20 @@ void documentation(bool served);
 
 Whether [`run()`](#run) adds the documentation's routes (it does by default). `false` leaves
 them out, and the 404s are then oatpp's plain ones. Call it before `run()`. Since 1.2.0.
+
+### documentation_needs_token()
+
+```cpp
+void documentation_needs_token(bool hidden);
+```
+
+`true` (since 1.8.0): the `bearer_` routes are left out of the documentation unless the request
+brings a valid bearer token (a JWT access token, or [`bearer_token()`](#bearer_token)'s). Without
+one, `GET /`, the 404's list and `GET /openapi.json` list the other routes and say how many more a
+token shows ("2 more routes need a bearer token."); `GET /docs` has a box for the token, kept in
+that browser tab (sessionStorage) and sent with the page's requests, so the description reloads
+with every route and "Try it out" is signed in. This only hides the routes from view: they still
+answer 401 without a token. Call it before `run()`.
 
 ### log_level()
 
