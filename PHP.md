@@ -97,7 +97,8 @@ $out['Prices']['B3']->style->numberFormat = '#,##0.00';   // alignment, number f
 $out['Prices']['A1']->style->alignment = ['horizontal' => 'center', 'wrap' => true];
 $out['Prices']->height(0, 24);                          // row 1, points; heights, merges since 1.9.0
 $out['Prices']->merge('A1:D1');                         // shown as one cell, A1
-$out['Prices']->hidden('E', true);                      // hidden columns, frozen panes since 1.10.0
+$out['Prices']->hiddenColumn('E', true);                // hidden columns, frozen panes since 1.10.0
+$out['Prices']->hiddenRow(9, true);                     // row 10; hidden rows, strike since 1.11.0
 $out['Prices']->freeze('A2');                           // row 1 stays in view
 $out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
@@ -119,7 +120,7 @@ echo $out->output();                                    // the .xlsx as a string
   (`$a->style = $b->style`), an array (`['font' => ['bold' => true], 'background' => '#ddebf7']`,
   what's left out is the default) or null for the plain style. A cell with only a style is kept.
 - **Italic, underline and borders** (since sc-phplib 1.7.0, on sc-office 1.4.0): `Font` has
-  `italic` and `underline` (Excel's names: `"single"`, `"double"`, `"singleAccounting"`,
+  `italic`, `strike` (since 1.11.0) and `underline` (Excel's names: `"single"`, `"double"`, `"singleAccounting"`,
   `"doubleAccounting"`; true is single, null none). A style's `borders` is a `Borders` with `left`,
   `right`, `top` and `bottom`, each an `Edge` with a `line` (Excel's names: `"thin"`, `"medium"`,
   `"thick"`, `"hair"`, `"dotted"`, `"dashed"`, `"double"`, `"dashDot"`, `"mediumDashDot"` ...;
@@ -142,8 +143,11 @@ echo $out->output();                                    // the .xlsx as a string
   top left; one cell, or an overlap with a merge already there, throws. `$sheet->unmerge('A1:D1')`
   undoes exactly that merge (true when there was one); `$sheet->merged` lists them.
 - **Hidden columns and frozen panes** (since sc-phplib 1.10.0, on sc-office 1.7.0):
-  `$sheet->hidden('E')` says whether a column is hidden, `$sheet->hidden('E', true)` hides it
-  (`false` shows it again, keeping its width), `$sheet->hidden` lists them by number.
+  `$sheet->hiddenColumn('E')` says whether a column is hidden, `$sheet->hiddenColumn('E', true)`
+  hides it (`false` shows it again, keeping its width), `$sheet->hiddenColumns` lists them by
+  number (1.10.0 called these `hidden()` and `$sheet->hidden`). Since sc-phplib 1.11.0 (on
+  sc-office 1.8.0) rows likewise: `$sheet->hiddenRow(9, true)` hides row 10 (a hidden row with no
+  cells is kept), `$sheet->hiddenRows` lists them.
   `$sheet->freeze('B2')` freezes the rows above and the columns left of the cell, as Excel's Freeze
   Panes does there (`'A2'`: row 1, `'B1'`: column A, `'A1'`: nothing); `$sheet->unfreeze()`, and
   `$sheet->frozen` is the cell or null.

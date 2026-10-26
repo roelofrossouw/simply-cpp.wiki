@@ -70,7 +70,7 @@ How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook'
 |---|---|
 | `std::optional<sc::distance> font::size;` | In points: `14`, or `sc::dist::point(14)`. Written, it must be 1 to 409 points. |
 | `std::optional<sc::color> font::color;` | `sc::color{"#c00000"}`, `sc::color::Red`...; alpha is left out. |
-| `bool font::bold;`, `bool font::italic;` | Italic since 1.4.0. |
+| `bool font::bold;`, `bool font::italic;`, `bool font::strike;` | Italic since 1.4.0, strike since 1.8.0. |
 | `excel::underline font::underline;` | `none`, `single`, `doubled`, `single_accounting`, `double_accounting` (the accounting ones run the cell's width). Since 1.4.0. |
 | `excel::font style::font;` | |
 | `std::optional<sc::color> style::background;` | A solid fill; none when it isn't set. |
@@ -126,9 +126,11 @@ The rows that have cells, in order.
 | `void merge(const range &cells);` | Shows the range as one cell, its top left. `std::invalid_argument` for one cell or an overlap with a merge already there; `std::out_of_range` beyond XFD1048576. Since 1.6.0. |
 | `std::size_t unmerge(const range &cells);` | Undoes exactly that merge: 1, or 0 when there's none. Since 1.6.0. |
 | `const std::vector<range> &merged() const;` | The merged ranges, in order. Since 1.6.0. |
-| `bool hidden(std::size_t column) const;` | Whether the column is hidden; an overload takes the letters. Since 1.7.0. |
-| `void hidden(std::size_t column, bool hide);` | Hides the column, or shows it again (keeping its width); an overload takes the letters. `std::out_of_range` beyond XFD. Since 1.7.0. |
-| `const std::set<std::size_t> &hidden() const;` | The hidden columns. Since 1.7.0. |
+| `bool hidden_column(std::size_t column) const;` | Whether the column is hidden; an overload takes the letters. Since 1.7.0 (as `hidden()` until 1.8.0). |
+| `void hidden_column(std::size_t column, bool hide);` | Hides the column, or shows it again (keeping its width); an overload takes the letters. `std::out_of_range` beyond XFD. |
+| `const std::set<std::size_t> &hidden_columns() const;` | The hidden columns. |
+| `bool hidden_row(std::size_t row) const;`, `void hidden_row(std::size_t row, bool hide);` | The same for a row (keeping its height and cells; a hidden row with no cells is kept). `std::out_of_range` beyond row 1048576. Since 1.8.0. |
+| `const std::set<std::size_t> &hidden_rows() const;` | The hidden rows. Since 1.8.0. |
 | `void freeze(address top_left);`, `void unfreeze();` | Freezes the rows above the cell and the columns left of it, as Excel's Freeze Panes does there; `"A1"` freezes nothing. `std::out_of_range` beyond XFD1048576. Since 1.7.0. |
 | `const std::optional<address> &frozen() const;` | The cell the panes are frozen at; none when they aren't. Since 1.7.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
