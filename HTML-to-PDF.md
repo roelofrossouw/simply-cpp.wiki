@@ -5,10 +5,12 @@ through them, headers and footers with page numbers, a table of contents, bookma
 your own fonts, even a password. You can do it from the command line with **`html2pdf`**, or from
 your own C++ program with the libraries underneath it.
 
-The HTML and CSS are laid out by [litehtml](https://github.com/litehtml/litehtml), a lightweight
-HTML rendering engine by Yuri Kobets ([tordex](https://github.com/tordex)) and its contributors.
-There's no browser involved. The PDF is written by [sc-pdflite](PDF-Lite), simply-cpp's own PDF
-writer. Everything here is Apache-2.0 (litehtml is BSD-3-Clause).
+There's no browser involved. The HTML and CSS are read and laid out by
+[litehtml](https://github.com/litehtml/litehtml), a lightweight HTML rendering engine by Yuri
+Kobets ([tordex](https://github.com/tordex)) and its contributors, and the PDF is written by
+[sc-pdflite](PDF-Lite), simply-cpp's own PDF engine, written from scratch in C++, as a
+standards-compliant PDF (ISO 32000-1, PDF 1.7). Everything here is Apache-2.0 (litehtml is
+BSD-3-Clause).
 
 ## Contents
 
