@@ -64,7 +64,9 @@ How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook'
 | `std::optional<sc::color> style::background;` | A solid fill; none when it isn't set. |
 | `excel::borders style::borders;` | `edge left, right, top, bottom;` each `edge{excel::line line; std::optional<sc::color> color;}` (no colour: automatic). `static borders all(const edge &)` gives all four sides one edge: `borders::all({line::thin})`. Since 1.4.0. |
 | `enum class line` | A border's line: `none`, `thin`, `medium`, `thick`, `hair`, `dotted`, `dashed`, `doubled`, `dash_dot`, `dash_dot_dot`, `slant_dash_dot`, `medium_dashed`, `medium_dash_dot`, `medium_dash_dot_dot`. Since 1.4.0. |
-| `std::string_view name(underline)`, `name(line)`; `underline_named(std::string_view)`, `line_named(std::string_view)` | Excel's names (`"double"`, `"mediumDashDot"`) and back; `std::invalid_argument` for a name Excel doesn't have. Since 1.4.0. |
+| `excel::alignment style::alignment;` | `excel::horizontal horizontal` (`general`, `left`, `center`, `right`, `fill`, `justify`, `center_across`, `distributed`), `excel::vertical vertical` (`bottom`, `top`, `center`, `justify`, `distributed`), `bool wrap`, `unsigned indent` (0 to 250; more throws on writing). Since 1.5.0. |
+| `std::string style::number_format;` | Excel's format code: `"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`; empty for General. Written as Excel's built-in number where it has one, else from 164; longer than 255 characters throws on writing. Built-in 14 (the reader's short date) reads as `"mm-dd-yy"`. Since 1.5.0. |
+| `std::string_view name(underline)`, `name(line)`, `name(horizontal)`, `name(vertical)`; `underline_named()`, `line_named()`, `horizontal_named()`, `vertical_named()` | Excel's names (`"double"`, `"mediumDashDot"`, `"centerContinuous"`) and back; `std::invalid_argument` for a name Excel doesn't have. Since 1.4.0 (the alignments since 1.5.0). |
 | `bool style::empty() const;` | Whether it's Excel's plain style. Both compare with `==`. |
 
 ### cell

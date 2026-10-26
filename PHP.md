@@ -93,6 +93,8 @@ $out['Prices']['B3']->style->font->bold = true;         // styles since sc-phpli
 $out['Prices']['B2']->style = ['font' => ['size' => 14, 'color' => '#1f4e79'], 'background' => '#ddebf7'];
 $out['Prices']['B3']->style->font->italic = true;       // italic, underline, borders since 1.7.0
 $out['Prices']['B3']->style->borders->bottom = ['line' => 'double', 'color' => '#1f4e79'];
+$out['Prices']['B3']->style->numberFormat = '#,##0.00';   // alignment, number formats since 1.8.0
+$out['Prices']['A1']->style->alignment = ['horizontal' => 'center', 'wrap' => true];
 $out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
 $out->save('/tmp/prices.xlsx');
@@ -121,6 +123,14 @@ echo $out->output();                                    // the .xlsx as a string
   => ...]` or another cell's `Edge`; set `borders` to the sides by name (`['top' => 'thin',
   'bottom' => 'double']`, the rest none), one edge for all four (`'thin'`), another cell's
   `Borders`, or null.
+- **Alignment and number formats** (since sc-phplib 1.8.0, on sc-office 1.5.0): a style's
+  `alignment` is an `Alignment` with `horizontal` (Excel's names: `"general"`, the default,
+  `"left"`, `"center"`, `"right"`, `"fill"`, `"justify"`, `"centerContinuous"`, `"distributed"`),
+  `vertical` (`"bottom"`, the default, `"top"`, `"center"`, `"justify"`, `"distributed"`), `wrap`
+  and `indent` (0 to 250); set it a part at a time, as an array, from another cell's, or null.
+  `numberFormat` is Excel's format code (`"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`), `""`
+  for General; dates are numbers shown as dates by a date format. Excel's built-in format 14 (the
+  reader's own short date) reads as `"mm-dd-yy"`.
 - **Column widths:** `$sheet->width('B')` is a column's width in characters (so many `0`s, as
   Excel shows it), null for the default; `$sheet->width('B', 20)` sets it (0 to 255, null for the
   default) and `$sheet->widths` lists them by column number. A column is letters or a number
@@ -130,7 +140,7 @@ echo $out->output();                                    // the .xlsx as a string
 - **Sheets** are added by `$book[$name]` or `$book->add($name)` (which throws when the name is in
   use), with Excel's rules for names: 1 to 31 characters, none of `: \ / ? * [ ]`. They can't be
   removed or replaced.
-- **Views:** a `Sheet`, `Row`, `Cell`, `Style`, `Font`, `Borders` or `Edge` is a view into its workbook, which it keeps alive; changing
+- **Views:** a `Sheet`, `Row`, `Cell`, `Style`, `Font`, `Borders`, `Edge` or `Alignment` is a view into its workbook, which it keeps alive; changing
   it changes the workbook. `clone $book` makes a separate workbook.
 - Every failure is an `SC\Exception`: a file that isn't an `.xlsx`, a name that isn't a cell's
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without

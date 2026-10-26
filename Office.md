@@ -67,6 +67,8 @@ prices["A1"].style = {.font = {.size = 14, .color = sc::color::White, .bold = tr
                       .background = sc::color{"#4472c4"}};
 prices["B3"].style.font.bold = true;
 prices["B3"].style.borders.bottom = {sc::office::excel::line::doubled};   // since 1.4.0
+prices["B3"].style.number_format = "#,##0.00";                          // since 1.5.0
+prices["A1"].style.alignment = {.horizontal = sc::office::excel::horizontal::center, .wrap = true};
 prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
@@ -88,8 +90,12 @@ workbook, sheet or row it's `at()`.
   `doubled`, `hair`, `dotted`, `dashed` and the dash-dot kinds) and a `color`;
   `excel::borders::all({excel::line::thin})` gives all four sides one edge. `name()`,
   `line_named()` and `underline_named()` give and take Excel's names (`"double"`,
-  `"mediumDashDot"`). What isn't set is Excel's default: Calibri 11, automatic colour, no fill,
-  no borders.
+  `"mediumDashDot"`). Since 1.5.0 `alignment` (`horizontal`: `general`, `left`, `center`,
+  `right`, `fill`, `justify`, `center_across`, `distributed`; `vertical`: `bottom`, `top`,
+  `center`, `justify`, `distributed`; `wrap`; `indent`, 0 to 250) and `number_format`, Excel's
+  format code (`"0.00"`, `"#,##0"`, `"0%"`, `"yyyy-mm-dd"`, `"@"`; empty for General; a date is a
+  number shown as one by a date format). What isn't set is Excel's default: Calibri 11, automatic
+  colour, no fill, no borders, General, text left and numbers right.
 - **Column widths** (since 1.3.0): `sheet.width("B")` is a column's width in characters (so many
   `0`s, as Excel shows it), none for the default (8.43); `sheet.width("B", 20)` sets it (0 to 255,
   `std::nullopt` for the default), by letters or number; `widths()` lists them.
@@ -116,8 +122,8 @@ Writing gives each cell its value, formula and style, text inline, and the colum
 calculates the formulas when it opens the file. A workbook without sheets, a number that isn't
 finite or a font size outside 1 to 409 points throws `std::invalid_argument`, and no file is made.
 
-Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, alignment, number
-formats, row heights, merged cells, pictures and charts.
+Not covered yet: fonts other than Calibri, strikethrough, diagonal borders, text rotation, row
+heights, merged cells, pictures and charts.
 
 ## Not yet
 
