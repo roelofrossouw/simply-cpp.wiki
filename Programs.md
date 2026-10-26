@@ -24,7 +24,12 @@ html2pdf report.html report.pdf -H header.html -f footer.html -c site.css --toc 
 html2pdf card.html --size A5 --landscape -s 10 -l 10 -u https://www.example.com
 html2pdf statement.html -w open -p admin                 # passwords: readers may only print
 html2pdf letter.html --builtin-fonts                     # PDF's own Helvetica, Times, Courier: nothing embedded
+curl -fsSL https://www.google.com | html2pdf -u https://www.google.com google.pdf   # a web page, piped in
+generate-report | html2pdf - - > report.pdf              # stdin to stdout
 ```
+
+With HTML piped in, a lone `OUTPUT.pdf` is enough; `-` as the input reads stdin and as the output writes
+stdout. `-u` says where a piped page came from, so its images and stylesheets are found.
 
 Margins are in mm (`--start` is the first page's top, 60 by default, room for a letterhead).
 Headers and footers can show `#Page#`, `#ToPage#` and `#section#`; `<section>` in the content
