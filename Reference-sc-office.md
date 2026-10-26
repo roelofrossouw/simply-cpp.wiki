@@ -6,8 +6,8 @@
 
 CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static) or
 `sc::sc-office-shared`. apt: `simply-cpp-office-dev`. First release: 1.0.0. Guide:
-[Office documents](Office). Namespaces `sc::office`, `sc::office::word` and `sc::office::excel` (Excel since the
-next release).
+[Office documents](Office). Namespaces `sc::office`, `sc::office::word` and `sc::office::excel` (Excel since
+1.1.0).
 
 ## sc::office::picture
 

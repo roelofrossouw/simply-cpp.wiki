@@ -101,8 +101,9 @@ Not covered: formatting, styles, number formats, column widths, merged cells, pi
 Pictures in `.xlsx` and `.pptx`. The old binary `.doc` and
 `.xls` formats aren't planned.
 
-## The demo
+## The demos
 
-`sc-office-demo FILE [--save FOLDER]` lists a `.docx`'s pictures in order, or writes them into a
-folder as they're stored. For an `.xlsx` it prints each sheet's cells with their values and
-formulas; `sc-office-demo --write FILE` writes a small workbook.
+`sc-office-word-demo FILE [--save FOLDER]` lists a `.docx`'s pictures in order, or writes them
+into a folder as they're stored. `sc-office-excel-demo FILE` prints an `.xlsx`'s cells, sheet by
+sheet, with their values and formulas; `sc-office-excel-demo --write FILE` writes a small
+workbook.
