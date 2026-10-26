@@ -63,6 +63,10 @@ auto &prices = out["Prices"];                         // added, as std::map woul
 prices["A1"] = "Item";
 prices[{1, 1}] = 18.5;                                // B2: {row, column}, counted from 0
 prices["B3"].formula = "=B2*2";
+prices["A1"].style = {.font = {.size = 14, .color = sc::color::White, .bold = true},
+                      .background = sc::color{"#4472c4"}};
+prices["B3"].style.font.bold = true;
+prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
 
@@ -72,13 +76,20 @@ cells, and a row only the cells that are set. `at()` throws `std::out_of_range` 
 nothing there; `[]` adds it (an empty cell, a new sheet) as `std::map` does, and on a const
 workbook, sheet or row it's `at()`.
 
-- **A cell** has its `row` and `column` (from 0), `value` and `formula` (`"=C6"`, as Excel shows
-  it; empty when there's none). `cell = value` sets the value, `name()` gives `"B3"`.
+- **A cell** has its `row` and `column` (from 0), `value`, `formula` (`"=C6"`, as Excel shows
+  it; empty when there's none) and `style`. `cell = value` sets the value (keeping the formula and
+  style), `name()` gives `"B3"`.
+- **A style** (`excel::style`, since 1.3.0) is how a cell looks: `font.size` (an `sc::distance`, so
+  a plain number is points), `font.color` and `background` (`sc::color`; a solid fill; alpha left
+  out), `font.bold`. What isn't set is Excel's default: Calibri 11, automatic colour, no fill.
+- **Column widths** (since 1.3.0): `sheet.width("B")` is a column's width in characters (so many
+  `0`s, as Excel shows it), none for the default (8.43); `sheet.width("B", 20)` sets it (0 to 255,
+  `std::nullopt` for the default), by letters or number; `widths()` lists them.
 - **A value** (`excel::value`) is a `std::variant`: empty (`std::monostate`), a number (`double`),
   text (`std::string`, UTF-8) or `bool`. Dates are numbers, days since 1899-12-30 as Excel keeps
   them. An error such as `#DIV/0!` reads as its text.
 - **An address** (`excel::address`) is `{row, column}` or Excel's name, `"B3"` (either case);
-  `name()` gives it back, `excel::column_name(26)` is `"AA"`. Names beyond `XFD1048576` throw
+  `name()` gives it back, `excel::column_name(26)` is `"AA"` and `excel::column_index("AA")` 26. Names beyond `XFD1048576` throw
   `std::invalid_argument`.
 - **Sheet names** are checked as Excel checks them, by `add(name)` and `book[name]`: 1 to 31
   characters, none of `: \ / ? * [ ]`, not starting or ending with `'`, not already used ignoring
@@ -87,14 +98,18 @@ workbook, sheet or row it's `at()`.
 Reading takes shared and inline strings, rich text (its runs joined, phonetic readings left out),
 booleans, errors, formulas and the values they last calculated (none when they never were, as in
 files some libraries write). A formula Excel keeps once for a range is given to each of its cells,
-its relative references moved. `read_from(bytes)` reads a workbook held in memory; a file that
-isn't an `.xlsx` throws `std::runtime_error`.
+its relative references moved. Styles come with theme and indexed colours turned into
+`sc::color`s (tints applied), what's the same as the workbook's default font left unset; a cell
+with a style and no value is kept. Column widths are those set by hand (`customWidth`).
+`read_from(bytes)` reads a workbook held in memory; a file that isn't an `.xlsx` throws
+`std::runtime_error`.
 
-Writing gives each cell its value and formula, text inline and no styles; Excel calculates the
-formulas when it opens the file. A workbook without sheets or a number that isn't finite throws
-`std::invalid_argument`, and no file is made.
+Writing gives each cell its value, formula and style, text inline, and the columns' widths; Excel
+calculates the formulas when it opens the file. A workbook without sheets, a number that isn't
+finite or a font size outside 1 to 409 points throws `std::invalid_argument`, and no file is made.
 
-Not covered: formatting, styles, number formats, column widths, merged cells, pictures and charts.
+Not covered yet: fonts other than Calibri, italics and underlines, borders, alignment, number
+formats, row heights, merged cells, pictures and charts.
 
 ## Not yet
 

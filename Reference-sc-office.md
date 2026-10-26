@@ -27,7 +27,7 @@ CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static
 ## sc::office::excel (excel.h)
 
 `#include <excel.h>`, or `office.h`, which includes it. One header per class: `excel_address.h`,
-`excel_cell.h`, `excel_row.h`, `excel_sheet.h`, `excel_workbook.h`.
+`excel_cell.h`, `excel_style.h`, `excel_row.h`, `excel_sheet.h`, `excel_workbook.h`.
 
 `using value = std::variant<std::monostate, double, std::string, bool>;` A cell's value: empty, a
 number, text (UTF-8) or true/false. Dates are numbers (days since 1899-12-30); an error
@@ -46,6 +46,23 @@ number, text (UTF-8) or true/false. Dates are numbers (days since 1899-12-30); a
 
 `std::string column_name(std::size_t column);` A column's letters: 0 as `"A"`, 26 as `"AA"`.
 
+`std::size_t column_index(std::string_view letters);` A column's number: `"A"` (or `"a"`) as 0,
+`"AA"` as 26. Throws `std::invalid_argument` for anything else (`"A1"`, `"XFE"`). Since 1.3.0.
+
+### font, style
+
+How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook's default
+(Calibri, 11 points, automatic colour, no fill).
+
+| Name | Description |
+|---|---|
+| `std::optional<sc::distance> font::size;` | In points: `14`, or `sc::dist::point(14)`. Written, it must be 1 to 409 points. |
+| `std::optional<sc::color> font::color;` | `sc::color{"#c00000"}`, `sc::color::Red`...; alpha is left out. |
+| `bool font::bold;` | |
+| `excel::font style::font;` | |
+| `std::optional<sc::color> style::background;` | A solid fill; none when it isn't set. |
+| `bool style::empty() const;` | Whether it's Excel's plain style. Both compare with `==`. |
+
 ### cell
 
 | Name | Description |
@@ -53,9 +70,10 @@ number, text (UTF-8) or true/false. Dates are numbers (days since 1899-12-30); a
 | `std::size_t row, column;` | Its place, from 0. |
 | `excel::value value;` | With a formula, the value it last calculated (empty when it was never calculated). |
 | `std::string formula;` | `"=C6"`, with the `=`; empty: none. |
-| `cell &operator=(excel::value what);` | Sets the value: `sheet["A1"] = "Item"`. |
+| `excel::style style;` | How it looks: `sheet["A1"].style.font.bold = true`. Since 1.3.0. |
+| `cell &operator=(excel::value what);` | Sets the value, keeping the formula and style: `sheet["A1"] = "Item"`. |
 | `std::string name() const;` | `"B3"`. |
-| `bool empty() const;` | Whether it has neither a value nor a formula. |
+| `bool empty() const;` | Whether it has neither a value nor a formula (it may still have a style). |
 
 ### row
 
@@ -81,6 +99,9 @@ The rows that have cells, in order.
 | `cell &at(address where);` | `std::out_of_range` when there's no cell there. A const overload too. |
 | `cell &operator[](address where);` | The cell, added (empty) when there's none, as `std::map` does; `std::out_of_range` beyond `XFD1048576`. The const overload is `at()`. |
 | `std::size_t erase(address where);` | Removes the cell, and its row when that was its last: 1, or 0 when there's none. Since 1.2.0. |
+| `std::optional<double> width(std::size_t column) const;` | A column's width in characters (so many `0`s in the default font, as Excel shows it); none: Excel's default (8.43). An overload takes the letters, `width("B")`. Since 1.3.0. |
+| `void width(std::size_t column, std::optional<double> characters);` | Sets it, from 0 to 255; `std::nullopt` gives the default. `std::out_of_range` beyond column XFD or 255. An overload takes the letters. Since 1.3.0. |
+| `const std::map<std::size_t, double> &widths() const;` | The columns given a width, by number. Since 1.3.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
 
 ### workbook
@@ -100,7 +121,7 @@ are added (they're kept in a `std::deque`).
 
 | Signature | Description |
 |---|---|
-| `workbook read(const std::filesystem::path &file);` | Every sheet's cells, in the workbook's order: values, and formulas with `=` (a formula Excel keeps once for a range is given to each cell, its relative references moved). Throws `std::runtime_error` for a file that isn't an `.xlsx` (not a ZIP archive, or no `xl/workbook.xml`). |
+| `workbook read(const std::filesystem::path &file);` | Every sheet's cells, in the workbook's order: values, formulas with `=` (a formula Excel keeps once for a range is given to each cell, its relative references moved), styles (theme and indexed colours as `sc::color`, tints applied; what's the same as the default font left unset) and the column widths set by hand (since 1.3.0). Throws `std::runtime_error` for a file that isn't an `.xlsx` (not a ZIP archive, or no `xl/workbook.xml`). |
 | `workbook read_from(std::string bytes);` | The same, for an `.xlsx` held in memory. |
 | `std::string bytes(const workbook &book);` | What `write()` writes, as bytes: to send, or keep in memory. Since 1.2.0. |
-| `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value and formula, text inline, no styles; Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file) or a number that isn't finite; no file is made then. |
+| `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value, formula and style, text inline, and the columns' widths (since 1.3.0); Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file), a number that isn't finite or a font size outside 1 to 409 points; no file is made then. |

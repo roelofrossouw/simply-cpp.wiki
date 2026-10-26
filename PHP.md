@@ -89,6 +89,9 @@ $out = new Workbook();
 $out['Prices']['A1'] = 'Item';                          // the sheet added, as with an array
 $out['Prices']['B2'] = 18.5;                            // null, a number, text or a bool
 $out['Prices']['B3']->formula = '=B2*2';                // Excel calculates it on opening
+$out['Prices']['B3']->style->font->bold = true;         // styles since sc-phplib 1.6.0
+$out['Prices']['B2']->style = ['font' => ['size' => 14, 'color' => '#1f4e79'], 'background' => '#ddebf7'];
+$out['Prices']->width('A', 20);                         // in characters, as Excel shows it
 unset($out['Prices']['A1']);
 $out->save('/tmp/prices.xlsx');
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -99,16 +102,28 @@ echo $out->output();                                    // the .xlsx as a string
   letters (`$row['B']`). A `Cell` has `row`, `column` and `name` (read only), `value` and
   `formula`. Numbers come back as floats (Excel's numbers are); dates are numbers, days since
   1899-12-30; an error such as `#DIV/0!` reads as its text; a formula's value is the one it last
-  calculated (null when it never was). Assigning a `Cell` copies its value and formula.
+  calculated (null when it never was). Assigning a `Cell` copies its value, formula and style.
+- **Styles** (since sc-phplib 1.6.0, on sc-office 1.3.0): a cell's `style` is a `Style` with a
+  `font` (a `Font`: `size` in points, 1 to 409, `color`, `bold`) and a `background`. Colours read
+  as `"#rrggbb"` and are set as any CSS colour (`"#ff0"`, `"yellow"`); text that isn't one
+  throws; null is the default (automatic colour, no fill, 11 points). Change one part
+  (`$cell->style->font->bold = true`) or set the whole style: another cell's
+  (`$a->style = $b->style`), an array (`['font' => ['bold' => true], 'background' => '#ddebf7']`,
+  what's left out is the default) or null for the plain style. A cell with only a style is kept.
+- **Column widths:** `$sheet->width('B')` is a column's width in characters (so many `0`s, as
+  Excel shows it), null for the default; `$sheet->width('B', 20)` sets it (0 to 255, null for the
+  default) and `$sheet->widths` lists them by column number. A column is letters or a number
+  from 0.
 - **Reading a cell that isn't there** gives a null value and no formula, and adds nothing;
   setting its value or formula adds it. `isset()` says whether it's there.
 - **Sheets** are added by `$book[$name]` or `$book->add($name)` (which throws when the name is in
   use), with Excel's rules for names: 1 to 31 characters, none of `: \ / ? * [ ]`. They can't be
   removed or replaced.
-- **Views:** a `Sheet`, `Row` or `Cell` is a view into its workbook, which it keeps alive; changing
+- **Views:** a `Sheet`, `Row`, `Cell`, `Style` or `Font` is a view into its workbook, which it keeps alive; changing
   it changes the workbook. `clone $book` makes a separate workbook.
 - Every failure is an `SC\Exception`: a file that isn't an `.xlsx`, a name that isn't a cell's
-  (`"3B"`), a value that's an array or object, a workbook without sheets on saving.
+  (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without
+  sheets on saving.
 
 ## In your IDE
 
