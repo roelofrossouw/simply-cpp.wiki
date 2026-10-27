@@ -14,7 +14,7 @@ Both are a round trip: the server makes options with a fresh challenge and keeps
 the browser asks the authenticator, and the server checks the answer against the challenge.
 
 ```php
-$pk = new SC\Passkey('1web.co.za', '1Web', ['https://*.1web.co.za']);
+$pk = new SC\Passkey('example.com', 'Example', ['https://*.example.com']);
 
 // 1. Registration: options for the browser, the challenge kept (Redis, the session).
 $options = $pk->registrationOptions($userId, $login, $name, $idsOfTheirPasskeys);
@@ -49,7 +49,7 @@ cloned), `user_presence`, ... A challenge is good for one answer: delete it when
 
 ## What's decided for you
 
-- **Origins**: exact (`https://www.1web.co.za`) or a wildcard (`https://*.1web.co.za`, any
+- **Origins**: exact (`https://www.example.com`) or a wildcard (`https://*.example.com`, any
   subdomain depth, not the bare domain), each the RP ID or under it. A passkey made on one
   subdomain works on the others, because it belongs to the RP ID.
 - **Algorithms**: ES256, EdDSA (Ed25519) and RS256, which every authenticator in use has.

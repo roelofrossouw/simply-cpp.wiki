@@ -176,7 +176,7 @@ echo $out->output();                                    // the .xlsx as a string
 of what the browser answers. The [Passkeys guide](Passkeys) has the whole flow.
 
 ```php
-$pk = new SC\Passkey('1web.co.za', '1Web', ['https://*.1web.co.za']);
+$pk = new SC\Passkey('example.com', 'Example', ['https://*.example.com']);
 $options = $pk->registrationOptions($userId, 'roelof', 'Roelof', $idsOfTheirPasskeys);
 $made = $pk->verifyRegistration($answerJson, $options['challenge']);     // kept between the two
 $options = $pk->authenticationOptions($idsOfTheirPasskeys);
