@@ -43,6 +43,8 @@ int main(int argc, char *argv[]) {
 | **sc-archive** | Archives (ZIP, tar) and stream compression (gzip, deflate, bzip2, xz, zstd): formats and codecs as two families of classes | [Archives and compression](Archive) | [sc-archive](Reference-sc-archive) |
 | **sc-office** | Office documents: the pictures in a Word document, an Excel workbook's cells (read and written) | [Office documents](Office) | [sc-office](Reference-sc-office) |
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
+| **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
+| **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
 | **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
@@ -53,7 +55,7 @@ int main(int argc, char *argv[]) {
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
 | **sc-html2pdf** | HTML as pages of a PDF: headers, footers, page numbers, a table of contents, links and bookmarks | [HTML to PDF](HTML-to-PDF) | [sc-html2pdf](Reference-sc-html2pdf) |
-| **sc-phplib** | The `sc` PHP extension: `SC\Html2Pdf`, `SC\svg_to_png()`, base64, on the modules' shared libraries | [PHP](PHP) | |
+| **sc-phplib** | The `sc` PHP extension: `SC\Html2Pdf`, `SC\Pdf`, `SC\Excel`, `SC\Passkey`, `SC\svg_to_png()`, base64, on the modules' shared libraries | [PHP](PHP) | |
 
 Every module depends on sc-core. Each has its own repository; this wiki covers them all.
 

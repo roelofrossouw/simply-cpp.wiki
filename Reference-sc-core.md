@@ -113,10 +113,13 @@ sc::file_put_contents("out.txt", "Hello\n");
 |---|---|
 | `static std::string encode(std::string_view text);` | Standard Base64 (alphabet `A-Za-z0-9+/`, `=` padding). Empty input gives an empty string. |
 | `static std::string decode(std::string_view encoded);` | Decodes standard padded Base64. Empty input gives an empty string. **Throws** `std::runtime_error` when the length isn't a multiple of 4 (`"Invalid base64 (size)"`) or on a character outside the alphabet (`"Invalid base64 character"`). |
+| `static std::string encode_url(std::string_view text, bool pad = false);` | Base64url (RFC 4648 section 5: `-` and `_` for `+` and `/`), unpadded unless `pad`, as JWTs and WebAuthn use it. (1.26.0) |
+| `static std::string decode_url(std::string_view encoded);` | Decodes base64url, padded or not, strictly: **throws** `std::runtime_error` for `+` or `/`, a length of 1 mod 4, padding that isn't a whole quad, or bits set past the end (so each bytes has one text). (1.26.0) |
 
 ```cpp
 auto encoded = sc::base64::encode("Hello World!");   // "SGVsbG8gV29ybGQh"
 auto decoded = sc::base64::decode(encoded);
+auto id = sc::base64::encode_url(bytes);             // "-_8", no padding
 ```
 
 ---

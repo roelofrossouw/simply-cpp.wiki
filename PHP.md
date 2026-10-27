@@ -169,6 +169,39 @@ echo $out->output();                                    // the .xlsx as a string
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without
   sheets on saving.
 
+## Passkeys
+
+`SC\Passkey` (sc-passkey) is a site's side of passkeys: the options the browser's
+`navigator.credentials.create()` and `get()` take, as arrays for `json_encode()`, and every check
+of what the browser answers. The [Passkeys guide](Passkeys) has the whole flow.
+
+```php
+$pk = new SC\Passkey('1web.co.za', '1Web', ['https://*.1web.co.za']);
+$options = $pk->registrationOptions($userId, 'roelof', 'Roelof', $idsOfTheirPasskeys);
+$made = $pk->verifyRegistration($answerJson, $options['challenge']);     // kept between the two
+$options = $pk->authenticationOptions($idsOfTheirPasskeys);
+$used = $pk->verifyAuthentication($answerJson, $options['challenge'], $made['publicKey'], $made['signCount']);
+SC\Passkey::credentialId($answerJson);                                    // which passkey answered
+```
+
+- `registrationOptions(userId, userName, displayName = '', exclude = [], timeout = 300000,
+  userVerification = 'preferred')`, `authenticationOptions(allow = [], timeout, userVerification)`:
+  ids as base64url strings or `['id' => ..., 'transports' => [...]]`. The challenge is in the
+  options (`'challenge'`); keep it server-side for the answer.
+- `verifyRegistration(response, challenge, requireUserVerification = false)` gives `id`,
+  `publicKey` (COSE, base64url: store it and pass it back unchanged), `algorithm`, `signCount`,
+  `aaguid`, `transports`, `attachment`, `attestationFormat`, `userVerified`, `backupEligible`,
+  `backedUp`.
+- `verifyAuthentication(response, challenge, publicKey, signCount, requireUserVerification =
+  false)` gives `id`, `userHandle`, `signCount` (store it), `userVerified`, `backupEligible`,
+  `backedUp`.
+- A check that fails throws `SC\PasskeyException` (an `SC\Exception`); `getReason()` names it.
+  A mistake in the arguments (an origin that isn't https, a kept challenge that isn't base64url)
+  is a plain `SC\Exception`.
+- In the browser: `/usr/share/simply-cpp-passkey/sc-passkey.js` (installed with the extension),
+  `scPasskey.create(options)` and `scPasskey.get(options)`, which give the answer to post back,
+  also in browsers without `PublicKeyCredential.toJSON()`.
+
 ## In your IDE
 
 The package installs `/usr/share/doc/simply-cpp-phplib/sc.stub.php`, which declares everything
