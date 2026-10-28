@@ -173,7 +173,7 @@ echo $out->output();                                    // the .xlsx as a string
 
 `SC\BootstrapEmail::format($html)` (sc-bootstrap-email) makes HTML written with Bootstrap 5's classes into HTML email
 clients show as intended, as the bootstrap-email gem does, in the PHP process: tables instead of divs, the CSS in style
-attributes, the meta tags emails need. sc-webframe's `BS\Email` uses it when the extension is loaded.
+attributes, the meta tags emails need.
 
 ```php
 $html = SC\BootstrapEmail::format('<body class="bg-light"><div class="container"><div class="card"><div class="card-body">'
