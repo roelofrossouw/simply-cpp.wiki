@@ -7,7 +7,7 @@ PHP, apt `simply-cpp-webframe` (noble and later). Guide: [Web framework](Web-Fra
 | Where | What |
 |---|---|
 | `/usr/share/php/sc-webframe` | The classes and `autoload.php` (`require_once 'sc-webframe/autoload.php'`) |
-| `/usr/share/sc-webframe/public` | Served under `/framework`: `js/app.js`, `css/style.css`, `js/serviceworker.js`, `login.php`, `logout.php`, `landing.php` (the menu), `admin/users.php` and `admin/menu.php` (Administer), `profile.php`, `privacypolicy.php`, `termsofuse.php`, `datadeletion.php`, `cookies.php`, `invalidinputs.php` |
+| `/usr/share/sc-webframe/public` | Served under `/framework`: `js/app.js`, `css/style.css`, `js/serviceworker.js`, `login.php`, `logout.php`, `resetpassword.php`, `landing.php` (the menu), `admin/users.php`, `admin/password.php`, `admin/menu.php` and `admin/config.php` (Administer), `profile.php`, `privacypolicy.php`, `termsofuse.php`, `datadeletion.php`, `cookies.php`, `invalidinputs.php` |
 | `/usr/share/sc-webframe/sql/schema.sql` | `access.users`, `access.levels`, `access.grants`, `framework.menu`, `framework.menu_access`, and the menu's own items |
 | `/usr/share/doc/simply-cpp-webframe/examples/hello` | A Hello world site |
 
@@ -21,6 +21,7 @@ PHP, apt `simply-cpp-webframe` (noble and later). Guide: [Web framework](Web-Fra
 | `BS\*` | Bootstrap 5.3: `Card`, `Button`, `Menu`, `ModalDialog`, `OffCanvas`, `Toast`, `Alert*`, `Grid`, `Container`, forms, tables, `Pagination`, `Avatar`, `Email`; enums `Color`, `Icon`, `ScreenSize`, `PadSize`, `Side`, `Dismiss` |
 | `Auth\Base` | `LoggedIn()`, `ID()`, `Email()`, `FirstName()`, `HasAccess(code)`, `SystemAdmin()`, `Allowed(page)`, `CanEdit(page)`, `Approved()`, `Providers()`, `Login()`, `Logout()` |
 | `Auth\Google`, `Microsoft`, `Apple`, `GitHub`, `Facebook` | The sign-in providers, on when their section is in the settings |
+| `Auth\Password` | Username and password sign-in (since 1.3.0), on with `auth.password.enabled`: users an admin adds, Argon2id hashes, a lock after wrong passwords, reset links by email |
 | `Auth\JWT` | The sign-in tokens: HS256 with `auth.secret`; providers' RS256 ID tokens checked against their published keys |
 | `User` | `Register()`, `Access(id)`, `Levels()`, `All()`, `SetAccess(id, code, granted)`, `Profile(id)`, `DisplayName()`, `SetDisplay()`, `SetName()`, `SetPhoto()`, `RemovePhoto()`, `Blocked()` |
 | `MenuLayout` | `Build(menu, section)`, `IsPublic(page)`, `Roles(page, edit)`, `All()`, `Parents()`, `Add()`, `Update()`, `SetAccess()`, `Delete()` |
@@ -54,6 +55,7 @@ setting, `/etc/sc-webframe/config.json`.
 | `auth.apple` | `client_id`, `team_id`, `key_id`, `key_file` |
 | `auth.github` | `client_id`, `client_secret` |
 | `auth.facebook` | `app_id`, `app_secret` |
+| `auth.password` | `enabled`, `min_length` (10), `session_days` (30), `reset` (true) |
 | `mail.from`, `mail.redirect`, `mail.disabled` | `BS\Email`'s sender, a development redirect, and switching mail off |
 | `storage.class` | A `Storage\Backend` instead of `Storage\Postgres` |
 | `menu.editor` | The page that manages the menu: changes that would take it from admins are undone (default: the package's `admin/menu.php` when the menu has it) |
