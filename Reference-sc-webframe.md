@@ -7,7 +7,7 @@ PHP, apt `simply-cpp-webframe` (noble and later). Guide: [Web framework](Web-Fra
 | Where | What |
 |---|---|
 | `/usr/share/php/sc-webframe` | The classes and `autoload.php` (`require_once 'sc-webframe/autoload.php'`) |
-| `/usr/share/sc-webframe/public` | Served under `/framework`: `js/app.js`, `css/style.css`, `js/serviceworker.js`, `login.php`, `logout.php`, `landing.php` (the menu), `privacypolicy.php`, `termsofuse.php`, `datadeletion.php`, `cookies.php`, `invalidinputs.php` |
+| `/usr/share/sc-webframe/public` | Served under `/framework`: `js/app.js`, `css/style.css`, `js/serviceworker.js`, `login.php`, `logout.php`, `landing.php` (the menu), `admin/users.php` and `admin/menu.php` (Administer), `profile.php`, `privacypolicy.php`, `termsofuse.php`, `datadeletion.php`, `cookies.php`, `invalidinputs.php` |
 | `/usr/share/sc-webframe/sql/schema.sql` | `access.users`, `access.levels`, `access.grants`, `framework.menu`, `framework.menu_access`, and the menu's own items |
 | `/usr/share/doc/simply-cpp-webframe/examples/hello` | A Hello world site |
 
@@ -47,6 +47,8 @@ setting, `/etc/sc-webframe/config.json`.
 | `database.connection` | A libpq connection string; or `database.host`, `port`, `dbname`, `user`, `password`, `sslmode` |
 | `auth.secret` | Signs the sign-in tokens; else the file `jwt.key` in `auth.keys_dir` |
 | `auth.keys_dir` | Key files, e.g. Apple's .p8 (`/etc/sc-webframe/keys`) |
+| `auth.cache_dir` | The providers' public keys, cached (`/var/cache/sc-webframe/jwks`, made by the package for www-data); not cached when it can't be written |
+| `auth.first_admin` | While nobody is an admin, who becomes one at sign-in: `true` (the first to sign in, the default; on a public site, sign in straight away), an email address, or `false` |
 | `auth.google` | `client_id`, `client_secret` |
 | `auth.microsoft` | `client_id`, `client_secret`, `tenant` |
 | `auth.apple` | `client_id`, `team_id`, `key_id`, `key_file` |
@@ -54,4 +56,4 @@ setting, `/etc/sc-webframe/config.json`.
 | `auth.facebook` | `app_id`, `app_secret` |
 | `mail.from`, `mail.redirect`, `mail.disabled` | `BS\Email`'s sender, a development redirect, and switching mail off |
 | `storage.class` | A `Storage\Backend` instead of `Storage\Postgres` |
-| `menu.editor` | The page that manages the menu: changes that would take it from admins are undone |
+| `menu.editor` | The page that manages the menu: changes that would take it from admins are undone (default: the package's `admin/menu.php` when the menu has it) |

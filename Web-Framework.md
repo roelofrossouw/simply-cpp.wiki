@@ -73,7 +73,7 @@ Config::Init(Access: '/app/orders.php', Shown: BS\Dismiss::Modal);   // A popup 
 Config::Init(Access: '/app/orders.php', Edit: true);                // Saves changes: the Edit right, read from the database
 ```
 
-New users get the `public` level; admins grant more in `access.grants`, or through `User::SetAccess()`.
+New users get the `public` level. The first to sign in also becomes an admin (`auth.first_admin`: `true`, an email address, or `false`; on a public site, sign in straight away after installing). Admins grant more under Administer → Users, and change the menu and its rights under Administer → Menu; everyone signed in has Your profile in the status bar.
 
 ## Keeping users elsewhere
 
