@@ -59,3 +59,4 @@
 - [sc-litehtml](Reference-sc-litehtml)
 - [sc-html2pdf](Reference-sc-html2pdf)
 - [sc-webframe](Reference-sc-webframe)
+- [sc-bootstrap-email](Reference-sc-bootstrap-email)

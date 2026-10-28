@@ -169,6 +169,17 @@ echo $out->output();                                    // the .xlsx as a string
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without
   sheets on saving.
 
+## Email HTML
+
+`SC\BootstrapEmail::format($html)` (sc-bootstrap-email) makes HTML written with Bootstrap 5's classes into HTML email
+clients show as intended, as the bootstrap-email gem does, in the PHP process: tables instead of divs, the CSS in style
+attributes, the meta tags emails need. sc-webframe's `BS\Email` uses it when the extension is loaded.
+
+```php
+$html = SC\BootstrapEmail::format('<body class="bg-light"><div class="container"><div class="card"><div class="card-body">'
+    . '<h1>Welcome</h1><a class="btn btn-primary" href="https://example.com">Sign in</a></div></div></div></body>');
+```
+
 ## Passkeys
 
 `SC\Passkey` (sc-passkey) is a site's side of passkeys: the options the browser's
