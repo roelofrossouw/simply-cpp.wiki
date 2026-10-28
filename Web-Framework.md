@@ -2,7 +2,7 @@
 
 **sc-webframe** (apt `simply-cpp-webframe`, [repo](https://github.com/roelofrossouw/simply-cpp-webframe)) is a PHP web
 framework: pages built from HTML and Bootstrap 5 classes, a menu that decides who may open which page, access levels
-in PostgreSQL, and sign-in with Google, Microsoft, Apple, GitHub, Facebook, or a username and password. It is plain PHP (8.3 or later, so Ubuntu
+in PostgreSQL, and sign-in with Google, Microsoft, Apple, GitHub, Facebook, or an email address and password. It is plain PHP (8.3 or later, so Ubuntu
 noble and later), nothing to compile, Apache-2.0.
 
 ```bash
@@ -75,7 +75,7 @@ Config::Init(Access: '/app/orders.php', Edit: true);                // Saves cha
 
 New users get the `public` level. The first to sign in also becomes an admin (`auth.first_admin`: `true`, an email address, or `false`; on a public site, sign in straight away after installing). Admins grant more under Administer → Users, and change the menu and its rights under Administer → Menu; everyone signed in has Your profile in the status bar.
 
-With `"password": {"enabled": true}` in `auth` (since 1.3.0), admins also add users who sign in with a username and password (Administer → Users → Add a user), and set their passwords; those users change their own password on Your profile, or ask for a reset link by email. Five wrong passwords lock a user for 15 minutes. Load the schema again after upgrading to 1.3.0: it adds `access.passwords` and `access.sign_in_failures`.
+With `"password": {"enabled": true}` in `auth` (since 1.3.0; email only since 1.5.0), people sign in with their email address and a password. Every password is chosen through a link emailed to the address, so an account works only once its address is shown to work: admins add accounts (Administer → Users → Add a user, which emails an invitation) and send password links with the key button; with `"signup": true` anyone can create an account from a link emailed to them; Forgot your password? and Your profile email links too, and a new email address is confirmed by a link sent to it. Five wrong passwords lock an account for 15 minutes. Load the schema again after upgrading: 1.3.0 added `access.passwords` and `access.sign_in_failures`.
 
 ## Keeping users elsewhere
 
