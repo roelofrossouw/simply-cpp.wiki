@@ -43,6 +43,7 @@ int main(int argc, char *argv[]) {
 | **sc-archive** | Archives (ZIP, tar) and stream compression (gzip, deflate, bzip2, xz, zstd): formats and codecs as two families of classes | [Archives and compression](Archive) | [sc-archive](Reference-sc-archive) |
 | **sc-office** | Office documents: the pictures in a Word document, an Excel workbook's cells (read and written) | [Office documents](Office) | [sc-office](Reference-sc-office) |
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
+| **sc-qrencode** | QR codes from text or bytes, as SVG or PNG with no image library | [QR codes](QR-Codes) | [sc-qrencode](Reference-sc-qrencode) |
 | **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
 | **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |

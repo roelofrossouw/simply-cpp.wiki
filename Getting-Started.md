@@ -38,6 +38,7 @@ sudo apt -y install simply-cpp-archive-dev    # sc-archive: ZIP, tar; gzip, bzip
 sudo apt -y install simply-cpp-office-dev     # sc-office: Word pictures, Excel cells
 sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-cbor-dev       # sc-cbor: CBOR (RFC 8949)
+sudo apt -y install simply-cpp-qrencode-dev   # sc-qrencode: QR codes as SVG or PNG
 sudo apt -y install simply-cpp-passkey-dev    # sc-passkey: passkeys (WebAuthn), OpenSSL
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
 sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
@@ -74,7 +75,7 @@ brew install html2pdf                         # the html2pdf program
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -167,6 +168,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-office | `sc-office` | `sc::sc-office` | `office.h` (includes `excel.h`) |
 | sc-mime | `sc-mime` | `sc::sc-mime` | `sc_mime.h` |
 | sc-cbor | `sc-cbor` | `sc::sc-cbor` | `sc_cbor.h` |
+| sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `sc_qrencode.h` |
 | sc-passkey | `sc-passkey` | `sc::sc-passkey` | `sc_passkey.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |

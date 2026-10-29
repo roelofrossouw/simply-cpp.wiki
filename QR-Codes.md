@@ -1,0 +1,111 @@
+# QR codes (sc-qrencode)
+
+sc-qrencode makes QR codes from text or bytes and writes them as SVG or PNG. It needs no image
+library: a QR code is a grid of squares, so both formats are written directly, the PNG with zlib.
+It stays light on purpose, with sc-core and zlib as its only dependencies.
+
+Full API: [Reference: sc-qrencode](Reference-sc-qrencode).
+
+## Contents
+
+- [Install](#install)
+- [A first code](#a-first-code)
+- [SVG](#svg)
+- [PNG](#png)
+- [How much a code holds](#how-much-a-code-holds)
+- [In a PDF or on a canvas](#in-a-pdf-or-on-a-canvas)
+- [Reading codes](#reading-codes)
+- [The demo](#the-demo)
+
+## Install
+
+On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
+
+```bash
+sudo apt install simply-cpp-qrencode-dev
+```
+
+It pulls in sc-core and the system's `zlib1g-dev`. On macOS build it from source.
+
+```cmake
+find_package(sc-qrencode CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-qrencode)        # or sc::sc-qrencode-shared
+```
+
+## A first code
+
+```cpp
+#include <sc_qrencode.h>
+
+const sc::qr::code code{"https://example.com/invoice/123"};
+code.save_svg("invoice.svg", sc::dist::mm(30));
+code.save_png("invoice.png", 8);                  // 8 pixels a module
+std::cout << code.text();                         // in a terminal, readable by a phone
+```
+
+`code.version()` (1 to 40), `code.size()` (modules a side, 21 to 177) and `code.dark(x, y)` describe
+the code itself, for anything else you'd like to draw it with.
+
+## SVG
+
+```cpp
+const std::string scalable = code.svg();                 // a viewBox only: the size it's shown at
+const std::string printed = code.svg(sc::dist::mm(30));  // width and height 30mm
+const std::string tight = code.svg(std::nullopt, 1);     // a quiet zone of 1 module instead of 4
+```
+
+The dark modules are one path on a white square, with `shape-rendering="crispEdges"` so edges stay
+sharp at any size. The size includes the quiet zone: the light border scanners need, 4 modules by
+default as the standard asks.
+
+## PNG
+
+```cpp
+const std::string bytes = code.png(10);   // 10 pixels a module
+```
+
+Black and white at 1 bit a pixel, each module an exact block of pixels, which is what scanners like
+best. A link's code is a few hundred bytes.
+
+## How much a code holds
+
+The smallest version that holds the data is chosen, then the highest correction level that still
+fits, at least the one asked for:
+
+| Correction | Survives damage to about | |
+|---|---|---|
+| `sc::qr::correction::low` | 7% | the most data |
+| `medium` (default) | 15% | |
+| `quartile` | 25% | |
+| `high` | 30% | for print that may get scuffed, or a logo over the middle |
+
+Text is UTF-8; digits and upper-case letters are packed tighter than other text. The most a code
+holds is 2953 bytes at `low`; more throws `std::length_error`. For data that isn't text, use
+`sc::qr::code::binary(bytes)`.
+
+## In a PDF or on a canvas
+
+The SVG is an `sc::drawing` through sc-graphics' SVG reader, so a code can go on any canvas, such as
+a PDF page with sc-pdf, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
+programs that draw need it.
+
+## Reading codes
+
+Reading QR codes from photos or scans isn't part of this module, so it stays light: that needs an
+image library. A separate module for it (sc-qrdecode) is planned.
+
+## The demo
+
+```bash
+sc-qrencode-demo "https://example.com/invoice/123"
+sc-qrencode-demo "WIFI:S:Home;T:WPA;P:secret;;" --svg wifi.svg --size 40
+sc-qrencode-demo "Hello" --png hello.png --scale 10 --correction high
+```
+
+It shows the code in the terminal, or writes it as SVG or PNG.
+
+## Licences
+
+sc-qrencode is Apache-2.0. The encoding is Project Nayuki's
+[QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT), compiled in. zlib (zlib
+License) is linked from the system.
