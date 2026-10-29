@@ -2,7 +2,7 @@
 
 The `sc` PHP extension (apt `simply-cpp-phplib`, [repo](https://github.com/roelofrossouw/simply-cpp-phplib))
 brings simply-cpp to PHP in the `SC` namespace. It's a thin wrapper: the work is done by the
-modules' shared libraries (sc-html2pdf, sc-pdflite, sc-office, sc-image, sc-core), which the package depends on.
+modules' shared libraries (sc-html2pdf, sc-pdflite, sc-office, sc-passkey, sc-bootstrap-email, sc-qrencode, sc-image, sc-core), which the package depends on.
 Apache-2.0; AGPL modules (sc-mupdf) stay out of it.
 
 Only need HTML to PDF? **[html2pdf-php](https://github.com/roelofrossouw/html2pdf-php)** is that part
@@ -179,6 +179,24 @@ attributes, the meta tags emails need.
 $html = SC\BootstrapEmail::format('<body class="bg-light"><div class="container"><div class="card"><div class="card-body">'
     . '<h1>Welcome</h1><a class="btn btn-primary" href="https://example.com">Sign in</a></div></div></div></body>');
 ```
+
+## QR codes
+
+`SC\QrCode` (since 1.15.0, on [sc-qrencode](QR-Codes)) makes a QR code from text or bytes and writes it as SVG or
+PNG, with no image library.
+
+```php
+$qr = new SC\QrCode('https://example.com/invoice/123');      // correction 'medium'
+$svg = $qr->svg(30);                    // 30 mm square; svg() alone has a viewBox only and scales
+$png = $qr->png(8);                     // 8 pixels a module, 1 bit a pixel
+echo '<img src="data:image/png;base64,' . base64_encode($png) . '" alt="">';
+$qr = SC\QrCode::binary($bytes, 'high');                     // bytes as they are
+$qr->version(); $qr->size(); $qr->correction(); $qr->dark($x, $y);
+```
+
+The correction is `'low'`, `'medium'`, `'quartile'` or `'high'` (about 7, 15, 25 or 30% of the code may be
+damaged); a better one is used when it still fits. Both formats keep a quiet zone of 4 modules around the code
+(the second argument changes it). Too much data (2953 bytes at `'low'`) throws an `SC\Exception`.
 
 ## Passkeys
 
