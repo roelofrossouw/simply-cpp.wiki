@@ -6,8 +6,8 @@
 
 CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static) or
 `sc::sc-office-shared`. apt: `simply-cpp-office-dev`. First release: 1.0.0. Guide:
-[Office documents](Office). Namespaces `sc::office`, `sc::office::word` and `sc::office::excel` (Excel since
-1.1.0).
+[Office documents](Office). Namespaces `sc::office`, `sc::office::word`, `sc::office::excel` (Excel since
+1.1.0) and `sc::office::csv` (CSV since 1.10.0).
 
 ## sc::office::picture
 
@@ -156,3 +156,50 @@ are added (they're kept in a `std::deque`).
 | `workbook read_from(std::string bytes);` | The same, for an `.xlsx` held in memory. |
 | `std::string bytes(const workbook &book);` | What `write()` writes, as bytes: to send, or keep in memory. Since 1.2.0. |
 | `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value, formula and style, text inline, and the columns' widths (since 1.3.0); Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file), a number that isn't finite or a font size outside 1 to 409 points; no file is made then. |
+
+## sc::office::csv (csv.h)
+
+Since 1.10.0. A sheet of values with an Excel sheet's access. `csv::value`, `csv::address` and
+`csv::range` are Excel's `value`, `address` and `range`.
+
+### sc::office::csv::cell
+
+| Name | Description |
+|---|---|
+| `std::size_t row, column;` | Its place, from 0. |
+| `csv::value value;` | Empty, a number, text or true/false. |
+| `cell &operator=(csv::value what);` | Sets the value: `sheet["A1"] = "Item"`. |
+| `std::string name() const;` | `"B3"`. |
+| `bool empty() const;` | Whether it has no value. |
+
+### sc::office::csv::row and sc::office::csv::sheet
+
+As Excel's `row` and `sheet`, for their cells: `index()` (a row's place); `contains()`, `at()`
+(`std::out_of_range` when there's none), `operator[]` (adds an empty cell, as `std::map` does; a const
+sheet's is `at()`), `erase()` (a sheet's removes the row with its last cell), `begin()`, `end()`,
+`size()`, `empty()`. A sheet also has:
+
+| Signature | Description |
+|---|---|
+| `explicit sheet(std::string name = {});` | A CSV file has no sheet name: `read()` names it after the file. |
+| `explicit sheet(const excel::sheet &from);` | An Excel sheet's values and name; a formula gives the value it last calculated. |
+| `const std::string &name() const;` | |
+| `excel::sheet to_excel(std::string name = {}) const;` | The same values as an Excel sheet, named `name`, else its own name, else `"Sheet1"`. |
+
+### sc::office::csv::options
+
+| Field | Description |
+|---|---|
+| `char delimiter = '\0';` | Reading: the delimiter, or `'\0'` to find it (a comma, unless semicolons fit better). Writing: `'\0'` writes commas. |
+| `bool typed = true;` | Reading: plain numbers as numbers and TRUE/FALSE as true/false; a quoted field stays text. `false`: every field is text. |
+| `bool byte_order_mark = false;` | Writing: a UTF-8 byte order mark first, for Excel. Reading skips one whichever way. |
+
+### Functions
+
+| Signature | Description |
+|---|---|
+| `sheet read(const std::filesystem::path &file, const options &how = {});` | Reads a CSV file into a sheet named after the file. Empty fields are cells that aren't set. Throws `std::runtime_error` when it can't be read, or for a quoted field that isn't closed. |
+| `sheet read_from(std::string_view text, const options &how = {});` | The same, for CSV text in memory; the sheet has no name. |
+| `char find_delimiter(std::string_view text);` | The delimiter `read()` would find: `','` or `';'`. |
+| `void write(const sheet &values, const std::filesystem::path &file, const options &how = {});` | From A1 to the last row and column, CRLF line ends; numbers as briefly as they read back the same, true/false as TRUE and FALSE, text that would read back as a number or TRUE/FALSE quoted. Throws `std::invalid_argument` for a number that isn't finite, `std::runtime_error` when the file can't be written. An `excel::sheet` overload writes its values. |
+| `std::string bytes(const sheet &values, const options &how = {});` | What `write()` writes, as text; an `excel::sheet` overload too. |

@@ -1,7 +1,8 @@
 # Office documents (sc-office)
 
 sc-office reads Office documents: the pictures in a Word document (`.docx`), and an Excel
-workbook's cells (`.xlsx`), which it writes too. Office files are ZIP archives of XML (Office Open
+workbook's cells (`.xlsx`), which it writes too, as it reads and writes CSV files (since 1.10.0) with
+the same access to their values. Office files are ZIP archives of XML (Office Open
 XML), read and written with
 [sc-archive](Archive) and [sc-web](Web).
 
@@ -149,6 +150,60 @@ Since 1.9.0 `borders.diagonal_up` and `borders.diagonal_down` draw the diagonals
 alike, so two different ones throw on writing.
 
 Not covered yet: fonts other than Calibri, split (unfrozen) panes, pictures and charts.
+
+## CSV files
+
+`csv.h` (since 1.10.0) reads and writes CSV files (RFC 4180) as a sheet of values with the same access
+as an Excel sheet, so code that only uses data works on both: cells by name (`"B3"`) or place
+(`{2, 1}`), `at()`, `contains()`, `operator[]` adding a cell as `std::map` does, `erase()`, and rows and
+cells in order. The values are Excel's: empty, a number, text or true/false. A CSV file has no styles,
+widths or formulas.
+
+```cpp
+#include <csv.h>
+
+const auto prices = sc::office::csv::read("prices.csv");   // , or ; found by itself
+for (const auto &row: prices)
+    for (const auto &cell: row)
+        cell.row, cell.column, cell.value;                  // 3, 4, 12.5
+if (prices.contains("B2")) total = std::get<double>(prices.at("B2").value);
+
+sc::office::csv::sheet out;
+out["A1"] = "Item";
+out[{1, 1}] = 12.5;                                         // B2
+sc::office::csv::write(out, "out.csv");                     // or bytes(out)
+
+sc::office::csv::write(book["Prices"], "prices.csv");       // an Excel sheet's values
+const auto xlsx_sheet = prices.to_excel();                  // and the other way
+```
+
+A function written for one kind of sheet works on the other unchanged, as a template:
+
+```cpp
+template<typename any_sheet>
+double total(const any_sheet &sheet, std::size_t column) {
+    double sum = 0;
+    for (const auto &row: sheet)
+        for (const auto &cell: row)
+            if (cell.column == column && std::holds_alternative<double>(cell.value)) sum += std::get<double>(cell.value);
+    return sum;
+}
+```
+
+- **Quoting**: a field with the delimiter, a quote or a line break is quoted and a quote in it
+  doubled (`"He said ""hi"""`); a quoted field may hold line breaks. Lines end in CRLF, LF or CR when
+  read, and CRLF when written.
+- **The delimiter**: `{.delimiter = ';'}` gives one. By default it's found: a comma, unless the file
+  reads more evenly with semicolons, as Excel writes CSV where the decimal separator is a comma.
+  `find_delimiter(text)` says which it would take.
+- **Values**: plain numbers (`12.5`, `-3`, `1e6`, but not `007`, `+1` or `.5`) read as numbers, and TRUE
+  or FALSE (any case) as true/false, as Excel reads them; a quoted field stays text. `{.typed = false}`
+  reads every field as text. Writing quotes text that would read back as a number or TRUE/FALSE, so it
+  stays text.
+- **Empty fields** are cells that aren't set, so rows keep their places. A sheet is written from A1 to
+  its last row and column.
+- **Excel's byte order mark**: a UTF-8 one is skipped when reading, and written with
+  `{.byte_order_mark = true}`, which Excel needs to read UTF-8 text as such.
 
 ## Not yet
 
