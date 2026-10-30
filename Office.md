@@ -75,6 +75,7 @@ prices.merge("A1:D1");                                                 // shown 
 prices.hidden_column("E", true);                                       // since 1.7.0
 prices.hidden_row(9, true);                                            // row 10; since 1.8.0
 prices.freeze("A2");                                                   // row 1 stays in view
+prices.filter("A1:B9");                                                // AutoFilter buttons on row 1
 prices.width("A", 20);                                // in characters, as Excel shows it
 sc::office::excel::write(out, "prices.xlsx");
 ```
@@ -145,11 +146,17 @@ finite or a font size outside 1 to 409 points throws `std::invalid_argument`, an
   of the cell, as Excel's Freeze Panes does there (`"A2"`: row 1, `"B1"`: column A, `"A1"`:
   nothing); `unfreeze()`, and `frozen()` gives the cell or none. Read back by how many rows and
   columns are frozen, whatever the file was scrolled to.
+- **AutoFilter** (since 1.11.0): `sheet.filter("A1:F20")` gives a range Excel's drop-down buttons on
+  its first row, to filter and sort the rows under it (one a sheet; `filter(std::nullopt)` takes it
+  away); `filtered()` gives the range or none. Read back too.
 
 Since 1.9.0 `borders.diagonal_up` and `borders.diagonal_down` draw the diagonals; Excel draws both
 alike, so two different ones throw on writing.
 
-Not covered yet: fonts other than Calibri, split (unfrozen) panes, pictures and charts.
+Since 1.11.0 `font.name` sets a font's family (`"Arial"`, `"Courier New"`, up to 31 characters);
+empty is Calibri, the workbook's. Read back, with Calibri left empty.
+
+Not covered yet: split (unfrozen) panes, pictures and charts.
 
 ## CSV files
 

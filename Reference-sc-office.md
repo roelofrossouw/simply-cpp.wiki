@@ -68,6 +68,7 @@ How a cell looks (`excel_style.h`, since 1.3.0). What isn't set is the workbook'
 
 | Name | Description |
 |---|---|
+| `std::string font::name;` | Its family: `"Arial"`, up to 31 characters; empty: the workbook's (Calibri). Since 1.11.0. |
 | `std::optional<sc::distance> font::size;` | In points: `14`, or `sc::dist::point(14)`. Written, it must be 1 to 409 points. |
 | `std::optional<sc::color> font::color;` | `sc::color{"#c00000"}`, `sc::color::Red`...; alpha is left out. |
 | `bool font::bold;`, `bool font::italic;`, `bool font::strike;` | Italic since 1.4.0, strike since 1.8.0. |
@@ -133,6 +134,8 @@ The rows that have cells, in order.
 | `const std::set<std::size_t> &hidden_rows() const;` | The hidden rows. Since 1.8.0. |
 | `void freeze(address top_left);`, `void unfreeze();` | Freezes the rows above the cell and the columns left of it, as Excel's Freeze Panes does there; `"A1"` freezes nothing. `std::out_of_range` beyond XFD1048576. Since 1.7.0. |
 | `const std::optional<address> &frozen() const;` | The cell the panes are frozen at; none when they aren't. Since 1.7.0. |
+| `void filter(const std::optional<range> &cells);` | Gives the range Excel's AutoFilter: drop-down buttons on its first row, to filter and sort the rows under it; `std::nullopt` takes it away. One a sheet. `std::out_of_range` beyond XFD1048576. Since 1.11.0. |
+| `const std::optional<range> &filtered() const;` | The range with the AutoFilter; none when there's none. Since 1.11.0. |
 | `begin()`, `end()`, `size()`, `empty()` | Its rows (`size()` counts those that have cells). |
 
 ### workbook
