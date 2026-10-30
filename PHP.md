@@ -224,6 +224,22 @@ The correction is `'low'`, `'medium'`, `'quartile'` or `'high'` (about 7, 15, 25
 damaged); a better one is used when it still fits. Both formats keep a quiet zone of 4 modules around the code
 (the second argument changes it). Too much data (2953 bytes at `'low'`) throws an `SC\Exception`.
 
+**In a PDF**, `SC\Html2Pdf` draws a QR code itself: an `<img>` whose `src` starts with `qr:` is a QR
+code of what follows, as vector shapes, sharp at any size. It's written like a `data:` URI,
+`qr:[correction=L|M|Q|H][;margin=N][;base64],<data>` (see [HTML to PDF](HTML-to-PDF#qr-codes)), and
+works in the header and footer too:
+
+```php
+$html = '<p>Pay online: <img src="qr:,' . htmlspecialchars($link) . '" style="width: 30mm"></p>'
+      . '<img src="qr:correction=H;margin=2,' . rawurlencode($ticket) . '" style="width: 20mm">'
+      . '<img src="qr:base64,' . base64_encode($bytes) . '" style="width: 25mm">';
+$pdf = new SC\Html2Pdf($html, ['footer' => '<img src="qr:,https://example.com" style="width: 12mm">']);
+```
+
+The data is percent-decoded as a URL is, so `rawurlencode()` text that holds `%` or quotes (or use
+`base64`). Give it a CSS width; without one it's 4 pixels a module. A setting it doesn't know, no
+data, or too much throws an `SC\Exception`.
+
 ## Passkeys
 
 `SC\Passkey` (sc-passkey) is a site's side of passkeys: the options the browser's
