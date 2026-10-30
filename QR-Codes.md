@@ -14,7 +14,7 @@ Full API: [Reference: sc-qrencode](Reference-sc-qrencode).
 - [PNG](#png)
 - [How much a code holds](#how-much-a-code-holds)
 - [In a PDF or on a canvas](#in-a-pdf-or-on-a-canvas)
-- [The qrencode program](#the-qrencode-program)
+- [The qrcode program](#the-qrcode-program)
 - [Reading codes](#reading-codes)
 - [The demo](#the-demo)
 
@@ -90,30 +90,26 @@ The SVG is an `sc::drawing` through sc-graphics' SVG reader, so a code can go on
 a PDF page with sc-pdf, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
 programs that draw need it.
 
-## The qrencode program
+## The qrcode program
 
-The package installs `qrencode` and its man page (since 1.1.0). Give it something to encode and it shows
-the code in the terminal; name an output file and it writes a PNG or an SVG, as the name says:
+The package installs `qrcode` and its man page (since 1.3.0; it was `qrencode` in 1.1.0 and 1.2.0). Give it
+something to encode and it shows the code in the terminal; name an output file and it writes a PNG or an SVG,
+as the name says:
 
 ```bash
-qrencode "https://example.com"                                    # in the terminal
-echo -n "WIFI:S:Home;T:WPA;P:secret;;" | qrencode                 # piped in, in the terminal
-qrencode -o invoice.png -s 8 "https://example.com/invoice/123"   # a PNG, 8 pixels a module
-qrencode -l H -r contact.vcf -o contact.svg                       # an SVG of a file, level H
-qrencode -t PNG -o - "https://example.com" > code.png             # a PNG to standard output
+qrcode "https://example.com"                                      # in the terminal
+echo -n "WIFI:S:Home;T:WPA;P:secret;;" | qrcode                   # piped in, in the terminal
+qrcode -o invoice.png -s 8 "https://example.com/invoice/123"      # a PNG, 8 pixels a module
+qrcode -l H -r contact.vcf -o contact.svg                         # an SVG of a file, level H
+qrcode -t PNG -o - "https://example.com" > code.png               # a PNG to standard output
 ```
 
-Without anything to encode (no STRING, no `-r` and nothing piped in) it shows its help. An output
-file's name gives the type, `.png` or `.svg`; another name is an invalid type unless `-t` says which
-(since 1.2.0; before, PNG was the default and needed `-o`).
-
-It takes libqrencode's options for what sc-qrencode can do: `-o`, `-r`, `-s`, `-l`, `-m`, `-d` (an SVG's
-printed size), `-t` (`PNG`, `SVG`, `UTF8`, `UTF8i`, `ASCII`, `ASCIIi`) and `-8`, with libqrencode's defaults:
-level L, 3 pixels a module, a margin of 4, 72 dpi. Its other options (`-v`, `-S`, `-M`, `-k`, colours) and
-types (EPS, XPM, ANSI) are reported as unknown, as is `-V` (use `--version`). `man qrencode` has the rest.
-
-The package installs it as `/usr/bin/qrencode`, the same file as Ubuntu's own `qrencode` package
-(libqrencode's command): install one or the other.
+With nothing to encode (no data, no `-r` and nothing piped in) it shows its help. It takes libqrencode's
+`qrencode` options by the same letters, for what sc-qrencode can do: `-o`, `-r`, `-s`, `-l`, `-m`, `-d` (an
+SVG's printed size), `-t` (`PNG`, `SVG`, `UTF8`, `UTF8i`, `ASCII`, `ASCIIi`) and `-8`, with its defaults (level
+L, 3 pixels a module, a margin of 4, 72 dpi). Its other options and types are reported as unknown, as is `-V`
+(use `--version`). Named `qrcode`, it installs beside libqrencode's `qrencode` (Ubuntu's `qrencode` package).
+`man qrcode` has the rest.
 
 ## From PHP
 
