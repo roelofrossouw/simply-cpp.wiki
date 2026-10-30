@@ -24,6 +24,7 @@ BSD-3-Clause).
 - [Links, bookmarks, information and passwords](#links-bookmarks-information-and-passwords)
 - [Fonts](#fonts)
 - [What's drawn](#whats-drawn)
+- [QR codes](#qr-codes)
 - [All the options](#all-the-options)
 
 **[Development](#development)**
@@ -182,6 +183,32 @@ with `<!DOCTYPE html>`: without it a document is laid out in quirks mode, as bro
 don't inherit the font size, for one).
 
 `--draw-margins` outlines the margins, header and footer, which helps while you get a layout right.
+
+## QR codes
+
+An image whose address starts with `qr:` is a QR code of what follows, drawn as sharp vector
+shapes: no image to make first. It's written like a `data:` URI, with the text after a comma:
+
+```html
+<img src="qr:,https://example.com/pay/123" style="width: 30mm">
+<img src="qr:correction=H;margin=2;base64,aHR0cHM6Ly9leGFtcGxlLmNvbS9wYXkvMTIz" style="width: 20mm">
+```
+
+Before the comma, separated by `;`, come the settings, all optional:
+
+| Setting | Meaning |
+|---|---|
+| `correction=L`, `M`, `Q` or `H` | how much of the code can be damaged and still read (low, medium, quartile, high); `M` by default |
+| `margin=N` | the white quiet zone around it, in modules (its squares); 4 by default, 0 to 100 |
+| `base64` | the text after the comma is base64 (any bytes, as in a `data:` URI) |
+
+Without `base64` the text is taken as written, with `%` escapes decoded (`%2C` for a comma inside a
+query string is fine either way, as only the first comma counts). The code's natural size is 4
+pixels a module; set its `width` (or `height`) in CSS for the size you want on paper. A code
+needs its quiet zone to scan: with `margin=0`, leave white space around it on the page.
+
+A mistake (an unknown setting, nothing to encode, more text than a QR code holds) stops the
+conversion with a message naming the image, rather than leaving a gap where the code should be.
 
 ## All the options
 

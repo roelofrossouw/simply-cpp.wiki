@@ -90,6 +90,14 @@ The SVG is an `sc::drawing` through sc-graphics' SVG reader, so a code can go on
 a PDF page with sc-pdf, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
 programs that draw need it.
 
+In HTML turned into a PDF (html2pdf, sc-litehtml), a code needs no code at all: an image whose
+address starts with `qr:`, written like a `data:` URI, is drawn as one. See
+[QR codes](HTML-to-PDF#qr-codes) in the HTML to PDF guide.
+
+```html
+<img src="qr:correction=H,https://example.com/pay/123" style="width: 30mm">
+```
+
 ## The qrcode program
 
 The package installs `qrcode` and its man page (since 1.3.0; it was `qrencode` in 1.1.0 and 1.2.0). Give it
