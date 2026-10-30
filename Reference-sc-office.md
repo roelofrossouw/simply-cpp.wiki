@@ -7,7 +7,7 @@
 CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static) or
 `sc::sc-office-shared`. apt: `simply-cpp-office-dev`. First release: 1.0.0. Guide:
 [Office documents](Office). Namespaces `sc::office`, `sc::office::word`, `sc::office::excel` (Excel since
-1.1.0) and `sc::office::csv` (CSV since 1.10.0).
+1.1.0) and `sc::office::csv` (CSV since 1.10.1).
 
 ## sc::office::picture
 
@@ -157,9 +157,9 @@ are added (they're kept in a `std::deque`).
 | `std::string bytes(const workbook &book);` | What `write()` writes, as bytes: to send, or keep in memory. Since 1.2.0. |
 | `void write(const workbook &book, const std::filesystem::path &file);` | Each cell's value, formula and style, text inline, and the columns' widths (since 1.3.0); Excel calculates the formulas when it opens the file. Throws `std::invalid_argument` for a workbook without sheets, a sheet name Excel doesn't take (one read from a file), a number that isn't finite or a font size outside 1 to 409 points; no file is made then. |
 
-## sc::office::csv (csv.h)
+## sc::office::csv (sc_csv.h)
 
-Since 1.10.0. A sheet of values with an Excel sheet's access. `csv::value`, `csv::address` and
+Since 1.10.1. A sheet of values with an Excel sheet's access. `csv::value`, `csv::address` and
 `csv::range` are Excel's `value`, `address` and `range`.
 
 ### sc::office::csv::cell

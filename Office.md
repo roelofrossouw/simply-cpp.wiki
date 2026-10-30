@@ -1,7 +1,7 @@
 # Office documents (sc-office)
 
 sc-office reads Office documents: the pictures in a Word document (`.docx`), and an Excel
-workbook's cells (`.xlsx`), which it writes too, as it reads and writes CSV files (since 1.10.0) with
+workbook's cells (`.xlsx`), which it writes too, as it reads and writes CSV files (since 1.10.1) with
 the same access to their values. Office files are ZIP archives of XML (Office Open
 XML), read and written with
 [sc-archive](Archive) and [sc-web](Web).
@@ -153,14 +153,14 @@ Not covered yet: fonts other than Calibri, split (unfrozen) panes, pictures and 
 
 ## CSV files
 
-`csv.h` (since 1.10.0) reads and writes CSV files (RFC 4180) as a sheet of values with the same access
+`sc_csv.h` (since 1.10.1) reads and writes CSV files (RFC 4180) as a sheet of values with the same access
 as an Excel sheet, so code that only uses data works on both: cells by name (`"B3"`) or place
 (`{2, 1}`), `at()`, `contains()`, `operator[]` adding a cell as `std::map` does, `erase()`, and rows and
 cells in order. The values are Excel's: empty, a number, text or true/false. A CSV file has no styles,
 widths or formulas.
 
 ```cpp
-#include <csv.h>
+#include <sc_csv.h>
 
 const auto prices = sc::office::csv::read("prices.csv");   // , or ; found by itself
 for (const auto &row: prices)
