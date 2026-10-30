@@ -169,6 +169,32 @@ echo $out->output();                                    // the .xlsx as a string
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without
   sheets on saving.
 
+## CSV files
+
+`SC\Csv` (since sc-phplib 1.16.0, on sc-office 1.10.1) reads CSV files into the same
+`SC\Excel\Sheet` an Excel workbook has, and writes any sheet's values as CSV, so code that only
+uses data works the same on both: `$sheet['B2']->value`, `foreach` over rows and cells,
+`$sheet['A1'] = 'Item'`. See [Office](Office#csv-files) for the rules (quoting, the delimiter,
+typed values).
+
+```php
+$prices = SC\Csv::open('prices.csv');                 // , or ; found by itself
+foreach ($prices as $row) foreach ($row as $cell) echo $cell->name, ' ', $cell->value;
+$total = $prices['B2']->value;                        // 12.5: a plain number reads as a number
+
+$european = SC\Csv::open('export.csv', ['delimiter' => ';', 'typed' => false]);  // every field text
+$sheet = SC\Csv::create();                            // an empty sheet to fill
+$sheet['A1'] = 'Item';
+SC\Csv::save($sheet, '/tmp/out.csv');                 // or SC\Csv::output($sheet), the text
+SC\Csv::save($book['Prices'], '/tmp/prices.csv', ['bom' => true]);  // an Excel sheet's values, for Excel
+SC\Csv::delimiter($text);                             // "," or ";", as open() would find it
+```
+
+The options are `delimiter` (one character; none or `''` finds it), `typed` (true by default) and
+`bom` (a UTF-8 byte order mark first, when writing). An unknown option throws, as do a file that
+can't be read or written and a quoted field that isn't closed: all `SC\Exception`s. A sheet read
+from a file is named after it (`prices`), or `Sheet1` when Excel wouldn't take that name.
+
 ## Email HTML
 
 `SC\BootstrapEmail::format($html)` (sc-bootstrap-email) makes HTML written with Bootstrap 5's classes into HTML email

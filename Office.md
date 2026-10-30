@@ -205,6 +205,9 @@ double total(const any_sheet &sheet, std::size_t column) {
 - **Excel's byte order mark**: a UTF-8 one is skipped when reading, and written with
   `{.byte_order_mark = true}`, which Excel needs to read UTF-8 text as such.
 
+From PHP, `SC\Csv` reads CSV files into the same `SC\Excel\Sheet` (see [PHP](PHP#csv-files)); from SQL,
+sc_pglib's `sc_csv(path, query)` and `sc_read_csv(path)` write and read them on the database server.
+
 ## Not yet
 
 Pictures in `.xlsx` and `.pptx`. The old binary `.doc` and

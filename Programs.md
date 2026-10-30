@@ -14,7 +14,7 @@ curl -fsSL https://apt.roelof.co.za/setup.sh | sudo bash      # once, to add the
 | **yolo** | Finds objects in images, videos and folders of them with YOLO, as JSON | `sudo apt install yolo` | [AI](AI) |
 | **process-id** | Reads identity documents from images, PDFs (page by page), Word documents and archives of them (ZIP, tar) and stores each face's embedding in the database, moving each file read to a done folder | `sudo apt install process-id` | [AI](AI) |
 | **svg2img** | Renders an SVG as a PNG, JPEG, WebP, BMP or TIFF | `sudo apt install simply-cpp-image` | [Images](Images) |
-| **sc_pglib** (PostgreSQL extension) | base64 and Redis from SQL: `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
+| **sc_pglib** (PostgreSQL extension) | base64, Redis, Excel workbooks and CSV files from SQL (`sc_xlsx`, `sc_read_xlsx`, `sc_csv`, `sc_read_csv`): `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
 
 ## html2pdf
 
