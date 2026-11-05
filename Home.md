@@ -50,6 +50,7 @@ int main(int argc, char *argv[]) {
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
 | **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
+| **sc-doc-classifier** | Identity documents found in photos and scans, identified and cut out straight: SA ID cards, driving licences (card and temporary), passports | [AI](AI) | [sc-doc-classifier](Reference-sc-doc-classifier) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
 | **sc-pdf** | PDF files: text, shapes, images, SVG and links, on sc-pdflite (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
