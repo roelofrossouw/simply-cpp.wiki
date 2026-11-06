@@ -13,6 +13,7 @@ curl -fsSL https://apt.roelof.co.za/setup.sh | sudo bash      # once, to add the
 | **sc** (PHP extension) | `SC\Html2Pdf`, `SC\svg_to_png()` and base64 in PHP, for php-fpm, Apache and the command line | `sudo apt install simply-cpp-phplib` | [PHP](PHP) |
 | **yolo** | Finds objects in images, videos and folders of them with YOLO, as JSON | `sudo apt install yolo` | [AI](AI) |
 | **process-id** | Reads identity documents from images, PDFs (page by page), Word documents and archives of them (ZIP, tar) and stores each face's embedding in the database, moving each file read to a done folder | `sudo apt install process-id` | [AI](AI) |
+| **ai-api** | A service that reads identity documents, cards and faces from pictures sent over HTTP, with the models loaded once, on the GPU when there is one | `sudo apt install ai-api` | [AI](AI) |
 | **svg2img** | Renders an SVG as a PNG, JPEG, WebP, BMP or TIFF | `sudo apt install simply-cpp-image` | [Images](Images) |
 | **sc_pglib** (PostgreSQL extension) | base64, Redis, Excel workbooks and CSV files from SQL (`sc_xlsx`, `sc_read_xlsx`, `sc_csv`, `sc_read_csv`): `CREATE EXTENSION sc_pglib` | `sudo apt install simply-cpp-pglib` | (its README) |
 
@@ -72,6 +73,23 @@ for the next run. `--recursive` skips every folder named like the done folder. T
 from `--server`, `--database`, `--user` or libpq's environment (`PGHOST`, `PGDATABASE`, ...). In the
 `process-id` package, since 1.0.0 (AGPL-3.0, as it links MuPDF); until sc-ai 2.4.0 it was part of
 `simply-cpp-ai`, without PDFs. Word documents and archives since 1.1.0.
+
+With `--ai http://ai.example.com:8092 --ai-token FILE` (since 1.15.0) the pictures are read on [ai-api](#ai-api) instead of
+locally. A program without a GPU or much memory then reads a page in a second or two. When the service can't be asked,
+the input waits for another try, as it does when the database fails.
+
+## ai-api
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" --data-binary @scan.jpg "http://ai.example.com:8092/identity?face_images=true"
+```
+
+The readings over HTTP: `POST /identity` (what `sc::identity` reads, in the form `sc::identity::from_json()` takes),
+`/cards` (ID cards, licences and passport pages found and cut out) and `/faces`, each with the picture as the
+request's body and a bearer token. Add `/health`, `/status` and `/metrics` for monitoring, and `/docs`. A few
+workers, each with its own models, read the pictures. `[gpu] model_memory_limit_mb` keeps it to its share of a GPU
+used by other programs too. The token goes in a root-only drop-in, `/etc/ai-api/ai-api.conf.d/50-token.conf`,
+before `systemctl enable --now ai-api`. In the `ai-api` package (Ubuntu resolute), since 1.0.0.
 
 ## The sc PHP extension
 
