@@ -117,7 +117,7 @@ with these filled in:
 | | |
 |---|---|
 | `#Page#`, `#ToPage#` | The page's number, and the last page's: `page #Page# of #ToPage#`. |
-| `#section#`, `#subsection#`, `#subtitle#` | The text of the last such element on or before the page (the first one on a page that has several). A value ending in `.png` or `.jpg` becomes that image. |
+| `#section#`, `#subsection#`, `#subtitle#` | The text of the last such element on or before the page (the first one on a page that has several). An element whose text is an image's path or URL (`.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`) shows that image, at most as wide as where it is (class `section-image`, for your CSS to size it), while its `alt` is its table of contents entry: `<section alt="Details of Brokerage">/logos/logo12.png</section>` (since sc-html2pdf 1.6.1). |
 
 ```html
 <!-- header.html -->

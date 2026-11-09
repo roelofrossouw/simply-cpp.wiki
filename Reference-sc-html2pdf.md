@@ -40,7 +40,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 
 | | |
 |---|---|
-| `<section alt="...">` | A new page and a table of contents entry (its `alt`, else its text); sets `#section#`. Invisible. |
+| `<section alt="...">` | A new page and a table of contents entry (its `alt`, else its text); sets `#section#` (its text, or the image when its text is an image's path, since 1.6.1). Invisible. |
 | `<subtitle>` | A heading in the table of contents; sets `#subtitle#`. Invisible. |
 | `<subsection>` | Sets `#subsection#`. Invisible. |
 | `page-break-before: always`, `break-before: page` | A new page (also `-after`), in a `style` attribute. |
