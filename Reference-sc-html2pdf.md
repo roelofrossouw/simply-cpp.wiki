@@ -13,6 +13,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | Signature | Description |
 |---|---|
 | `explicit html2pdf(std::string_view html);` `html2pdf(std::string_view html, options settings);` | Lays out the content, header and footer and cuts the content into pages. **Throws** `std::invalid_argument` when the margins leave no room. |
+| `html2pdf(std::string_view html, options settings, std::function<void()> check);` | The same, calling `check` now and then while laying out here and writing in `save()` and `bytes()`: between the steps and for every page. To stop (a time limit passed, the reader went away), `check` throws; the exception comes out of the constructor, `save()` or `bytes()` as it is, and `save()` leaves no file. Laying out the content is one step: checked before and after it, not during it. Since 1.6.0. |
 | `unsigned page_count() const;` | Pages in all, the table of contents' included. |
 | `const std::vector<cut> &cuts() const;` | Each content page's `top` and `bottom` in the laid out content (px), in order; without the table of contents. |
 | `void save(const std::filesystem::path &file) const;` | Writes the PDF. **Throws** `std::runtime_error` when it can't. |

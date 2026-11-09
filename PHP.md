@@ -32,8 +32,34 @@ SC\Pdf::pageCount('/tmp/report.pdf');
 The options are [sc::html2pdf's](Reference-sc-html2pdf) by name: `size`, `landscape`,
 `margins` (`top`, `right`, `bottom`, `left`, `first_top`, in mm), `header`, `footer`, `css`,
 `base_url`, `media`, `toc_page`, `toc_title`, `outline`, `metadata`, `user_password`,
-`owner_password`, `split_boxes`, `draw_margins`, `builtin_fonts`. An unknown one throws, as does every failure:
+`owner_password`, `split_boxes`, `draw_margins`, `builtin_fonts`, `image_resolution`, and the extension's own
+`time_limit` (below). An unknown one throws, as does every failure:
 an `SC\Exception`. See [HTML to PDF](HTML-to-PDF) for what the HTML can do.
+
+**Long calls and `max_execution_time`** (since 1.20.0). PHP can't stop C++ code: when
+`max_execution_time` ran out inside a render (on Linux it counts CPU time), PHP waited
+`hard_timeout` (2 s) and ended the whole process, a php-fpm worker exiting with code 124 and the
+request a 503. Now the long calls pause PHP's timer while they run and set it going again with
+the time it had left, so the PHP around them stays limited as before and needs no
+`set_time_limit(0)`: `SC\Html2Pdf` (constructor, `save()`, `output()`), `SC\Pdf::merge()`,
+`decorate()` and `protect()`, `SC\Excel\Workbook::open()`, `fromString()`, `save()` and
+`output()`, and `SC\Rest`'s requests (limited by their own `timeout()`). `SC\Html2Pdf` has a
+limit of its own instead, so a runaway render can't hold a worker: the option `time_limit`
+(seconds, wall clock; `0` for none), by default the ini setting `sc.time_limit` (300). It counts
+from the start of each call (the constructor, `save()`, `output()`); past it, or once PHP has found
+the client gone (unless `ignore_user_abort`), the render stops between pages and throws an
+`SC\Exception`, and `save()` leaves no file.
+
+```php
+try {
+    $pdf = new SC\Html2Pdf($html, ['time_limit' => 120]);   // or ini_set('sc.time_limit', '120')
+    $pdf->save($file);
+} catch (SC\Exception $e) {
+    // too long: show an error instead of a dead worker
+}
+```
+
+php-fpm's own `request_terminate_timeout` (wall clock) still applies, and still ends the worker.
 
 **Packaging.** One package per Ubuntu release, for the PHP it ships (jammy 8.1, noble 8.3,
 resolute 8.5), depending on that PHP's module API (`phpapi-<api>`). It installs `sc.so` in
