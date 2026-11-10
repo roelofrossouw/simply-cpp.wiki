@@ -195,6 +195,31 @@ echo $out->output();                                    // the .xlsx as a string
   (`"3B"`), a value that's an array or object, a colour or size that isn't one, a workbook without
   sheets on saving.
 
+## Word documents
+
+`SC\Word::text($path, $options = [])` and `SC\Word::textFromString($bytes, $options = [])` (since
+1.21.0, on sc-office 1.12.0) give a `.docx`'s text as a reader would take it, a person or a
+language model that can't open a `.docx` itself:
+
+```php
+$text = SC\Word::text('/tmp/agreement.docx');
+// "4. CONDITIONS PRECEDENT\n4.1 The sale is subject to ...\n4.1.1 the Purchaser, no later than ..."
+$all = SC\Word::textFromString($bytes, ['headers_footers' => true, 'notes' => true]);
+```
+
+- Each paragraph is a line, with its list number written in front as Word shows it. Clause numbers
+  in agreements are usually Word's list numbering rather than text, and they come out as they read
+  in Word. The numbering may be set on the paragraph or through its style; bullets get no number.
+- Tabs and line breaks are kept. A table is a row per line, its cells separated by ` | `.
+- Content controls and text boxes are read as part of the text.
+- Deleted text (tracked changes), field codes and the copies Word keeps for older readers are left
+  out. At most one blank line separates paragraphs.
+- The options: `headers_footers` adds the headers' and footers' text after the body, `notes` the
+  footnotes' and endnotes'. An unknown option throws.
+- A file that isn't a `.docx`, an old binary `.doc` included, throws `SC\Exception`.
+
+See [Office](Office#text-since-sc-office-1120) for the details of the numbering.
+
 ## CSV files
 
 `SC\Csv` (since sc-phplib 1.16.0, on sc-office 1.10.1) reads CSV files into the same

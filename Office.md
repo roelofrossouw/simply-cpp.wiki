@@ -23,7 +23,7 @@ find_package(sc-office CONFIG REQUIRED)
 target_link_libraries(myapp PRIVATE sc::sc-office)        # or sc::sc-office-shared
 ```
 
-## A Word document's pictures
+## Word documents: pictures and text
 
 ```cpp
 #include <office.h>
@@ -45,6 +45,29 @@ isn't a `.docx` throws `std::runtime_error`.
 TIFF, WebP) rather than a drawing.
 
 [process-id](Programs#process-id) reads identity documents from `.docx` files this way.
+
+### Text (since sc-office 1.12.0)
+
+`word::text()` gives a Word document's text as a reader would take it, a person or a language
+model that can't open a `.docx`. Each paragraph is a line, with its list number written in front
+as Word shows it, so clause numbers from Word's numbering appear in the text ("4.1.2 the
+Purchaser ..."). The numbers come from `numbering.xml`: its levels, formats (decimal, letters,
+roman numerals, decimalZero, legal numbering) and start overrides. The numbering may be set on the
+paragraph or through its style and the styles it's based on; a style without a level takes the
+list level linked to it. Lists count per abstract number, a level restarts the levels below it, and
+bullets get no number. Tabs are written as `\t` and line breaks as `\n`. A table is a row per line,
+its cells separated by `" | "`. Content controls and text boxes are read as part of the text.
+Deleted text (tracked changes), field codes and the copies kept for older readers
+(`mc:Fallback`) are left out. At most one blank line separates paragraphs. `{.headers_footers = true,
+.notes = true}` adds the headers', footers' and notes' text after the body. `word::text_in(bytes)`
+reads a `.docx` held in memory; an old binary `.doc` throws `std::runtime_error`.
+
+```cpp
+const auto text = sc::office::word::text("agreement.docx");
+// "4. CONDITIONS PRECEDENT\n4.1 The sale is subject to ...\n4.1.1 the Purchaser, no later than ..."
+```
+
+In PHP: `SC\Word::text($path)` and `SC\Word::textFrom($bytes)` (sc-phplib 1.21.0; see [PHP](PHP)).
 
 ## Excel workbooks
 

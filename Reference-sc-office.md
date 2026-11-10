@@ -23,6 +23,9 @@ CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static
 |---|---|
 | `std::vector<picture> images(const std::filesystem::path &docx);` | The pictures in a Word document: those in its text first, in the order they appear (each once), then any others it holds (in headers and footers, or not placed). Throws `std::runtime_error` for a file that isn't a `.docx` (not a ZIP archive, or no `word/document.xml`). |
 | `std::vector<picture> images_in(std::string docx);` | The same, for a `.docx` held in memory. |
+| `struct text_options { bool headers_footers = false; bool notes = false; };` | What `text()` reads besides the body: the headers' and footers' text, the footnotes' and endnotes'. Since 1.12.0. |
+| `std::string text(const std::filesystem::path &docx, const text_options &options = {});` | The document's text: a line per paragraph with its list number as Word shows it ("4.1.2 ..."; `numbering.xml`, set on the paragraph or through its style), tabs and line breaks kept, a table a row per line with its cells separated by `" \| "`, content controls and text boxes included; deleted text, field codes and `mc:Fallback` left out; at most one blank line between paragraphs. Throws `std::runtime_error` for a file that isn't a `.docx`. Since 1.12.0. |
+| `std::string text_in(std::string docx, const text_options &options = {});` | The same, for a `.docx` held in memory. Since 1.12.0. |
 
 ## sc::office::excel (excel.h)
 
