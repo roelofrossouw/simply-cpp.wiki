@@ -40,6 +40,7 @@ sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-cbor-dev       # sc-cbor: CBOR (RFC 8949)
 sudo apt -y install simply-cpp-firebase-dev   # sc-firebase: Google Firebase (Realtime Database)
 sudo apt -y install simply-cpp-qrencode-dev   # sc-qrencode: QR codes as SVG or PNG
+sudo apt -y install simply-cpp-pgformat-dev   # sc-pgformat: PostgreSQL SQL formatting (pgFormatter)
 sudo apt -y install simply-cpp-sftp-dev       # sc-sftp: an SFTP client
 sudo apt -y install simply-cpp-passkey-dev    # sc-passkey: passkeys (WebAuthn), OpenSSL
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
@@ -79,7 +80,7 @@ brew install html2pdf                         # the html2pdf program
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-sftp, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-pgformat, sc-sftp, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
 
 ## Your first program
 
@@ -174,6 +175,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-cbor | `sc-cbor` | `sc::sc-cbor` | `sc_cbor.h` |
 | sc-firebase | `sc-firebase` | `sc::sc-firebase` | `sc_firebase.h` |
 | sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `sc_qrencode.h` |
+| sc-pgformat | `sc-pgformat` | `sc::sc-pgformat` | `sc_pgformat.h` |
 | sc-sftp | `sc-sftp` | `sc::sc-sftp` | `sc_sftp.h` |
 | sc-passkey | `sc-passkey` | `sc::sc-passkey` | `sc_passkey.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |

@@ -45,6 +45,7 @@ int main(int argc, char *argv[]) {
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
 | **sc-firebase** | Google Firebase for servers: a service account's access tokens and the Realtime Database | [Firebase](Firebase) | [sc-firebase](Reference-sc-firebase) |
 | **sc-qrencode** | QR codes from text or bytes, as SVG or PNG with no image library | [QR codes](QR-Codes) | [sc-qrencode](Reference-sc-qrencode) |
+| **sc-pgformat** | PostgreSQL SQL and PL/pgSQL formatted as pgFormatter does it (a port, same output), and `pgformat` | [SQL formatting](SQL-Formatting) | [sc-pgformat](Reference-sc-pgformat) |
 | **sc-sftp** | An SFTP client on libssh2 with known_hosts checking, and sftp-tool | [SFTP](SFTP) | [sc-sftp](Reference-sc-sftp) |
 | **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
 | **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
