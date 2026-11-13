@@ -54,6 +54,7 @@ Namespace `sc::pgformat`. It links PCRE2's 32-bit library (`libpcre2-dev`).
 | Signature | Description |
 |---|---|
 | `std::string format(std::string_view sql, const options &settings = {});` | The SQL (UTF-8), formatted as `pg_format` with these options formats it. A `placeholder` that isn't a valid regular expression throws `std::invalid_argument`. |
+| `options read_config(std::string_view text, options base = {});` | A `.pg_format` file's text, as `pg_format -c FILE` reads it: `name = value` lines (pg_format's long option names: `keyword-case`, `spaces`, `wrap-after`, `no-extra-line` ...), lines not starting with a lower-case letter skipped, the first value of a name kept, the others from `base`. `extra-function`/`extra-keyword` files are left to the caller (`extra-keyword = redshift` is taken). A case outside 0 to 3 or a number that isn't one throws `std::invalid_argument`. |
 | `std::string_view pgformatter_version();` | `"5.11"`: the pgFormatter version it follows. |
 
 ## pgformat
