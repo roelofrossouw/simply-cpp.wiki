@@ -17,6 +17,7 @@ Every declaration is listed in the [sc-mupdf reference](Reference-sc-mupdf).
 - [Install](#install)
 - [Reading a document](#reading-a-document)
 - [Text: blocks and lines](#text-blocks-and-lines)
+- [Text for language models](#text-for-language-models)
 - [Page images](#page-images)
 - [Writing a PDF](#writing-a-pdf)
 - [Errors](#errors)
@@ -80,6 +81,12 @@ page.text();                  // all of it: blocks joined by a blank line, lines
 Blocks and lines point into the text `page.blocks()` returns, so keep that while using them; a
 range-for over it does. `block.text()`, `line_count()`, `font_size()`, `bold()` and
 `font_name()` give a block's text and its first line's typography.
+
+## Text for language models
+
+[sc-pdf2txt](Reference-sc-pdf2txt) builds on these blocks and lines: a document's text as markdown in
+reading order (columns, headings, reflowed paragraphs, tables, `[bN]` anchors), with OCR for pages
+without text through a reader you give it. Its `pdf2txt` program prints it.
 
 ## Page images
 

@@ -58,6 +58,7 @@ int main(int argc, char *argv[]) {
 | **sc-pdf** | PDF files: text, shapes, images, SVG and links, on sc-pdflite (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
 | **sc-pdflite** | Our own PDF writer, under sc-pdf: strict PDF 1.7, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
+| **sc-pdf2txt** | A PDF's text for language models: pages as markdown in reading order (headings, tables, anchors), OCR for pages without text, and `pdf2txt` (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-pdf2txt](Reference-sc-pdf2txt) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
 | **sc-html2pdf** | HTML as pages of a PDF: headers, footers, page numbers, a table of contents, links and bookmarks | [HTML to PDF](HTML-to-PDF) | [sc-html2pdf](Reference-sc-html2pdf) |
 | **sc-phplib** | The `sc` PHP extension: `SC\Html2Pdf`, `SC\Pdf`, `SC\Excel`, `SC\Passkey`, `SC\svg_to_png()`, base64, on the modules' shared libraries | [PHP](PHP) | |

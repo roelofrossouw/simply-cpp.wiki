@@ -50,6 +50,7 @@ sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
 sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: on sc-pdflite, fontconfig (Apache-2.0)
 sudo apt -y install simply-cpp-mupdf-dev      # sc-mupdf: MuPDF, reads and writes (AGPL-3.0)
+sudo apt -y install simply-cpp-pdf2txt-dev    # sc-pdf2txt: PDF text for language models, on sc-mupdf (AGPL-3.0)
 sudo apt -y install simply-cpp-pdflite-dev    # sc-pdflite: our own PDF writer (zlib, FreeType, OpenSSL)
 sudo apt -y install simply-cpp-litehtml-dev   # sc-litehtml: HTML and CSS on any canvas (litehtml)
 sudo apt -y install simply-cpp-html2pdf-dev   # sc-html2pdf: HTML as pages of a PDF
@@ -80,7 +81,7 @@ brew install html2pdf                         # the html2pdf program
 
 The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
 
-sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-pgformat, sc-sftp, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika and sc-mupdf are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-pgformat, sc-sftp, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika, sc-mupdf and sc-pdf2txt are currently packaged for apt only.
 
 ## Your first program
 
@@ -185,6 +186,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
 | sc-pdf | `sc-pdf` | `sc::sc-pdf` | `pdf.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
+| sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |
 | sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |
 | sc-litehtml | `sc-litehtml` | `sc::sc-litehtml` | `html.h` |
 | sc-html2pdf | `sc-html2pdf` | `sc::sc-html2pdf` | `html2pdf.h` |
