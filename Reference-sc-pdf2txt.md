@@ -64,7 +64,7 @@ encoding), or, when an OCR reader is given, when it gives less than `min_page_te
 | `double table_y_tol_em` | 0.6 | a table row's tolerance, in body font sizes |
 | `int table_min_rows` | 2 | |
 | `int table_min_cols` | 3 | so two columns of prose aren't taken for a table |
-| `bool table_wrapped_rows` | true | a table goes on through bands of fewer cells that sit in its columns (cells wrapping over several lines, empty cells), over gaps up to `table_row_gap_em`; its columns are the fullest row's and a cell goes to the one its middle is in. false: 1.0's tables |
+| `bool table_wrapped_rows` | true | a table goes on through bands of fewer cells that sit in its columns (cells wrapping over several lines, empty cells), over gaps up to `table_row_gap_em`; between two columns the boundary is the middle of the gap separating them in every row with the most cells, and a cell goes to the column its middle is in. false: 1.0's tables |
 | `double table_row_gap_em` | 4.5 | with `table_wrapped_rows`, the tallest gap a table goes on over, in body sizes (3 before its first full row) |
 | `bool tidy_text` | true | leader dots and underscores (4 or more) as ` … `, runs of spaces as one |
 | `bool label_headings` | false | false: a "Label: value" line (`Plan number: 4005417293`) is text, not a heading |
