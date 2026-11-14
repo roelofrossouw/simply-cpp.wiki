@@ -35,7 +35,7 @@ encoding), or, when an OCR reader is given, when it gives less than `min_page_te
 |---|---|
 | `page_reader` | `std::function<std::string(const sc::mupdf::page &)>`: the text OCR read from a page, ending in a newline |
 | `progress_report` | `std::function<void(const std::string &)>`: "Doing OCR on page 3", "Done OCR on page 3 -> 2.4s" |
-| `figures` | `pages` (read, OCR'd ones included), `ocr_pages`, `ocr_seconds` |
+| `figures` | `pages` (read, OCR'd ones included), `ocr_pages`, `ocr_seconds`, `repeated_lines` (margin lines left out), `repeated_blocks`, `repeated_pages` |
 | `anchor_numbering` | `per_page` (b1 again on each page), `document` |
 
 ## sc::pdf2txt::options
@@ -48,6 +48,8 @@ encoding), or, when an OCR reader is given, when it gives less than `min_page_te
 | `std::size_t max_size` | 0 | bytes: no new page once the text is this long, and a page stops at a block; 0: no limit |
 | `int max_pages` | 0 | pages after this one aren't read; 0: all |
 | `std::size_t min_page_text` | 500 | with an OCR reader, a page giving less markdown is read by OCR instead |
+| `bool repeated_margins` | true | `document_text()`: a line at the top or bottom tenth of 3 pages or more (and of 40% of the pages with text), digits aside, is given the first time only (running headers, "Page 3 of 9", footers). It doesn't change which pages need OCR. |
+| `bool repeated_text` | true | `document_text()`: a page the same as an earlier one is `(the same text as page N)`; a block of 80 bytes or more given before is left out |
 
 ## sc::pdf2txt::layout_options
 
@@ -62,16 +64,22 @@ encoding), or, when an OCR reader is given, when it gives less than `min_page_te
 | `double table_y_tol_em` | 0.6 | a table row's tolerance, in body font sizes |
 | `int table_min_rows` | 2 | |
 | `int table_min_cols` | 3 | so two columns of prose aren't taken for a table |
+| `bool table_wrapped_rows` | true | a table goes on through bands of fewer cells that sit in its columns (cells wrapping over several lines, empty cells), over gaps up to `table_row_gap_em`; its columns are the fullest row's and a cell goes to the one its middle is in. false: 1.0's tables |
+| `double table_row_gap_em` | 4.5 | with `table_wrapped_rows`, the tallest gap a table goes on over, in body sizes (3 before its first full row) |
+| `bool tidy_text` | true | leader dots and underscores (4 or more) as ` … `, runs of spaces as one |
+| `bool label_headings` | false | false: a "Label: value" line (`Plan number: 4005417293`) is text, not a heading |
 
 The body font size is the most common size weighted by text length. Paragraph lines are joined unless
 the next line starts a list item (`- `, `* `, `•`, `(a) `, `4. `, `4.2 `, `4) `, `a. `, `b) ` ...) or the
 line ends more than two body sizes short of the block's right edge.
 
-The layout is read_schedule 1.1.2's linearizer (simply-cpp-mupdf's `sc::pdf::linearizer`), kept byte
-for byte.
+The layout started as read_schedule 1.1.2's linearizer (simply-cpp-mupdf's `sc::pdf::linearizer`),
+kept byte for byte in 1.0. 1.1.0 changes the text (wrapped table rows, repeats left out, tidied text,
+label lines); 1.0's comes back with `table_wrapped_rows`, `tidy_text`, `repeated_margins` and
+`repeated_text` false and `label_headings` true.
 
 ## pdf2txt
 
 `pdf2txt [OPTION]... FILE` writes the text to standard output, without OCR: `-p N` (first N pages),
 `-s BYTES` (stop at a block), `-A` (no anchors), `-d` (anchors through the document), `-P` (no
-`<page N>`), `--password`.
+`<page N>`), `-k` (keep repeats: `repeated_margins` and `repeated_text` false), `--password`.
