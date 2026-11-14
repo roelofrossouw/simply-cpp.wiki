@@ -55,6 +55,7 @@
 - [sc-qrencode](Reference-sc-qrencode)
 - [sc-pgformat](Reference-sc-pgformat)
 - [sc-sftp](Reference-sc-sftp)
+- [sc-smtp](Reference-sc-smtp)
 - [sc-passkey](Reference-sc-passkey)
 - [sc-graphics](Reference-sc-graphics)
 - [sc-image](Reference-sc-image)

@@ -127,6 +127,28 @@ quoted-printable when it isn't plain ASCII; attachments go base64. `attach(..., 
 makes an inline picture the HTML can show as `<img src="cid:logo@x">`. The Date header is set when
 it's written; sendmail adds Message-ID.
 
+## Sending it (sc-smtp)
+
+sc-smtp hands a message to an SMTP server (a relay or smarthost) from the program itself, without
+running sendmail. [libcurl](https://curl.se/libcurl/) speaks the protocol, STARTTLS, TLS and AUTH;
+apt: `simply-cpp-smtp-dev`, CMake: `find_package(sc-smtp CONFIG REQUIRED)`, `sc::sc-smtp`.
+
+```cpp
+#include <sc_smtp.h>
+
+const sc::smtp::client smtp{{.host = "smtp.example.com"}};     // STARTTLS when offered; .tls, .user/.password
+try {
+    smtp.send({.from = "id@example.com", .to = {"ann@example.com"}}, mail);   // the envelope: addresses only
+} catch (const sc::smtp::error &error) {
+    if (error.temporary()) { /* no answer, or a 4xx reply (error.code()): try again later */ }
+}
+```
+
+The envelope says who gets it (Bcc recipients only there); the message's headers are what people
+see. `"\n"` line ends go as `"\r\n"`. Nothing is queued: a failed send throws, and the caller
+decides when to try again. Add a Message-ID header yourself when the relay doesn't. Full API:
+[Reference: sc-smtp](Reference-sc-smtp).
+
 ## Errors and threads
 
 `parse()` and `load()` throw `std::runtime_error` when there's no message to read (nothing, or no
