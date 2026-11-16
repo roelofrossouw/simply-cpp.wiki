@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
 | **sc-pgformat** | PostgreSQL SQL and PL/pgSQL formatted as pgFormatter does it (a port, same output), and `pgformat` | [SQL formatting](SQL-Formatting) | [sc-pgformat](Reference-sc-pgformat) |
 | **sc-sftp** | An SFTP client on libssh2 with known_hosts checking, and sftp-tool | [SFTP](SFTP) | [sc-sftp](Reference-sc-sftp) |
 | **sc-smtp** | Sending mail over SMTP (libcurl: STARTTLS, TLS, AUTH), no sendmail | [Mail](Mail) | [sc-smtp](Reference-sc-smtp) |
-| **sc-pdf417** | PDF417 barcodes found in a picture and decoded, poor scans too (zxing-cpp, OpenCV) | [Barcodes](Barcodes) | [sc-pdf417](Reference-sc-pdf417) |
+| **sc-barcode** | Barcodes read from pictures, a class per format: PDF417 so far, poor scans too (zxing-cpp, OpenCV) | [Barcodes](Barcodes) | [sc-barcode](Reference-sc-barcode) |
 | **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
 | **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
 | **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |

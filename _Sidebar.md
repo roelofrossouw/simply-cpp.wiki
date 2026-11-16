@@ -57,7 +57,7 @@
 - [sc-pgformat](Reference-sc-pgformat)
 - [sc-sftp](Reference-sc-sftp)
 - [sc-smtp](Reference-sc-smtp)
-- [sc-pdf417](Reference-sc-pdf417)
+- [sc-barcode](Reference-sc-barcode)
 - [sc-passkey](Reference-sc-passkey)
 - [sc-graphics](Reference-sc-graphics)
 - [sc-image](Reference-sc-image)
