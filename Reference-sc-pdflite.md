@@ -3,7 +3,7 @@
 Headers: `<pdflite.h>` (all of them), or each part's own: `<pdflite/object.h>`, `<pdflite/file.h>`,
 `<pdflite/content.h>`, `<pdflite/document.h>`, `<pdflite/resource.h>`, `<pdflite/image.h>`,
 `<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>`, `<pdflite/font.h>`, `<pdflite/encryption.h>`,
-`<pdflite/reader.h>`, `<pdflite/merge.h>` · Namespace: `sc::pdflite` · CMake:
+`<pdflite/reader.h>`, `<pdflite/merge.h>`, `<pdflite/writer.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
 Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL) · Licence: Apache-2.0
 
@@ -23,6 +23,7 @@ written in PDF's own coordinates (y up from the bottom). Section numbers are ISO
 - [encryption.h](#encryptionh)
 - [reader.h](#readerh)
 - [merge.h](#mergeh)
+- [writer.h](#writerh)
 
 ---
 
@@ -93,7 +94,7 @@ information, and passwords. Starts with one page, the current one; not copyable.
 | Member | |
 |---|---|
 | `document(path, const sc::size_<sc::distance> &size)` | Throws `std::invalid_argument` for a side outside 3 to 14,400 points (checked before the file is made). |
-| `explicit document(path, sc::page_size = A4, sc::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdf and sc-mupdf take them. |
+| `explicit document(path, sc::page_size = A4, sc::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdflite and sc-mupdf take them. |
 | `void add_page()`, `add_page(const sc::size_<sc::distance> &size)`, `add_page(sc::page_size, sc::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
 | `void set_page(std::size_t page)` | Makes page (from 1) current; `std::out_of_range` when there's none. |
 | `std::size_t page() const`, `page_count() const` | |
@@ -202,3 +203,69 @@ written (`std::invalid_argument`): readers refuse one.
 | `enum class layer { behind, over }` | Where `decorate()` draws: behind the page's content (a letterhead) or over it (a stamp). |
 | `void decorate(const reader &input, const reader &decoration, const std::filesystem::path &output, layer where = layer::behind, const std::optional<protection> &protect = std::nullopt)` | `input` written again with the decoration's page n drawn on page n and its last page on every page after (pdftk's `multibackground` and `multistamp`): turned upright as each page is shown, scaled to fit its crop box keeping its proportions, centred. Each decoration page is a form XObject written once. The input's information, bookmarks and named destinations are kept; the decoration's annotations aren't drawn. Throws `std::invalid_argument` for a decoration without pages. |
 | `void decorate(const std::filesystem::path &input, const std::filesystem::path &decoration, ...)` | The same for files, read without a password. |
+
+---
+
+## writer.h
+
+`sc::pdflite::writer` is a whole PDF drawn as an [`sc::canvas`](Reference-sc-graphics#canvash): shapes
+and text with its `draw()` calls, in points from the page's top-left corner, y down. It was sc-pdflite's
+`sc::pdflite::writer` until sc-pdflite was merged into sc-pdflite. [sc-mupdf](Reference-sc-mupdf)'s
+`sc::mupdf::writer` takes the same calls on MuPDF ([PDF engines](PDF-Engines)). Page sizes are
+sc-graphics' `sc::page_size` and `sc::orientation` ([page.h](Reference-sc-graphics#pageh)).
+
+```cpp
+class writer : public sc::canvas {   // namespace sc::pdflite
+public:
+    explicit writer(const std::filesystem::path &filename, page_size size = page_size::A4,
+                 orientation turned = orientation::portrait);
+    writer(const std::filesystem::path &filename, page_size size, orientation turned, const protection &locked); // pdflite::protection
+    ~writer() override;
+    writer(writer &&) noexcept;
+    writer &operator=(writer &&) noexcept;
+
+    void close();
+
+    void new_page();
+    void set_page(unsigned page);
+    unsigned page() const;
+    unsigned page_count() const;
+    double page_width() const;
+    double page_height() const;
+
+    void draw_image(const std::filesystem::path &filename, const rect &pos);
+    void add_link(const std::string &url, const rect &pos);
+    void add_link(unsigned page, const rect &pos, double top = 0);
+    void add_outline(const std::string &title, unsigned page, double top = 0, int level = 0);
+    void metadata(const std::string &key, const std::string &value);
+    void push_clip(const path &shape);  void pop_clip();
+    void builtin_fonts(bool on);  bool builtin_fonts() const;
+    // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
+    // draw(paragraph, fill), draw(drawing), draw(drawing, rect), text_width(text), text_x_height(font), text_cap_height(font)
+};
+```
+
+Writes one PDF file (PDF 1.7) through [`document`](#documenth). Not copyable; movable. Not thread-safe.
+
+| Member | Does |
+|---|---|
+| `writer(filename, size)` | Creates the file with one page of `size`. Throws `std::runtime_error` when it can't be created. |
+| `~writer()` | Closes the file if `close()` wasn't called; a failure is printed to `std::cerr`. |
+| `close()` | Writes out the pages and finishes the file. Throws `std::runtime_error` when writing fails. Afterwards, drawing throws `std::logic_error`; calling `close()` again does nothing. |
+| `new_page()` | Adds a page after the last one and makes it current. |
+| `set_page(page)` | Makes `page` (from 1) current, adding pages up to it. `0` throws `std::out_of_range`. |
+| `page()` | The current page, from 1. |
+| `page_count()` | Pages so far. |
+| `page_width()`, `page_height()` | The page size in points. |
+| `builtin_fonts(on)` | From then on, text in Helvetica, Times or Courier (and Arial, Times New Roman, Courier New, `sans-serif`, `serif`, `monospace`) is written in PDF's built-in fonts, embedding nothing, and measured with Adobe's metrics ([`sc::standard_font`](Reference-sc-graphics#standard_fonth)). Characters outside Windows-1252, and other families, are embedded from the installed font as before. Off by default. |
+| `draw_image(filename, pos)` | A JPEG or PNG image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
+| `writer(filename, size, turned, locked)` | The same, encrypted with these passwords and permissions ([`protection`](#encryptionh)): AES-256, as PDF 2.0 and Adobe's extension level 8 have it. With neither password it isn't encrypted. |
+| `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
+| `add_link(page, pos, top)` | Makes `pos` on the current page a link to `page` (from 1), shown from `top` points down. The page needn't exist yet; one that's still missing at `close()` makes it throw `std::out_of_range`. |
+| `add_outline(title, page, top, level)` | A bookmark in the reader's outline; level 0 is the outermost, each deeper level goes under the bookmark before it. They keep the order they're added in, and open the file with the outline shown. |
+| `metadata(key, value)` | The document's information: `"Title"`, `"Author"`, `"Subject"`, `"Keywords"`, `"Creator"`, `"Producer"` or a key of your own, as [`sc::mupdf::document::metadata()`](Reference-sc-mupdf) reads it. UTF-8. |
+| `draw(bitmap, pos)` | A PNG or JPEG (`sc::bitmap`, sc-graphics), stretched to `pos`; each bitmap is written into the file once (a JPEG as it is) and used from every page. |
+| `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
+| `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
+
+Colours are written as RGB; their alpha is the transparency (a PDF graphics state per alpha used).

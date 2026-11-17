@@ -5,7 +5,7 @@ Headers: `<canvas.h>`, `<drawing.h>`, `<font.h>`, `<text.h>`, `<paint.h>`, `<pag
 `sc::sc-graphics-shared` · Packages: `simply-cpp-graphics`, `simply-cpp-graphics-dev`
 
 The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) and
-[sc-pdf](Reference-sc-pdf) (`sc::pdf`, sc-pdflite) implement. Shapes are sc-core's
+[sc-pdflite](Reference-sc-pdflite#writerh) (`sc::pdflite::writer`, sc-pdflite) implement. Shapes are sc-core's
 [geometry](Geometry) and colours `sc::color`. For a task-oriented introduction, see the
 [Graphics guide](Graphics).
 
@@ -72,7 +72,7 @@ A line of text to draw: `sc::text{"Total", {50, 100}, {"serif", 14}}`.
 
 ### `class sc::canvas`
 
-Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdf` (sc-pdf), so the same calls draw on either. Coordinates are the canvas's own, from the top-left corner, y down.
+Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdflite::writer` (sc-pdflite), so the same calls draw on either. Coordinates are the canvas's own, from the top-left corner, y down.
 
 | Signature | Description |
 |---|---|
@@ -151,7 +151,7 @@ public:
 };
 ```
 
-How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdf and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it; sc-image, sc-pdf and sc-mupdf keep it.
+How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdflite and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it; sc-image, sc-pdflite and sc-mupdf keep it.
 
 A fill can be an `sc::linear_gradient` (below). Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; radial gradients and patterns or images for fills.
 
@@ -168,7 +168,7 @@ public:
 // sc::fill: fill(const linear_gradient &, fill_rule = nonzero); gradient() gives it; colour() its middle colour
 ```
 
-Colour lines run straight across the line from `from` to `to`. sc-image draws it, each pixel the colour at its centre; sc-pdf and sc-mupdf fill with its middle colour for now. A drawing's `apply()` and flips carry gradients with their shapes. Since sc-graphics 5.1.0.
+Colour lines run straight across the line from `from` to `to`. sc-image draws it, each pixel the colour at its centre; sc-pdflite and sc-mupdf fill with its middle colour for now. A drawing's `apply()` and flips carry gradients with their shapes. Since sc-graphics 5.1.0.
 
 ---
 
@@ -218,7 +218,7 @@ One of the twelve text fonts every PDF reader has built in: Helvetica, Times and
 regular, bold, italic (oblique) and bold italic. Its metrics are Adobe's, from the Core 14 AFM
 files that define these fonts, so text measured with it fits as every reader draws it. They're
 written in Windows-1252 (WinAnsiEncoding): the Latin letters, `€`, curly quotes, dashes and the
-like. sc-pdf's `builtin_fonts(true)` draws in them; sc-litehtml's `builtin_fonts` lays out with them.
+like. sc-pdflite's `builtin_fonts(true)` draws in them; sc-litehtml's `builtin_fonts` lays out with them.
 
 | Member | |
 |---|---|
@@ -258,7 +258,7 @@ std::vector<std::string> wrap(std::string_view content, const font &font, double
 
 ## page.h
 
-Paper sizes for the PDF engines (sc-pdf's `sc::pdf`, sc-mupdf's `sc::mupdf::writer`), header-only.
+Paper sizes for the PDF engines (sc-pdflite's `sc::pdflite::writer`, sc-mupdf's `sc::mupdf::writer`), header-only.
 
 ```cpp
 enum class page_size { A3, A4, A5, letter, legal };
@@ -408,4 +408,4 @@ public:
 | `figure::filling(position)` | The placement that stretches a figure's unit square over `position`, as `add(bitmap, position)` places it. Since 6.3.0. |
 | `apply()` | Shapes and clips through the transform (kinds kept where they can be), outline widths and font sizes scaled by its `scale_factor()`, and each label moved to where its box lands (its glyphs aren't mirrored or turned). The page stays. |
 | `flip_horizontal()`, `flip_vertical()` | The whole drawing mirrored across its page. |
-| As a canvas | Each primitive drawn on it is added, inside the innermost clip pushed; text is measured by the font's own measurements (font.h), as sc-pdf and sc-mupdf measure it. |
+| As a canvas | Each primitive drawn on it is added, inside the innermost clip pushed; text is measured by the font's own measurements (font.h), as sc-pdflite and sc-mupdf measure it. |

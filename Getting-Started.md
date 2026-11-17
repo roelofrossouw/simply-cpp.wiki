@@ -50,7 +50,6 @@ sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV
 sudo apt -y install simply-cpp-ai-dev         # sc-ai: ONNX Runtime and models
 sudo apt -y install simply-cpp-rest-server-dev
 sudo apt -y install simply-cpp-teltonika-dev
-sudo apt -y install simply-cpp-pdf-dev        # sc-pdf: on sc-pdflite, fontconfig (Apache-2.0)
 sudo apt -y install simply-cpp-mupdf-dev      # sc-mupdf: MuPDF, reads and writes (AGPL-3.0)
 sudo apt -y install simply-cpp-pdf2txt-dev    # sc-pdf2txt: PDF text for language models, on sc-mupdf (AGPL-3.0)
 sudo apt -y install simply-cpp-pdflite-dev    # sc-pdflite: our own PDF writer (zlib, FreeType, OpenSSL)
@@ -74,7 +73,6 @@ brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
 brew install simply-cpp-pdflite               # sc-pdflite: our own PDF writer
-brew install simply-cpp-pdf                   # sc-pdf
 brew install simply-cpp-litehtml              # sc-litehtml: HTML and CSS on any canvas
 brew install simply-cpp-html2pdf              # sc-html2pdf: HTML as pages of a PDF
 brew install html2pdf                         # the html2pdf program
@@ -203,7 +201,6 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
 | sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `rest_server.h` |
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
-| sc-pdf | `sc-pdf` | `sc::sc-pdf` | `pdf.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
 | sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |
 | sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |

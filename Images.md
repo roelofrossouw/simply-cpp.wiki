@@ -106,7 +106,7 @@ const auto pair = sc::image::side_by_side(photo.resized({320, 180}), gray);
 ## Drawing
 
 An `sc::image` is an [`sc::canvas`](Reference-sc-graphics#canvash), so shapes and text are drawn on it
-with the same calls as on an `sc::pdf`: `draw(shape, appearance)`, with a black 1-pixel
+with the same calls as on an `sc::pdflite::writer`: `draw(shape, appearance)`, with a black 1-pixel
 outline and no fill by default. They change the pixels in place. Points are rounded to whole
 pixels and edges antialiased; colours are written opaque (as grey on a single-channel image).
 

@@ -31,10 +31,10 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `unsigned toc_page;` `std::string toc_title;` | 0 (none), "Table of Contents" | The page the table of contents starts on. |
 | `bool outline;` | true | Bookmarks: the table of contents' entries, or else the `h1` to `h3` headings. |
 | `std::map<std::string, std::string> metadata;` | | `Title` defaults to the HTML's `<title>`, `Producer` to "simply-cpp html2pdf". |
-| `std::optional<pdf::protection> protection;` | | Passwords and rights ([sc-pdf](Reference-sc-pdf)). |
+| `std::optional<pdf::protection> protection;` | | Passwords and rights ([sc-pdflite](Reference-sc-pdflite#writerh)). |
 | `bool split_boxes;` | false | Whether boxes that fit on a page may be cut across two. |
 | `bool draw_margins;` | false | Outlines the margins, header and footer. |
-| `bool builtin_fonts;` | false | Since 1.1.0: text in PDF's built-in Helvetica, Times and Courier, embedding none (see [sc-pdf](Reference-sc-pdf)). |
+| `bool builtin_fonts;` | false | Since 1.1.0: text in PDF's built-in Helvetica, Times and Courier, embedding none (see [sc-pdflite](Reference-sc-pdflite#writerh)). |
 
 ### In the content
 

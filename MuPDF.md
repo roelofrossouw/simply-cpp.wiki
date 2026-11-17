@@ -3,11 +3,11 @@
 `sc-mupdf` reads and writes PDFs with [MuPDF](https://mupdf.com/). It reads a document's pages,
 each page's text as blocks of lines with their positions and fonts, its metadata, and renders
 pages to PNG; MuPDF also opens XPS, EPUB, CBZ and images. It writes PDFs with the same calls as
-[sc-pdf](PDF).
+[sc-pdflite](PDF).
 
 > **Licence: AGPL-3.0**, because MuPDF is. A program that links sc-mupdf falls under the AGPL
 > (or needs [Artifex](https://artifex.com/licensing/)'s commercial MuPDF licence). For writing
-> PDFs under a permissive licence, use **[sc-pdf](PDF)** (Apache-2.0) instead: the same calls,
+> PDFs under a permissive licence, use **[sc-pdflite](PDF)** (Apache-2.0) instead: the same calls,
 > without reading or rendering. See [PDF engines](PDF-Engines) for the comparison.
 
 Every declaration is listed in the [sc-mupdf reference](Reference-sc-mupdf).
@@ -96,7 +96,7 @@ const std::string png = page.png(2);   // 2 pixels per point: 144 dpi; 1 is 72 d
 
 ## Writing a PDF
 
-`sc::mupdf::writer` (`mupdf_writer.h`) has the same calls as sc-pdf's `sc::pdf`, so everything
+`sc::mupdf::writer` (`mupdf_writer.h`) has the same calls as sc-pdflite's `sc::pdflite::writer`, so everything
 in the [PDF guide](PDF) applies, with this class:
 
 ```cpp
@@ -112,7 +112,7 @@ pdf.new_page();
 pdf.close();
 ```
 
-Fonts are found through fontconfig with sc-pdf's lookup, so both embed the same fonts. With
+Fonts are found through fontconfig with sc-pdflite's lookup, so both embed the same fonts. With
 MuPDF 1.27 and later (resolute, Homebrew) they're subset to the glyphs used; jammy's and noble's
 MuPDF embed whole fonts, so their files are much larger (about 1.2 MB instead of 100 KB for the
 demo page).
@@ -131,7 +131,7 @@ Installed with `simply-cpp-mupdf`:
 ```bash
 sc-mupdf-demo                      # reads a small PDF it makes itself: pages, lines, text, a PNG
 sc-mupdf-demo letter.pdf --page 2 --scale 1 --png page2.png
-sc-mupdf-write mupdf.pdf           # sc-pdf-demo's page, written with MuPDF
+sc-mupdf-write mupdf.pdf           # sc-pdflite-writer's page, written with MuPDF
 sc-mupdf-write --size A3 --landscape wide.pdf
 ```
 

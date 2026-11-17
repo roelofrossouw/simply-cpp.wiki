@@ -5,26 +5,26 @@ simply-cpp writes PDFs with one set of calls and two engines. Both are an
 `new_page()`, `set_page()`, `draw_image()`, `add_link()` and `close()`. Which one you link
 decides the licence your program has to live under, so pick the engine for the licence you want.
 
-| | [sc-pdf](PDF) | [sc-mupdf](MuPDF) |
+| | [sc-pdflite](PDF) | [sc-mupdf](MuPDF) |
 |---|---|---|
 | Engine | [sc-pdflite](PDF-Lite), simply-cpp's own (Apache-2.0) | [MuPDF](https://mupdf.com/) |
 | **Licence** | **Apache-2.0**: permissive. Use it in closed-source and commercial programs; keep the notices. | **AGPL-3.0**: copyleft. A program that links it must be offered as source under the AGPL to the people you give it to, and to the users of a network service built on it. Or buy [Artifex](https://artifex.com/licensing/)'s commercial licence. |
-| Class | `sc::pdf` (`pdf.h`) | `sc::mupdf::writer` (`mupdf_writer.h`) |
+| Class | `sc::pdflite::writer` (`pdf.h`) | `sc::mupdf::writer` (`mupdf_writer.h`) |
 | Writes PDFs | yes | yes |
 | Reads PDFs (and XPS, EPUB, CBZ, images) | no | yes: pages, text blocks and lines with positions and fonts, metadata |
 | Renders pages to images | no | yes: PNG at any resolution |
 | Fonts | fontconfig, embedded as subsets | fontconfig (the same lookup), subset on MuPDF 1.27+; jammy's and noble's MuPDF embed whole fonts, so files are much larger there |
 | Page sizes, transparency | both: `sc::page_size` (A3, A4, A5, Letter, Legal) and `sc::orientation` from sc-graphics' `page.h`; a colour's alpha | the same |
-| Packages | `simply-cpp-pdf`, `simply-cpp-pdf-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
+| Packages | `simply-cpp-pdf`, `simply-cpp-pdflite-dev` | `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` |
 
-sc-pdf's engine, **[sc-pdflite](PDF-Lite)**, is simply-cpp's own writer (Apache-2.0, on zlib,
-FreeType and OpenSSL), strict PDF 1.7; it took PDFHummus' place in sc-pdf 4.0.0. It isn't a
+sc-pdflite's engine, **[sc-pdflite](PDF-Lite)**, is simply-cpp's own writer (Apache-2.0, on zlib,
+FreeType and OpenSSL), strict PDF 1.7; it took PDFHummus' place in sc-pdflite 4.0.0. It isn't a
 canvas itself: use it directly for PDFs written object by object.
 
 **In short:** for writing PDFs from a program you'll distribute under any licence, use
-**sc-pdf**. When you also need to read, search or render PDFs, and an AGPL (or a commercial
+**sc-pdflite**. When you also need to read, search or render PDFs, and an AGPL (or a commercial
 MuPDF licence) is fine for your program, use **sc-mupdf**. The rest of simply-cpp is Apache-2.0;
-sc-mupdf is a separate module precisely so that sc-pdf's users never inherit the AGPL.
+sc-mupdf is a separate module precisely so that sc-pdflite's users never inherit the AGPL.
 
 ## Switching engines
 
@@ -32,7 +32,7 @@ Only the class (and its header and CMake package) changes. Code that draws throu
 doesn't change at all:
 
 ```cpp
-#include <sc/pdf/pdf.h>               // or: #include <sc/mupdf/mupdf_writer.h>
+#include <sc/pdflite/writer.h>               // or: #include <sc/mupdf/mupdf_writer.h>
 
 void letter(sc::canvas &page) {
     page.draw(sc::text{"Invoice", {50, 80}, sc::font::bold("sans-serif", 24)});
@@ -40,7 +40,7 @@ void letter(sc::canvas &page) {
 }
 
 int main() {
-    sc::pdf pdf{"invoice.pdf"};                     // or: sc::mupdf::writer pdf{"invoice.pdf"};
+    sc::pdflite::writer pdf{"invoice.pdf"};                     // or: sc::mupdf::writer pdf{"invoice.pdf"};
     letter(pdf);
     pdf.add_link("https://example.com", {50, 30, 120, 25});
     pdf.close();
@@ -48,16 +48,16 @@ int main() {
 ```
 
 ```cmake
-find_package(sc-pdf CONFIG REQUIRED)                # or: find_package(sc-mupdf CONFIG REQUIRED)
-target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or: sc::sc-mupdf-shared
+find_package(sc-pdflite CONFIG REQUIRED)                # or: find_package(sc-mupdf CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-pdflite-shared)   # or: sc::sc-mupdf-shared
 ```
 
 The two files aren't byte-for-byte the same (different engines write PDFs differently), but the
-pages look the same and read back the same text. To see for yourself, `sc-pdf-demo` and
+pages look the same and read back the same text. To see for yourself, `sc-pdflite-writer` and
 `sc-mupdf-write` draw the same page call for call:
 
 ```bash
-sc-pdf-demo pdflite.pdf
+sc-pdflite-writer pdflite.pdf
 sc-mupdf-write mupdf.pdf
-sc-pdf-demo --size A3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
+sc-pdflite-writer --size A3 --landscape wide.pdf     # both take --size, --landscape and --svg; --help lists them
 ```

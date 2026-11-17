@@ -1,7 +1,7 @@
 # Graphics
 
 `sc-graphics` is simply-cpp's drawing interface. `sc::canvas` has the calls; engines implement it:
-[sc-image](Images)'s `sc::image` draws with OpenCV in pixels, and [sc-pdf](PDF)'s `sc::pdf` and
+[sc-image](Images)'s `sc::image` draws with OpenCV in pixels, and [sc-pdflite](PDF)'s `sc::pdflite::writer` and
 [sc-mupdf](MuPDF)'s `sc::mupdf::writer` draw vectors in points (two PDF engines, picked by
 licence: see [PDF engines](PDF-Engines)). Code written against `sc::canvas &` draws on any of them.
 
@@ -20,7 +20,7 @@ Every declaration is listed in the [sc-graphics reference](Reference-sc-graphics
 
 ## Install
 
-You usually get it with an engine: `simply-cpp-image-dev` and `simply-cpp-pdf-dev` depend on
+You usually get it with an engine: `simply-cpp-image-dev` and `simply-cpp-pdflite-dev` depend on
 `simply-cpp-graphics-dev`. On its own:
 
 ```bash
@@ -44,7 +44,7 @@ only), `{stroke, fill}` gives both and `sc::appearance::filled(fill)` only the i
 engines (sc-image paints it opaque). A line has no inside: `draw(line, stroke)`. Any
 [geometry](Geometry#shapes-in-general) draws the same way, a shape of your own (as its path) or
 an `sc::shape` from a mixed list. A fill can also be an `sc::linear_gradient`: colour stops along
-a line, the same all across it (sc-image draws it; sc-pdf and sc-mupdf fill with its middle colour
+a line, the same all across it (sc-image draws it; sc-pdflite and sc-mupdf fill with its middle colour
 for now). Dashes, caps and joins, nibs, radial gradients and patterns are planned there; each
 engine draws what it supports and ignores the rest.
 
@@ -96,7 +96,7 @@ Fonts come in three levels, found through fontconfig and read with FreeType:
 | `sc::font` | A face at a size: what text is drawn and measured in | DejaVu Sans Bold at 12 pt |
 
 An `sc::font` stays what you ask for. `face()` finds the installed face closest to it, and its
-measurements are that face at the font's size. sc-pdf and sc-mupdf draw with the same files, so
+measurements are that face at the font's size. sc-pdflite and sc-mupdf draw with the same files, so
 these are their widths too (sc-image draws OpenCV's own fonts: measure those with `text_width()`).
 
 ```cpp

@@ -246,7 +246,7 @@ and **[sc-litehtml](Reference-sc-litehtml)** lays out HTML and CSS and draws it 
 
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash
-sudo apt -y install simply-cpp-html2pdf-dev    # brings sc-litehtml, sc-pdf, sc-pdflite and sc-core
+sudo apt -y install simply-cpp-html2pdf-dev    # brings sc-litehtml, sc-pdflite and sc-core
 ```
 
 The package brings what they load at run time too: a colour emoji font (`fonts-noto-color-emoji`).
@@ -256,7 +256,7 @@ A machine that only runs your program needs `simply-cpp-html2pdf`, without `-dev
 
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash    # adds the simply-cpp Homebrew tap
-brew install simply-cpp-html2pdf                       # brings sc-litehtml, sc-pdf, sc-pdflite and sc-core
+brew install simply-cpp-html2pdf                       # brings sc-litehtml, sc-pdflite and sc-core
 ```
 
 ### CMake
@@ -297,7 +297,7 @@ settings.header = "<p style='text-align: right'>#section# · page #Page# of #ToP
 settings.footer = "<table><tr><td><img src='logo.png' style='height: 8mm'><td>Confidential</table>";
 settings.toc_page = 2;
 settings.metadata["Author"] = "Accounts";              // Title defaults to the HTML's <title>
-settings.protection = sc::pdf::protection{.user_password = "open", .owner_password = "admin"};
+settings.protection = sc::pdflite::protection{.user_password = "open", .owner_password = "admin"};
 settings.builtin_fonts = true;
 
 const sc::html2pdf pdf{html, settings};

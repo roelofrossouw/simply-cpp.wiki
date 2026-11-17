@@ -3,7 +3,7 @@
 Headers: `<mupdf.h>` (reading), `<mupdf_writer.h>` (writing) · Namespace: `sc::mupdf` · CMake:
 `find_package(sc-mupdf CONFIG REQUIRED)`, target `sc::sc-mupdf` (static) or
 `sc::sc-mupdf-shared` · Packages: `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` · **Licence:
-AGPL-3.0** (see [PDF engines](PDF-Engines); [sc-pdf](Reference-sc-pdf) is the Apache-2.0
+AGPL-3.0** (see [PDF engines](PDF-Engines); [sc-pdflite](Reference-sc-pdflite#writerh) is the Apache-2.0
 alternative for writing)
 
 For a task-oriented introduction, see the [MuPDF guide](MuPDF).
@@ -134,10 +134,10 @@ public:
 };
 ```
 
-The same members as [`sc::pdf`](Reference-sc-pdf#pdf), written with MuPDF. Differences: MuPDF's
+The same members as [`sc::pdflite::writer`](Reference-sc-pdflite#pdf), written with MuPDF. Differences: MuPDF's
 failures throw `error` (`close()` when the file can't be saved, `draw_image()` for a file MuPDF
 can't read as an image); x and cap heights come from the glyphs' outlines; fonts are subset only
-with MuPDF 1.27 and later. A colour's alpha is its transparency, as in sc-pdf. The page size and orientation are
+with MuPDF 1.27 and later. A colour's alpha is its transparency, as in sc-pdflite. The page size and orientation are
 `sc::page_size` and `sc::orientation` from [page.h](Reference-sc-graphics#pageh) (sc-mupdf 3.0
 dropped its own `sc::mupdf::page_size`). Not copyable; movable; not
 thread-safe.

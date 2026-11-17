@@ -51,14 +51,13 @@ int main(int argc, char *argv[]) {
 | **sc-barcode** | Barcodes read from pictures, a class per format: PDF417 so far, poor scans too (zxing-cpp, OpenCV) | [Barcodes](Barcodes) | [sc-barcode](Reference-sc-barcode) |
 | **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
 | **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
-| **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdf and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
+| **sc-graphics** | Drawing interface (canvas, appearance, text and fonts, images, drawings and SVG) that sc-image, sc-pdflite and sc-mupdf implement | [Graphics](Graphics) | [sc-graphics](Reference-sc-graphics) |
 | **sc-image** | Images with OpenCV, SVG rendering | [Images](Images) | [sc-image](Reference-sc-image) |
 | **sc-ai** | Object detection, faces, OCR and identity documents with ONNX Runtime | [AI](AI) | [sc-ai](Reference-sc-ai) |
 | **sc-doc-classifier** | Identity documents found in photos and scans, identified and cut out straight: SA ID cards, driving licences (card and temporary), passports | [AI](AI) | [sc-doc-classifier](Reference-sc-doc-classifier) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
-| **sc-pdf** | PDF files: text, shapes, images, SVG and links, on sc-pdflite (Apache-2.0) | [PDF](PDF) | [sc-pdf](Reference-sc-pdf) |
-| **sc-pdflite** | Our own PDF writer, under sc-pdf: strict PDF 1.7, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
+| **sc-pdflite** | Our own PDF writer: strict PDF 1.7, drawn as an sc::canvas (`sc::pdflite::writer`) or object by object, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-pdf2txt** | A PDF's text for language models: pages as markdown in reading order (headings, tables, anchors), OCR for pages without text, and `pdf2txt` (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-pdf2txt](Reference-sc-pdf2txt) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
@@ -72,7 +71,7 @@ Every module depends on sc-core. Each has its own repository; this wiki covers t
 ## Writing PDFs: pick the engine by licence
 
 PDFs are written with one set of calls and two engines, so an app can choose the licence it
-lives under: **[sc-pdf](PDF)** (sc-pdflite, **Apache-2.0**, permissive) or **[sc-mupdf](MuPDF)**
+lives under: **[sc-pdflite](PDF)** (**Apache-2.0**, permissive) or **[sc-mupdf](MuPDF)**
 (MuPDF, **AGPL-3.0**, which also reads, searches and renders PDFs). Switching is one class name.
 See **[PDF engines](PDF-Engines)**. Everything else in simply-cpp is Apache-2.0.
 

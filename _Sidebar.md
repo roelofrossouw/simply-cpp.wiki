@@ -64,7 +64,6 @@
 - [sc-ai](Reference-sc-ai)
 - [sc-rest-server](Reference-sc-rest-server)
 - [sc-teltonika](Reference-sc-teltonika)
-- [sc-pdf](Reference-sc-pdf)
 - [sc-mupdf](Reference-sc-mupdf)
 - [sc-pdf2txt](Reference-sc-pdf2txt)
 - [sc-pdflite](Reference-sc-pdflite)

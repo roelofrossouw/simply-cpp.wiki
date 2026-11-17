@@ -87,7 +87,7 @@ holds is 2953 bytes at `low`; more throws `std::length_error`. For data that isn
 ## In a PDF or on a canvas
 
 The SVG is an `sc::drawing` through sc-graphics' SVG reader, so a code can go on any canvas, such as
-a PDF page with sc-pdf, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
+a PDF page with sc-pdflite, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
 programs that draw need it.
 
 In HTML turned into a PDF (html2pdf, sc-litehtml), a code needs no code at all: an image whose

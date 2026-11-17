@@ -1,16 +1,17 @@
 # PDF
 
-`sc-pdf` writes PDF files: pages of text in any installed font, lines, rectangles (rounded if
-you like), JPEG and PNG images, SVG drawings as vector graphics, and links. It's built on
-[sc-pdflite](PDF-Lite), simply-cpp's own PDF writer (strict PDF 1.7; since sc-pdf 4.0.0, before
-that PDFHummus), which stays hidden behind `sc::pdf`: you work in points from the top-left
-corner of the page, with sc-core's `sc::rect`, `sc::point` and `sc::color`.
+`sc::pdflite::writer` writes PDF files: pages of text in any installed font, lines, rectangles
+(rounded if you like), JPEG and PNG images, SVG drawings as vector graphics, and links. It's
+[sc-pdflite](PDF-Lite)'s canvas, simply-cpp's own PDF writer (strict PDF 1.7), and hides the PDF
+objects underneath: you work in points from the top-left corner of the page, with sc-core's
+`sc::rect`, `sc::point` and `sc::color`. (It was sc-pdf's `sc::pdf` until sc-pdf was merged into
+sc-pdflite.)
 
 > **Apache-2.0**, so it can go into programs under any licence. [sc-mupdf](MuPDF) writes PDFs
 > with the same calls on MuPDF and can also read, search and render them, but it's **AGPL-3.0**,
 > a stricter licence. See [PDF engines](PDF-Engines).
 
-Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
+Every declaration is listed in the [sc-pdflite reference](Reference-sc-pdflite#writerh).
 
 ## Contents
 
@@ -31,27 +32,27 @@ Every declaration is listed in the [sc-pdf reference](Reference-sc-pdf).
 On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
 
 ```bash
-sudo apt install simply-cpp-pdf-dev   # headers and CMake files
-sudo apt install simply-cpp-pdf       # runtime library and sc-pdf-demo only
+sudo apt install simply-cpp-pdflite-dev   # headers and CMake files
+sudo apt install simply-cpp-pdf       # runtime library and sc-pdflite-writer only
 ```
 
 The packages above pull in `simply-cpp-pdflite`, which writes the file with zlib, FreeType
 (fonts, as subsets) and OpenSSL (passwords); fontconfig finds the fonts. No PDFHummus is needed
-any more. There is no Homebrew formula for sc-pdf itself yet; on macOS, build it from source with
+any more. There is no Homebrew formula for sc-pdflite itself yet; on macOS, build it from source with
 CMake (libxml2, for SVG, is the macOS SDK's).
 
 ```cmake
-find_package(sc-pdf CONFIG REQUIRED)
-target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or sc::sc-pdf (static)
+find_package(sc-pdflite CONFIG REQUIRED)
+target_link_libraries(myapp PRIVATE sc::sc-pdflite-shared)   # or sc::sc-pdflite (static)
 ```
 
 ## A first PDF
 
 ```cpp
-#include <sc/pdf/pdf.h>
+#include <sc/pdflite/writer.h>
 
 int main() {
-    sc::pdf pdf{"hello.pdf"};                       // A4, one page
+    sc::pdflite::writer pdf{"hello.pdf"};                       // A4, one page
     pdf.draw(sc::text{"Hello, PDF", {72, 72}, {"sans-serif", 24}});   // baseline 1 inch from the top
     pdf.close();
 }
@@ -61,14 +62,14 @@ int main() {
 
 Everything is in **points**, 1/72 of an inch. Positions count from the **top-left** corner of the
 page, x to the right and y down, as on a screen or in SVG. (PDF itself counts y up from the bottom
-of the page; `sc::pdf` converts.) The paper is an `sc::page_size` from sc-graphics' `page.h`:
+of the page; `sc::pdflite::writer` converts.) The paper is an `sc::page_size` from sc-graphics' `page.h`:
 `A3` (297 x 420 mm), `A4` (210 x 297 mm, the default), `A5` (148 x 210 mm), `letter` (8.5 x 11
 inches, 612 x 792 points) or `legal` (8.5 x 14 inches), portrait or `sc::orientation::landscape`; `page_width()` and
 `page_height()` give the current one.
 
 ```cpp
-sc::pdf wide{"plan.pdf", sc::page_size::A3, sc::orientation::landscape};   // 420 x 297 mm
-sc::pdf chosen{"out.pdf", sc::page_size_from("letter")};                   // from a command line's --size
+sc::pdflite::writer wide{"plan.pdf", sc::page_size::A3, sc::orientation::landscape};   // 420 x 297 mm
+sc::pdflite::writer chosen{"out.pdf", sc::page_size_from("letter")};                   // from a command line's --size
 ```
 
 An `sc::rect` is `{left, top, width, height}`. sc-core's operators help with layout: `r + 2` grows
@@ -76,7 +77,7 @@ a rect by 2 on every side, `r - 2` shrinks it, and `r += sc::rect{0, 20}` moves 
 
 ## Text and fonts
 
-`sc::pdf` is an `sc::canvas` ([sc-graphics](Graphics)), so text and shapes are drawn with the same calls as on an
+`sc::pdflite::writer` is an `sc::canvas` ([sc-graphics](Graphics)), so text and shapes are drawn with the same calls as on an
 `sc::image`. Text is an `sc::text`: the content, where its **baseline** starts, and an `sc::font`.
 
 ```cpp
@@ -86,7 +87,7 @@ pdf.draw(sc::text{"Total due", {50, 100}, {"DejaVu Serif", 11, 400, true}}, sc::
 
 An `sc::font` is a family (a name such as `"Roboto"`, or a generic `"sans-serif"`, `"serif"` or
 `"monospace"`), a size in points (default 12), a CSS weight from 100 (thin) to 900 (black) with 400
-regular and 700 bold, italic or not, and optionally a style name (`"Condensed Bold"`). sc-pdf looks
+regular and 700 bold, italic or not, and optionally a style name (`"Condensed Bold"`). sc-pdflite looks
 it up with fontconfig, which picks the closest installed font, so an unknown family still gives
 you something; the font is embedded in the file, subset to the characters used, so readers don't
 need it.
@@ -213,7 +214,7 @@ pdf.add_link("https://example.com", {50, 30, 120, 25});   // on the current page
 ```
 
 Pages stay open until the file is finished, so going back to fill in a page count or a total
-works. Each page is the size the `sc::pdf` was created with.
+works. Each page is the size the `sc::pdflite::writer` was created with.
 
 Links can go to a page of the file too, and bookmarks fill the reader's outline (since 3.1.0):
 
@@ -228,7 +229,7 @@ pdf.metadata("Title", "Quarterly report");     // "Author", "Subject", "Keywords
 ## Passwords
 
 ```cpp
-sc::pdf locked{"statement.pdf", sc::page_size::A4, sc::orientation::portrait,
+sc::pdflite::writer locked{"statement.pdf", sc::page_size::A4, sc::orientation::portrait,
                {.user_password = "open", .owner_password = "admin", .print = true, .copy = false}};
 ```
 
@@ -250,16 +251,16 @@ isn't SVG, and any text call when fontconfig finds no font at all. `set_page(0)`
 
 ## Demo and tests
 
-`sc-pdf-demo` (installed with `simply-cpp-pdf`) writes a PDF with a heading, centred text,
+`sc-pdflite-writer` (installed with `simply-cpp-pdf`) writes a PDF with a heading, centred text,
 lines, rounded rectangles, SVG drawings, a half-transparent circle over the top boxes (filled at
 50%, outlined at 75%), a link, and a race track placed in the bottom-right corner by its exact
 `bounds()`, showing each call:
 
 ```bash
-sc-pdf-demo                              # writes sc-pdf-demo.pdf in the temporary directory
-sc-pdf-demo out.pdf --size A3 --landscape
-sc-pdf-demo out.pdf --svg drawing.svg    # and the SVG on a page of its own
-sc-pdf-demo --help
+sc-pdflite-writer                              # writes sc-pdflite-writer.pdf in the temporary directory
+sc-pdflite-writer out.pdf --size A3 --landscape
+sc-pdflite-writer out.pdf --svg drawing.svg    # and the SVG on a page of its own
+sc-pdflite-writer --help
 ```
 
 `--size` is `A3`, `A4` (the default), `A5`, `letter` or `legal`, in any case. On a page too short for the SVG frames
@@ -275,4 +276,4 @@ counts and sizes, links, embedded fonts, images and SVG forms, measurements, and
 - No text wrapping, alignment or kerning helpers beyond `text_width()`.
 - SVG: no gradients, patterns, `<text>`, filters, opacity or CSS stylesheets.
 - A machine that runs your program needs fonts installed (Ubuntu's fontconfig brings DejaVu).
-- `sc::pdf` isn't thread-safe; use one per thread.
+- `sc::pdflite::writer` isn't thread-safe; use one per thread.

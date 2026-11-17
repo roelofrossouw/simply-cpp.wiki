@@ -171,7 +171,7 @@ Every module is built, tested, documented and released the same way, so learning
 
 ## Easy to adapt
 
-- **Switch engines by changing a class name:** `sc::pdf` (Apache-2.0) and `sc::mupdf::writer`
+- **Switch engines by changing a class name:** `sc::pdflite::writer` (Apache-2.0) and `sc::mupdf::writer`
   (AGPL-3.0, also reads PDFs) take the same calls; so do images.
 - **Add an engine** by implementing a handful of drawing primitives; everything else (shapes,
   text, SVG, HTML) then works on it.

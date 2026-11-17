@@ -1,8 +1,8 @@
 # PDF lite: our own writer
 
 **sc-pdflite** is simply-cpp's own PDF writer: strict ISO 32000-1 (PDF 1.7), on zlib, FreeType
-and OpenSSL. It's the engine under [sc-pdf](PDF), whose `sc::pdf` canvas draws through it (since
-sc-pdf 4.0.0, in place of PDFHummus); use it directly for PDFs object by object. It isn't an
+and OpenSSL. It's the engine under [sc-pdflite](PDF), whose `sc::pdflite::writer` canvas draws through it (since
+sc-pdflite 4.0.0, in place of PDFHummus); use it directly for PDFs object by object. It isn't an
 [`sc::canvas`](Graphics) itself: you write a page's content operator by operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
 [`sc::distance`](Reference-sc-core#distanceh) (`sc::dist::mm`, `sc::dist::inch` or a plain
 number of points), and areas are `sc::rect`. They're turned into PDF's own as they're written.
