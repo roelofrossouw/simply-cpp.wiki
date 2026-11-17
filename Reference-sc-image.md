@@ -28,15 +28,15 @@ CMake: `find_package(sc-image CONFIG REQUIRED)`, target `sc::sc-image` (static) 
 
 | Header | Contains |
 |---|---|
-| `<image.h>` | includes the headers below |
-| `<opencv.h>` | `sc::image` |
-| `<video.h>` | `sc::video` (since 5.2.0) |
-| `<svg2png.h>` | `sc::svg2png` |
+| `<sc/image/image.h>` | includes the headers below |
+| `<sc/image/opencv.h>` | `sc::image` |
+| `<sc/image/video.h>` | `sc::video` (since 5.2.0) |
+| `<sc/image/svg2png.h>` | `sc::svg2png` |
 
 ## sc::image
 
 ```cpp
-class image;   // <opencv.h>
+class image;   // <sc/image/opencv.h>
 ```
 
 An OpenCV image (8-bit, one or three channels, BGR channel order) with its letterbox padding and an optional generated DNN blob.
@@ -312,7 +312,7 @@ before that).
 ## sc::video
 
 ```cpp
-class video;   // <video.h>
+class video;   // <sc/image/video.h>
 struct video::frame { sc::image picture; std::size_t number; std::chrono::milliseconds time; };
 ```
 
@@ -346,7 +346,7 @@ while (const auto frame = clip.next(std::chrono::seconds(1)))   // a frame a sec
 ## sc::svg2png
 
 ```cpp
-class svg2png;   // <svg2png.h>
+class svg2png;   // <sc/image/svg2png.h>
 ```
 
 Renders SVG to PNG: read by sc-graphics' `sc::drawing`, drawn on an `sc::image` (OpenCV). Since sc-image 4.0.0. The functions return the PNG file's bytes in a `std::string`; write it in binary mode or pass it straight to `sc::image`'s constructor.

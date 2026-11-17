@@ -1,6 +1,6 @@
 # sc-litehtml reference
 
-Header: `<html.h>` · Namespace: `sc::web` · CMake: `find_package(sc-litehtml CONFIG REQUIRED)`,
+Header: `<sc/litehtml/html.h>` · Namespace: `sc::web` · CMake: `find_package(sc-litehtml CONFIG REQUIRED)`,
 target `sc::sc-litehtml` (static) or `sc::sc-litehtml-shared` · Packages: `simply-cpp-litehtml`,
 `simply-cpp-litehtml-dev` · Licence: Apache-2.0 (litehtml, vendored, is BSD-3-Clause; its gumbo
 parser Apache-2.0)

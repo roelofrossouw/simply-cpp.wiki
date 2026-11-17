@@ -36,7 +36,7 @@ target_link_libraries(myapp PRIVATE sc::sc-image)        # or sc::sc-image-share
 
 Requirements: CMake 3.22+, a C++20 compiler.
 
-Include `<image.h>` for everything, or `<opencv.h>` (`sc::image`) and `<svg2png.h>` (`sc::svg2png`) separately.
+Include `<sc/image/image.h>` for everything, or `<sc/image/opencv.h>` (`sc::image`) and `<sc/image/svg2png.h>` (`sc::svg2png`) separately.
 
 ## Loading, saving and displaying
 
@@ -181,7 +181,7 @@ const auto map = sc::image::from_blob(probabilities, width, height, 1);
 
 ## Reading video
 
-`sc::video` (`<video.h>`, since sc-image 5.2.0) reads a video file a frame at a time; each frame is
+`sc::video` (`<sc/image/video.h>`, since sc-image 5.2.0) reads a video file a frame at a time; each frame is
 an `sc::image`, so everything on this page works on it, and so does [sc-ai](AI):
 
 ```cpp

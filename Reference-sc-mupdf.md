@@ -1,6 +1,6 @@
 # sc-mupdf reference
 
-Headers: `<mupdf.h>` (reading), `<mupdf_writer.h>` (writing) · Namespace: `sc::mupdf` · CMake:
+Headers: `<sc/mupdf/mupdf.h>` (reading), `<sc/mupdf/mupdf_writer.h>` (writing) · Namespace: `sc::mupdf` · CMake:
 `find_package(sc-mupdf CONFIG REQUIRED)`, target `sc::sc-mupdf` (static) or
 `sc::sc-mupdf-shared` · Packages: `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` · **Licence:
 AGPL-3.0** (see [PDF engines](PDF-Engines); [sc-pdflite](Reference-sc-pdflite#writerh) is the Apache-2.0

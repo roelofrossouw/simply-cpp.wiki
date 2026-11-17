@@ -1,6 +1,6 @@
 # sc-html2pdf reference
 
-Header: `<html2pdf.h>` · Namespace: `sc` · CMake: `find_package(sc-html2pdf CONFIG REQUIRED)`,
+Header: `<sc/html2pdf/html2pdf.h>` · Namespace: `sc` · CMake: `find_package(sc-html2pdf CONFIG REQUIRED)`,
 target `sc::sc-html2pdf` (static) or `sc::sc-html2pdf-shared` · Packages: `simply-cpp-html2pdf`,
 `simply-cpp-html2pdf-dev` · Licence: Apache-2.0
 

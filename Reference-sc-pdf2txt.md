@@ -1,6 +1,6 @@
 # sc-pdf2txt reference
 
-Header: `<pdf2txt.h>` · Namespace: `sc::pdf2txt` · CMake: `find_package(sc-pdf2txt CONFIG REQUIRED)`,
+Header: `<sc/pdf2txt/pdf2txt.h>` · Namespace: `sc::pdf2txt` · CMake: `find_package(sc-pdf2txt CONFIG REQUIRED)`,
 target `sc::sc-pdf2txt` (static) or `sc::sc-pdf2txt-shared` · Packages: `simply-cpp-pdf2txt` (with the
 `pdf2txt` program), `simply-cpp-pdf2txt-dev` · **Licence: AGPL-3.0** (it reads PDFs with
 [sc-mupdf](Reference-sc-mupdf))

@@ -32,12 +32,12 @@ CMake: `find_package(sc-image CONFIG REQUIRED)` then `find_package(sc-ai CONFIG 
 
 | Header | Contains |
 |---|---|
-| `<onnx.h>` | `sc::onnx`, `sc::output` |
-| `<yolo.h>` | `sc::yolo` |
-| `<face.h>` | `sc::face` |
-| `<facedetector.h>` | `sc::facedetector` (includes `<face.h>`) |
-| `<ocr.h>` | `sc::ocr`, `sc::ocr_detector`, `sc::ocr_recognizer`, `DETECTION_MODEL`, `RECOGNITION_MODEL` |
-| `<identity.h>` | `sc::identity` (includes `<face.h>`) |
+| `<sc/ai/onnx.h>` | `sc::onnx`, `sc::output` |
+| `<sc/ai/yolo.h>` | `sc::yolo` |
+| `<sc/ai/face.h>` | `sc::face` |
+| `<sc/ai/facedetector.h>` | `sc::facedetector` (includes `<sc/ai/face.h>`) |
+| `<sc/ai/ocr.h>` | `sc::ocr`, `sc::ocr_detector`, `sc::ocr_recognizer`, `DETECTION_MODEL`, `RECOGNITION_MODEL` |
+| `<sc/doc-classifier/identity.h>` | `sc::identity` (includes `<sc/ai/face.h>`) |
 
 ## Common behaviour
 
@@ -63,7 +63,7 @@ The models directory is where the `simply-cpp-models` package installs (on Linux
 ## sc::onnx and sc::output
 
 ```cpp
-class onnx;   // <onnx.h>
+class onnx;   // <sc/ai/onnx.h>
 ```
 
 A loaded ONNX Runtime session for one model.
@@ -121,7 +121,7 @@ static void show_providers();
 Prints ONNX Runtime's available execution providers to stdout, one per line.
 
 ```cpp
-class output;   // <onnx.h>
+class output;   // <sc/ai/onnx.h>
 ```
 
 One output tensor of an inference. The data belongs to the `onnx` object and stays valid until its next run.
@@ -161,7 +161,7 @@ std::cout << outputs.front() << '\n';
 ## sc::yolo
 
 ```cpp
-class yolo;   // <yolo.h>
+class yolo;   // <sc/ai/yolo.h>
 ```
 
 Object detection with a YOLO26-compatible model (one `[1, N, 6]` output of left, top, right, bottom, confidence and class).
@@ -226,7 +226,7 @@ for (const auto &found: yolo.to_json())
 ## sc::face
 
 ```cpp
-class face;   // <face.h>
+class face;   // <sc/ai/face.h>
 ```
 
 A face embedding: 512 normalised feature values, optionally with the aligned face image they came from.
@@ -286,7 +286,7 @@ if ((a ^ b) >= 60) { /* likely the same person */ }
 ## sc::facedetector
 
 ```cpp
-class facedetector;   // <facedetector.h>
+class facedetector;   // <sc/ai/facedetector.h>
 ```
 
 Detects faces and extracts an embedding for each, using `det_10g.onnx` (detection with five landmarks) and `w600k_r50.onnx` (512-value features) from the models package.
@@ -328,7 +328,7 @@ if (!faces.empty()) faces.front().save("face.json");
 ## sc::ocr
 
 ```cpp
-class ocr;   // <ocr.h>
+class ocr;   // <sc/ai/ocr.h>
 
 const std::string DETECTION_MODEL = "paddle_det_monkt_5";        // global, not in sc
 const std::string RECOGNITION_MODEL = "paddle_rec_monkt_latin";  // global, not in sc
@@ -434,7 +434,7 @@ std::cout << reader.text() << '\n';
 ## sc::ocr_detector
 
 ```cpp
-class ocr_detector;   // <ocr.h>
+class ocr_detector;   // <sc/ai/ocr.h>
 ```
 
 The text detection stage on its own. It does not turn the image upright.
@@ -468,7 +468,7 @@ Cuts out each region and turns it level (`image::deskewed`), one image per regio
 ## sc::ocr_recognizer
 
 ```cpp
-class ocr_recognizer;   // <ocr.h>
+class ocr_recognizer;   // <sc/ai/ocr.h>
 ```
 
 The text recognition stage on its own: reads cropped, level images of single lines.
@@ -513,7 +513,7 @@ for (const auto &read: recognizer.recognize(lines)) std::cout << read.text << '\
 ## sc::identity
 
 ```cpp
-class identity;   // <identity.h>
+class identity;   // <sc/doc-classifier/identity.h>
 ```
 
 A South African identity document (smart ID card, green ID book or passport) read from a photograph with the OCR models. Every identity number reported has at least passed a Luhn check; `confidence()` reports how many independent checks agreed. A passport is read from its machine readable zone, where the number sits under a check digit; a card or book from the printed number, corroborated against the printed birth date and sex. Reading is thread safe: each thread builds its own models on first use.

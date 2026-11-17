@@ -38,8 +38,8 @@ find_package(sc-teltonika CONFIG REQUIRED)
 target_link_libraries(myapp PRIVATE sc::sc-teltonika-shared)   # or sc::sc-teltonika (static)
 ```
 
-Headers: `<Teltonika.h>` (parsing), `<Codec12.h>` (commands), `<BinaryParser.h>`,
-`<AVLType.h>` (the IO table) and `<byte_order.h>`. Note that, unlike the other simply-cpp
+Headers: `<sc/teltonika/Teltonika.h>` (parsing), `<sc/teltonika/Codec12.h>` (commands), `<sc/teltonika/BinaryParser.h>`,
+`<sc/teltonika/AVLType.h>` (the IO table) and `<sc/teltonika/byte_order.h>`. Note that, unlike the other simply-cpp
 modules, these classes are in the **global namespace**, not `sc::`; only `byteswap()` is in
 `sc::teltonika`.
 

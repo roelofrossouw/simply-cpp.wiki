@@ -1,9 +1,9 @@
 # sc-pdflite reference
 
-Headers: `<pdflite.h>` (all of them), or each part's own: `<pdflite/object.h>`, `<pdflite/file.h>`,
-`<pdflite/content.h>`, `<pdflite/document.h>`, `<pdflite/resource.h>`, `<pdflite/image.h>`,
-`<pdflite/jpeg.h>`, `<pdflite/png.h>`, `<pdflite/svg.h>`, `<pdflite/font.h>`, `<pdflite/encryption.h>`,
-`<pdflite/reader.h>`, `<pdflite/merge.h>`, `<pdflite/writer.h>` · Namespace: `sc::pdflite` · CMake:
+Headers: `<sc/pdflite/pdflite.h>` (all of them), or each part's own: `<sc/pdflite/object.h>`, `<sc/pdflite/file.h>`,
+`<sc/pdflite/content.h>`, `<sc/pdflite/document.h>`, `<sc/pdflite/resource.h>`, `<sc/pdflite/image.h>`,
+`<sc/pdflite/jpeg.h>`, `<sc/pdflite/png.h>`, `<sc/pdflite/svg.h>`, `<sc/pdflite/font.h>`, `<sc/pdflite/encryption.h>`,
+`<sc/pdflite/reader.h>`, `<sc/pdflite/merge.h>`, `<sc/pdflite/writer.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
 Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL) · Licence: Apache-2.0
 

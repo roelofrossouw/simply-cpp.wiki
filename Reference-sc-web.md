@@ -1,6 +1,6 @@
 # sc-web reference
 
-Headers: `<xml.h>`, `<style.h>` · Namespace: `sc::web` · CMake: `find_package(sc-web CONFIG REQUIRED)`, target
+Headers: `<sc/web/xml.h>`, `<sc/web/style.h>` · Namespace: `sc::web` · CMake: `find_package(sc-web CONFIG REQUIRED)`, target
 `sc::sc-web` (static) or `sc::sc-web-shared` · Packages: `simply-cpp-web`, `simply-cpp-web-dev` ·
 Licence: Apache-2.0 (libxml2 is MIT)
 

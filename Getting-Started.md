@@ -160,10 +160,10 @@ Each module installs its headers in its own folder, `/usr/include/sc/<module>/` 
 #include <sc/pdflite/document.h> // sc-pdflite
 ```
 
-Releases from November 2026 on (sc-core 2.2.0 and the module releases made with it) still install a
-small forwarding header at each old path (`<params.h>`, `<pdflite/document.h>` ...), so code written
-for the old layout keeps compiling for one release cycle. Compile with `-DSC_WARN_OLD_INCLUDES` to
-have each old include warn, and move to the new paths before the next major release removes them.
+The old flat paths (`<params.h>`, `<pdflite/document.h>` ...) are gone since sc-core 3.0.0 and the
+module releases made with it. The releases before that (sc-core 2.2.x) installed a forwarding header at
+each old path for one release cycle, so code that still uses them needs its includes changed to the
+`<sc/<module>/...>` form above.
 
 ## Using other modules
 

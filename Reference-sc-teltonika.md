@@ -1,6 +1,6 @@
 # sc-teltonika reference
 
-Headers: `<Teltonika.h>`, `<Codec12.h>`, `<BinaryParser.h>`, `<AVLType.h>`, `<byte_order.h>` ·
+Headers: `<sc/teltonika/Teltonika.h>`, `<sc/teltonika/Codec12.h>`, `<sc/teltonika/BinaryParser.h>`, `<sc/teltonika/AVLType.h>`, `<sc/teltonika/byte_order.h>` ·
 Namespace: global (only `byteswap` is in `sc::teltonika`) · CMake:
 `find_package(sc-teltonika CONFIG REQUIRED)`, target `sc::sc-teltonika` (static) or
 `sc::sc-teltonika-shared` · Packages: `simply-cpp-teltonika`, `simply-cpp-teltonika-dev`

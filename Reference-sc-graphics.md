@@ -1,6 +1,6 @@
 # sc-graphics reference
 
-Headers: `<canvas.h>`, `<drawing.h>`, `<font.h>`, `<text.h>`, `<paint.h>`, `<page.h>` · Namespace: `sc` · CMake:
+Headers: `<sc/graphics/canvas.h>`, `<sc/graphics/drawing.h>`, `<sc/graphics/font.h>`, `<sc/graphics/text.h>`, `<sc/graphics/paint.h>`, `<sc/graphics/page.h>` · Namespace: `sc` · CMake:
 `find_package(sc-graphics CONFIG REQUIRED)`, target `sc::sc-graphics` (static) or
 `sc::sc-graphics-shared` · Packages: `simply-cpp-graphics`, `simply-cpp-graphics-dev`
 
