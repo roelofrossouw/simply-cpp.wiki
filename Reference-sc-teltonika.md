@@ -1,450 +1,224 @@
 # sc-teltonika reference
 
-Headers: `<sc/teltonika/Teltonika.h>`, `<sc/teltonika/Codec12.h>`, `<sc/teltonika/BinaryParser.h>`, `<sc/teltonika/AVLType.h>`, `<sc/teltonika/byte_order.h>` ·
-Namespace: global (only `byteswap` is in `sc::teltonika`) · CMake:
-`find_package(sc-teltonika CONFIG REQUIRED)`, target `sc::sc-teltonika` (static) or
-`sc::sc-teltonika-shared` · Packages: `simply-cpp-teltonika`, `simply-cpp-teltonika-dev`
+Headers: `<sc/teltonika/teltonika.h>`, `<sc/teltonika/command.h>` · Namespace: `sc::teltonika` ·
+CMake: `find_package(sc-teltonika CONFIG REQUIRED)`, target `sc::sc-teltonika` (static) or
+`sc::sc-teltonika-shared` · Packages: `simply-cpp-teltonika5` (runtime, 5.x),
+`simply-cpp-teltonika-dev`
 
 For a task-oriented introduction, see the [Teltonika guide](Teltonika).
 
 ## Contents
 
-- [Teltonika.h](#teltonikah)
-  - [avl_record, timepoint](#avl_record-timepoint)
-  - [DataType](#datatype)
-  - [Teltonika](#teltonika)
-- [Codec12.h](#codec12h)
-  - [Codec12](#codec12)
-- [BinaryParser.h](#binaryparserh)
-  - [Endian](#endian)
-  - [BinaryParser](#binaryparser)
-- [AVLType.h](#avltypeh)
-  - [AVLType](#avltype)
-  - [avl](#avl)
-  - [avlTypes](#avltypes)
-- [byte_order.h](#byte_orderh)
-  - [sc::teltonika::byteswap()](#scteltonikabyteswap)
+- [teltonika.h](#teltonikah)
+  - [avl_record, time_point](#avl_record-time_point)
+  - [avl_position](#avl_position)
+  - [avl_io_value, avl_raw_record](#avl_io_value-avl_raw_record)
+  - [codec12_message](#codec12_message)
+  - [frame](#frame)
+  - [Records parsed elsewhere](#records-parsed-elsewhere)
+  - [Events and priorities](#events-and-priorities)
+  - [ble_beacon, decode_beacons(), beacon_distance_m()](#ble_beacon-decode_beacons-beacon_distance_m)
+  - [avl_names()](#avl_names)
+  - [log_level()](#log_level)
+- [command.h](#commandh)
+  - [command](#command)
+- [Renamed in 5.0.0](#renamed-in-500)
 
 ---
 
-## Teltonika.h
+## teltonika.h
 
-### log_level
+### avl_record, time_point
 
 ```cpp
-namespace sc::teltonika {
-    void log_level(sc::log_level level);   // since 3.1.0
-    [[nodiscard]] sc::log_level log_level();
-}
+using avl_record = std::map<std::uint16_t, std::string>;
+using time_point = std::chrono::system_clock::time_point;
 ```
 
-What `Teltonika` writes to `std::cerr` about frames it can't read (a wrong length, an unknown codec,
-a read past the end): warnings, written at `sc::log_level::warning` (the default) and above.
+One record's IO values: AVL ID to its value, scaled and formatted with its unit (`83` →
+`"1234.5l"`). Keyed by ID, because some IDs share a name (60 and 110 are both "Fuel Rate").
 
-### avl_record, timepoint
-
-```cpp
-using avl_record = std::unordered_map<std::string, std::string>;
-using timepoint = std::chrono::system_clock::time_point;
-```
-
-`avl_record` is one AVL record's IO elements, from IO name to formatted value (see
-[`AVLData()`](#avldata)). `timepoint` is used internally for record timestamps.
-
-### DataType
+### avl_position
 
 ```cpp
-enum DataType
-{
-    Connect,
-    Ping,
-    Data,
-    Disconnect
+struct avl_position {
+    time_point time; // to the millisecond
+    double lat = 0;
+    double lng = 0;
+    int alt = 0;     // metres
+    int ang = 0;     // heading, degrees
+    int sat = 0;     // satellites in use; 0 means no fix
+    int speed = 0;   // km/h
 };
 ```
 
-An unscoped enum declared in the header. The library itself does not use it.
-
-### Teltonika
+### avl_io_value, avl_raw_record
 
 ```cpp
-class Teltonika
-{
+struct avl_io_value {
+    std::uint16_t id = 0;
+    std::uint8_t size = 0;      // 1, 2, 4 or 8 bytes, 0 for variable length
+    std::uint64_t number = 0;   // a fixed-size value's bits, unsigned
+    std::string bytes;          // a variable-length value's bytes
+};
+
+struct avl_raw_record {
+    time_point time;
+    std::uint8_t priority = 0;  // 0 low, 1 high, 2 panic
+    std::int32_t lng_e7 = 0;    // degrees x 10^7
+    std::int32_t lat_e7 = 0;
+    std::int16_t alt = 0;
+    std::uint16_t ang = 0;
+    std::uint8_t sat = 0;
+    std::uint16_t speed = 0;
+    std::uint16_t event_io = 0; // the IO that caused the record; 0 when none
+    std::vector<avl_io_value> io;
+};
+```
+
+A record as the device sent it, nothing scaled or formatted. IDs are kept whether the AVL table
+knows them or not.
+
+### codec12_message
+
+```cpp
+struct codec12_message {
+    std::uint8_t type = 0; // 5 a command to the device, 6 its answer
+    std::string text;
+};
+```
+
+### frame
+
+```cpp
+class frame {
 public:
-    explicit Teltonika(const std::string& input);
-    explicit Teltonika(const std::vector<std::uint8_t>& input);
+    explicit frame(const std::string& input);
+    explicit frame(const std::vector<std::uint8_t>& input);
 
-    [[nodiscard]] bool IsValid() const;
-    [[nodiscard]] uint8_t Items() const;
-    [[nodiscard]] std::string CRC() const;
-
-    [[nodiscard]] nlohmann::ordered_json GPSInfo() const;
-    [[nodiscard]] std::vector<avl_record>& AVLData();
+    bool is_valid() const;
+    std::uint8_t items() const;
+    std::string crc() const;
+    nlohmann::ordered_json gps() const;
+    std::vector<avl_record>& avl_data();
+    const std::vector<avl_position>& positions() const;
+    std::uint8_t codec() const;
+    const std::vector<avl_raw_record>& records() const;
+    const std::vector<codec12_message>& messages() const;
 };
 ```
 
-A parsed Teltonika TCP frame. Supports Codec 8 Extended (`0x8E`) and Codec 12 (`0x0C`).
+One frame a device sent, parsed. Movable, not copyable; one pointer in size.
 
-A `Teltonika` can be moved (constructed or assigned) but not copied. Since 2.0.0 its state is
-hidden behind one pointer, like `BinaryParser`'s and `Codec12`'s, so the classes' size never changes:
-a program built against 2.x keeps working with later 2.x libraries. 2.0.0 itself changed the layout,
-so programs built against 1.x must be rebuilt (the package declares `Breaks: streamvms (<< 1.0.29~)`).
-
-#### Constructors
-
-```cpp
-explicit Teltonika(const std::string& input);
-explicit Teltonika(const std::vector<std::uint8_t>& input);
-```
-
-Parses one complete frame: 4-byte preamble, 4-byte big-endian data length, codec data, 4-byte
-CRC. The vector overload copies the bytes into a string and does the same.
-
-1. Frames shorter than 12 bytes are invalid.
-2. The size must equal the data length + 12; otherwise the frame is invalid and a message is
-   written to `std::cerr`.
-3. The CRC-16 (reflected polynomial `0xA001`, initial value 0) over the codec data (from the
-   codec ID to the second count) must equal the big-endian value in the last 4 bytes;
-   otherwise the frame is invalid.
-4. The frame is then marked valid and the codec ID read: `0x8E` reads every AVL record (GPS
-   element and IO elements, including variable-length NX elements); `0x0C` reads the commands
-   (type, length, text) without keeping them; any other codec writes `Unknown Codec: <id>` to
-   `std::cerr`.
-
-Does not throw: exceptions while reading are caught and written to `std::cerr` (validity is
-not reset; [`Items()`](#items) stays 0).
-
-#### IsValid()
-
-```cpp
-[[nodiscard]] bool IsValid() const;
-```
-
-`true` if the length and CRC checks passed.
-
-#### Items()
-
-```cpp
-[[nodiscard]] uint8_t Items() const;
-```
-
-The number of AVL records (Codec 8 Extended) or commands (Codec 12) in the frame, when both
-counts in the frame agree. 0 if they disagree, if the codec was unknown, if the frame was
-invalid, or if reading stopped with an error.
-
-#### CRC()
-
-```cpp
-[[nodiscard]] std::string CRC() const;
-```
-
-The frame's last 4 bytes (the CRC field, big-endian) as a raw 4-byte string when valid; four
-zero bytes otherwise.
-
-The `Show()` and `Hex()` helpers were removed in 3.2.0.
-
-#### GPSInfo()
-
-```cpp
-[[nodiscard]] nlohmann::ordered_json GPSInfo() const;
-```
-
-The GPS element of the last AVL record read, as an ordered JSON object with these keys in
-this order:
-
-| Key | Type | Value |
-|---|---|---|
-| `gpstime` | string | Record timestamp, UTC, `%FT%TZ` (e.g. `2025-10-09T08:53:20Z`) |
-| `lat` | number | Latitude in degrees (raw value / 10 000 000) |
-| `lng` | number | Longitude in degrees (raw value / 10 000 000) |
-| `alt` | integer | Altitude |
-| `ang` | integer | Angle (heading) |
-| `sat` | integer | Satellites |
-| `speed` | integer | Speed |
-
-Returns an empty (null) JSON value when the latitude is 0, which includes frames with no
-records and Codec 12 frames.
-
-Include `<nlohmann/json.hpp>` to use the result; `Teltonika.h` includes only
-`<nlohmann/json_fwd.hpp>`.
-
-#### AVLData()
-
-```cpp
-[[nodiscard]] std::vector<avl_record>& AVLData();
-```
-
-One [`avl_record`](#avl_record-timepoint) per AVL record, in frame order. Non-const.
-
-Each key is the IO element's name from [`avlTypes`](#avltypes) (`Unknown` for IDs not in the
-table) and each value is:
-
-- for 1, 2, 4 and 8-byte elements, [`avl::Format()`](#avl) of the number (scaled by the
-  multiplier, with the unit), read as signed when the type is `AVLType::Signed`;
-- for variable-length (NX) elements, the raw bytes;
-- base64-encoded instead, for IO 385 and 548 (BLE beacon data) and for any value that is not
-  valid UTF-8.
-
-Elements with the same name in one record overwrite each other; the last one read wins.
-
----
-
-## Codec12.h
-
-### Codec12
-
-```cpp
-class Codec12 {
-public:
-    explicit Codec12(const std::string &command);
-
-    static uint32_t CalcCRC(const std::string &data);
-
-    friend std::ostream &operator<<(std::ostream &lhs, const Codec12 &c12);
-
-    std::string Data() const;
-};
-```
-
-Builds a Codec 12 frame that sends one command to a device.
-
-#### Constructor
-
-```cpp
-explicit Codec12(const std::string &command);
-```
-
-Encodes `command` as:
-
-| Bytes | Content |
+| Member | Returns |
 |---|---|
-| 4 | Preamble, `00 00 00 00` |
-| 4 | Data length, big-endian: `command.size() + 8` |
-| 1 | Codec ID `0x0C` |
-| 1 | Command quantity `0x01` |
-| 1 | Type `0x05` (command) |
-| 4 | Command size, big-endian |
-| n | Command text |
-| 1 | Command quantity `0x01` |
-| 4 | CRC of the bytes from the codec ID to the second quantity, big-endian |
+| `is_valid()` | `true` when the length and CRC checked out |
+| `items()` | the record (or Codec 12 command) count; 0 when the counts disagree, the codec is unknown, or a read failed |
+| `crc()` | the frame's 4 CRC bytes; 4 zero bytes when not valid |
+| `gps()` | the last position, as `gps_info()` gives it; null when there's none or no fix |
+| `avl_data()` | each record's IO values by AVL ID, formatted |
+| `positions()` | each record's position, in frame order |
+| `codec()` | 142 for Codec 8 Extended, 12 for Codec 12; 0 when not read |
+| `records()` | each record as sent (Codec 8 Extended) |
+| `messages()` | a Codec 12 frame's commands or answers |
 
-#### Data()
+### Records parsed elsewhere
 
 ```cpp
-std::string Data() const;
+avl_position to_position(const avl_raw_record& record);
+std::string format_io(const avl_io_value& value);
+avl_record to_record(const avl_raw_record& record);
+nlohmann::ordered_json gps_info(const avl_position& position);
 ```
 
-The encoded frame as bytes, ready to write to the device's socket.
+For records already parsed (by teltonika-listener, say): the same as parsing the frame gives.
+`format_io()` scales and formats one value by its AVL type, binary ones in base64. `gps_info()`
+gives `gpstime` (UTC), `lat`, `lng`, `alt`, `ang`, `sat`, `speed`; null when the latitude is 0.
 
-#### operator<<
+### Events and priorities
 
 ```cpp
-friend std::ostream &operator<<(std::ostream &lhs, const Codec12 &c12);
+std::string event_name(std::uint16_t event_io);
+std::string priority_name(std::uint8_t priority);
 ```
 
-Writes the frame as uppercase hex without separators.
+`event_name()`: the IOs that trigger records by their meaning ("Panic", "Ignition Event",
+"Crash", "Device Movement Event" for 0), any other by its AVL name, an unknown one as "IO <id>".
+`priority_name()`: "low", "high", "panic", else "priority <n>".
+
+### ble_beacon, decode_beacons(), beacon_distance_m()
 
 ```cpp
-std::cout << Codec12{"getinfo"};   // 000000000000000F0C010500000007676574696E666F0100004312
-```
-
-#### CalcCRC()
-
-```cpp
-static uint32_t CalcCRC(const std::string &data);
-```
-
-The Teltonika CRC-16 of `data` (CRC-16/ARC: reflected polynomial `0xA001`, initial value 0),
-returned in a `uint32_t`.
-
----
-
-## BinaryParser.h
-
-### Endian
-
-```cpp
-enum class Endian {
-    Little,
-    Big
+struct ble_beacon {
+    std::string mac, protocol, uuid;
+    std::optional<std::uint16_t> major, minor;
+    std::string eddystone_namespace, instance, url;
+    std::optional<int> rssi, rssi_at_1m, battery_mv;
+    std::optional<double> temperature_c;
+    std::optional<bool> low_battery;
+    std::optional<int> humidity;
+    std::optional<bool> magnet, motion;
+    std::optional<int> motion_count, pitch, roll;
+    std::string name;
 };
+
+std::vector<ble_beacon> decode_beacons(const avl_io_value& value);
+double beacon_distance_m(int rssi, std::optional<int> rssi_at_1m = std::nullopt);
 ```
 
-Byte order for multi-byte reads.
+`decode_beacons()` reads IO 385 (simple mode), 548 (advanced) and the Near/Away/Lost beacon
+records (10828, 10829, 10831); any other IO gives none. Only what the device sent is set; ids and
+addresses are lowercase hex. `beacon_distance_m()` estimates the distance in metres from the RSSI
+and the RSSI at 1 m (else -59 dBm), rounded to 0.1 m.
 
-### BinaryParser
+### avl_names()
 
 ```cpp
-class BinaryParser {
+nlohmann::ordered_json avl_names(const avl_record& record);
+```
+
+The record keyed by AVL name instead of ID. Where IDs share a name the highest ID's value is
+kept; unknown IDs are all "Unknown".
+
+### log_level()
+
+```cpp
+void log_level(sc::log_level level);
+sc::log_level log_level();
+```
+
+Frames that can't be read (a wrong length, an unknown codec, a read past the end) are reported on
+stderr as warnings, written at `sc::log_level::warning` (the default) and above.
+
+## command.h
+
+### command
+
+```cpp
+class command {
 public:
-    explicit BinaryParser(std::istream &input, Endian endian = Endian::Little);
-    explicit BinaryParser(const std::string &input, Endian endian = Endian::Little);
-    ~BinaryParser();
-
-    uint8_t readUInt8();
-    uint16_t readUInt16();
-    uint32_t readUInt32();
-    uint64_t readUInt64();
-    int8_t readInt8();
-    int16_t readInt16();
-    int32_t readInt32();
-    int64_t readInt64();
-    double readNumber(int bytes, bool is_signed);
-
-    std::string readString(std::size_t length);
-    std::vector<uint8_t> readBytes(std::size_t count);
-
-    int position() const;
-    void seek(std::size_t pos);
-    void skip(std::size_t count);
+    explicit command(const std::string& text);
+    std::string bytes() const;
+    static std::uint32_t crc(const std::string& data);
 };
 ```
 
-Sequential reader for binary data. It can be moved (constructed or assigned), carrying on from
-where it was, but not copied. Since 2.0.0 its state is hidden behind one pointer, so its size never
-changes between versions.
+A Codec 12 command frame for one text command: `bytes()` is the whole frame to send (preamble,
+length, codec 12, count, type 5, the text, count, CRC). `crc()` is CRC-16/IBM, as Teltonika frames
+carry it. Movable, not copyable.
 
-#### Constructors
+## Renamed in 5.0.0
 
-```cpp
-explicit BinaryParser(std::istream &input, Endian endian = Endian::Little);
-explicit BinaryParser(const std::string &input, Endian endian = Endian::Little);
-```
-
-The stream overload reads from `input`, which must outlive the parser. The string overload
-copies `input` into an internal stream. `endian` defaults to little-endian.
-
-#### Integer reads
-
-```cpp
-uint8_t readUInt8();    int8_t readInt8();
-uint16_t readUInt16();  int16_t readInt16();
-uint32_t readUInt32();  int32_t readInt32();
-uint64_t readUInt64();  int64_t readInt64();
-```
-
-Read the next 1, 2, 4 or 8 bytes in the parser's byte order and advance. Throw
-`std::runtime_error("Unexpected EOF while reading primitive")` if there are not enough bytes.
-
-#### readNumber()
-
-```cpp
-double readNumber(int bytes, bool is_signed);
-```
-
-Reads a 1, 2, 4 or 8-byte integer, signed or unsigned, and returns it as a `double`. For any
-other `bytes` value it returns 0 without reading.
-
-#### readString(), readBytes()
-
-```cpp
-std::string readString(std::size_t length);
-std::vector<uint8_t> readBytes(std::size_t count);
-```
-
-Read exactly `length`/`count` bytes. Throw
-`std::runtime_error("Unexpected EOF while reading bytes")` if there are fewer.
-
-#### position(), seek(), skip()
-
-```cpp
-int position() const;
-void seek(std::size_t pos);
-void skip(std::size_t count);
-```
-
-- `position()`: bytes read or skipped from the start.
-- `seek(pos)`: moves to absolute offset `pos` (clearing any stream error first). Throws
-  `std::runtime_error("Seek failed")` if the stream cannot seek there.
-- `skip(count)`: `seek(position() + count)`.
-
-`readFloat()`, `readDouble()`, `parseStruct()` and `setEndian()` were removed in 3.2.0: the byte
-order is set once, in the constructor.
-
----
-
-## AVLType.h
-
-### AVLType
-
-```cpp
-enum class AVLType
-{
-    Unsigned,
-    Signed,
-    Ascii,
-    HEX
-};
-```
-
-The kind of value an IO element holds. When reading fixed-size elements only `Signed` changes
-behaviour (the number is read as signed); the other kinds are read as unsigned numbers.
-
-### avl
-
-```cpp
-struct avl
-{
-    std::string_view name;
-    AVLType type;
-    float multiplier;
-    std::string_view unit;
-    [[nodiscard]] std::string Format(double value) const;
-    const std::string ReadValue(BinaryParser& parser, int size) const;
-    operator std::string() const;
-    friend std::ostream& operator<<(std::ostream& os, const avl& avl);
-};
-```
-
-Describes one Teltonika IO element.
-
-- `Format(value)`: `value * multiplier` in fixed notation with `max(0, (int)-log10(multiplier))`
-  decimals, followed by `unit`. For example, with multiplier 0.001 and unit `V`, `1234`
-  becomes `"1.234V"`; with multiplier 1 and unit `km/h`, `"1234km/h"`.
-- `ReadValue(parser, size)`: for `size` 1, 2, 4 or 8, reads a number of that size (signed if
-  `type` is `AVLType::Signed`) and returns `Format()` of it. For `size == -1`, reads a 2-byte
-  length and then that many bytes, and returns them unchanged. Throws what `BinaryParser`
-  throws at end of data.
-- `operator std::string()` and `operator<<`: the name.
-
-### avlTypes
-
-```cpp
-struct avlTypes
-{
-    static const std::unordered_map<int, const avl> types_;
-    static const avl& get(int type);
-};
-```
-
-The built-in table of about 500 Teltonika IO IDs.
-
-- `types_`: IO ID to `avl`, e.g. `66 -> {"External Voltage", Unsigned, 0.001, "V"}`,
-  `239 -> {"Ignition", Unsigned, 1, ""}`.
-- `get(type)`: the entry for IO ID `type`, or `{"Unknown", AVLType::HEX, 1, ""}` if there is
-  none.
-
-```cpp
-const avl &io = avlTypes::get(66);
-std::cout << io << ": " << io.Format(12850) << '\n';   // External Voltage: 12.850V
-```
-
----
-
-## byte_order.h
-
-### sc::teltonika::byteswap()
-
-```cpp
-namespace sc::teltonika {
-    template<std::integral T>
-    constexpr T byteswap(T value) noexcept;
-}
-```
-
-Reverses the byte order of any integral value (a portable stand-in for C++23
-`std::byteswap`).
-
-```cpp
-static_assert(sc::teltonika::byteswap<std::uint16_t>(0x1234) == 0x3412);
-```
+| 4.x | 5.0.0 |
+|---|---|
+| `<sc/teltonika/Teltonika.h>` | `<sc/teltonika/teltonika.h>` |
+| `<sc/teltonika/Codec12.h>` | `<sc/teltonika/command.h>` |
+| `Teltonika` | `sc::teltonika::frame` |
+| `IsValid()`, `Items()`, `CRC()`, `GPSInfo()`, `AVLData()` | `is_valid()`, `items()`, `crc()`, `gps()`, `avl_data()` |
+| `Positions()`, `Codec()`, `Records()`, `Messages()` | `positions()`, `codec()`, `records()`, `messages()` |
+| `Codec12`, `Data()`, `CalcCRC()` | `sc::teltonika::command`, `bytes()`, `crc()` |
+| `timepoint` | `sc::teltonika::time_point` |
+| the structs and free functions | the same names, in `sc::teltonika` |
+| `BinaryParser.h`, `AVLType.h`, `byte_order.h` | private (not installed) |
+| `DataType` | removed (unused) |
+| `operator<<(ostream&, const Codec12&)` | removed (unused) |

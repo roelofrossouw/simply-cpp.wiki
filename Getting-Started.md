@@ -200,7 +200,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
 | sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `rest_server.h` |
-| sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `Teltonika.h` |
+| sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `teltonika.h`, `command.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
 | sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |
 | sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |

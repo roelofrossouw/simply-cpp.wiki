@@ -2,12 +2,13 @@
 
 `sc-teltonika` parses and encodes the binary frames that Teltonika GPS trackers send over TCP.
 It reads **Codec 8 Extended** (codec ID `0x8E`) telemetry frames, checking the length and
-CRC and turning each AVL record into GPS data plus a map of named, scaled IO values (for example
-`"External Voltage" -> "12.850V"`), and it builds **Codec 12** (`0x0C`) command frames to send
-to a device. It also contains the small big-endian `BinaryParser` it is built on. It does not
-open sockets: your server reads bytes from the device and hands each frame to the library.
+CRC and turning each AVL record into a position plus its IO values (for example IO 66,
+`"External Voltage"`, as `"12.850V"`), and **Codec 12** (`0x0C`) command answers; and it builds
+Codec 12 command frames to send to a device. It does not open sockets: your server reads bytes
+from the device and hands each frame to the library.
 
-Every declaration is listed in the [sc-teltonika reference](Reference-sc-teltonika).
+Everything is in the `sc::teltonika` namespace. Every declaration is listed in the
+[sc-teltonika reference](Reference-sc-teltonika).
 
 ## Contents
 
@@ -15,9 +16,9 @@ Every declaration is listed in the [sc-teltonika reference](Reference-sc-teltoni
 - [Parsing a Codec 8 Extended frame](#parsing-a-codec-8-extended-frame)
 - [GPS data](#gps-data)
 - [IO values](#io-values)
+- [Raw records, events and beacons](#raw-records-events-and-beacons)
 - [Validity, errors and the acknowledgement](#validity-errors-and-the-acknowledgement)
 - [Sending a Codec 12 command](#sending-a-codec-12-command)
-- [Reading other binary data with BinaryParser](#reading-other-binary-data-with-binaryparser)
 - [Demo and tests](#demo-and-tests)
 - [Caveats](#caveats)
 
@@ -26,22 +27,21 @@ Every declaration is listed in the [sc-teltonika reference](Reference-sc-teltoni
 On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
 
 ```bash
-sudo apt install simply-cpp-teltonika-dev   # headers and CMake files
-sudo apt install simply-cpp-teltonika       # runtime library only
+sudo apt install simply-cpp-teltonika-dev   # headers and CMake files (pulls in the runtime)
 ```
 
-The development package pulls in `simply-cpp-dev` (sc-core) and `nlohmann-json3-dev`. There is
-no Homebrew formula for this module; on macOS, build it from source with CMake.
+The runtime library package carries the major version (`simply-cpp-teltonika5` for 5.x), so
+programs built against another major keep theirs. The development package pulls in
+`simply-cpp-dev` (sc-core) and `nlohmann-json3-dev`. There is no Homebrew formula for this
+module; on macOS, build it from source with CMake.
 
 ```cmake
 find_package(sc-teltonika CONFIG REQUIRED)
 target_link_libraries(myapp PRIVATE sc::sc-teltonika-shared)   # or sc::sc-teltonika (static)
 ```
 
-Headers: `<sc/teltonika/Teltonika.h>` (parsing), `<sc/teltonika/Codec12.h>` (commands), `<sc/teltonika/BinaryParser.h>`,
-`<sc/teltonika/AVLType.h>` (the IO table) and `<sc/teltonika/byte_order.h>`. Note that, unlike the other simply-cpp
-modules, these classes are in the **global namespace**, not `sc::`; only `byteswap()` is in
-`sc::teltonika`.
+Headers: `<sc/teltonika/teltonika.h>` (parsing, records, beacons) and `<sc/teltonika/command.h>`
+(Codec 12 commands to send).
 
 ## Parsing a Codec 8 Extended frame
 
@@ -49,23 +49,24 @@ Pass a complete frame (preamble, data length, codec data, CRC) as a `std::string
 `std::vector<std::uint8_t>`:
 
 ```cpp
-#include <sc/teltonika/Teltonika.h>
+#include <sc/teltonika/teltonika.h>
 #include <nlohmann/json.hpp>
 
 #include <iostream>
 
-void handle_frame(const std::string &frame) {
-    Teltonika message{frame};
-    if (!message.IsValid()) {
-        std::cerr << "bad frame (" << frame.size() << " bytes)\n";
+void handle_frame(const std::string &bytes) {
+    sc::teltonika::frame message{bytes};
+    if (!message.is_valid()) {
+        std::cerr << "bad frame (" << bytes.size() << " bytes)\n";
         return;
     }
 
-    std::cout << "records: " << int(message.Items()) << '\n';
-    if (const auto gps = message.GPSInfo(); !gps.is_null()) std::cout << gps.dump() << '\n';
+    std::cout << "records: " << int(message.items()) << '\n';
+    if (const auto gps = message.gps(); !gps.is_null()) std::cout << gps.dump() << '\n';
 
-    for (const auto &record : message.AVLData()) {
-        for (const auto &[name, value] : record) std::cout << "  " << name << " = " << value << '\n';
+    for (const auto &record : message.avl_data()) {
+        for (const auto &[id, value] : record) std::cout << "  " << id << " = " << value << '\n';
+        std::cout << "  " << sc::teltonika::avl_names(record).dump() << '\n'; // by name instead
     }
 }
 ```
@@ -80,8 +81,10 @@ The parser:
 
 ## GPS data
 
-`GPSInfo()` returns the GPS element as an `nlohmann::ordered_json` object. For a frame with
-one record at 33.9876543 S, 18.1234567 E:
+`positions()` gives every record's position (`sc::teltonika::avl_position`: time to the
+millisecond, `lat`, `lng`, `alt`, `ang`, `sat`, `speed`), in frame order. `gps()` returns the
+**last** one as an `nlohmann::ordered_json` object, as `gps_info(position)` does for any position.
+For a record at 33.9876543 S, 18.1234567 E:
 
 ```json
 {
@@ -98,137 +101,118 @@ one record at 33.9876543 S, 18.1234567 E:
 - `gpstime` is the record's timestamp in UTC (ISO 8601, whole seconds).
 - `lat`/`lng` are degrees; `alt`, `ang` (heading), `sat` (satellites) and `speed` are the
   device's integer values (metres, degrees, count, km/h in the Teltonika protocol).
-- When a frame holds several records, `GPSInfo()` describes the **last** one.
-- It returns a null JSON value (`{}` in C++, `is_null()` true) when the latitude is 0, which
-  is how a device reports "no GPS fix", and also for frames with no records.
+- It returns a null JSON value (`is_null()` true) when the latitude is 0, which is how a device
+  reports "no GPS fix", and also for frames with no records.
 
 ## IO values
 
-`AVLData()` returns one `avl_record` per AVL record, in frame order. An `avl_record` is a
-`std::unordered_map<std::string, std::string>` from the IO element's **name** to its
-formatted value:
-
-```text
-Ignition = 1
-External Voltage = 12.850V
-Total Odometer = 22949000
-Axis X = 29mG
-```
+`avl_data()` returns one `sc::teltonika::avl_record` per AVL record, in frame order: a
+`std::map<std::uint16_t, std::string>` from the IO element's AVL ID to its formatted value.
+Keyed by ID, because some IDs share a name (60 and 110 are both "Fuel Rate").
 
 How values are produced:
 
-- The name, unit and multiplier come from a built-in table of about 500 Teltonika IO IDs
-  (`avlTypes`, see the [reference](Reference-sc-teltonika#avltypes)). The raw number is
-  multiplied by the multiplier and printed with as many decimals as the multiplier implies
-  (0.001 gives 3), followed by the unit: raw `12850` for IO 66 becomes `12.850V`.
+- The name, unit and multiplier come from a built-in table of about 500 Teltonika IO IDs. The raw
+  number is multiplied by the multiplier and printed with as many decimals as the multiplier
+  implies (0.001 gives 3), followed by the unit: raw `12850` for IO 66 becomes `12.850V`.
 - Signed IO elements (accelerometer axes, temperatures and so on) are read as signed numbers.
-- Variable-length (NX) elements are returned as their raw bytes. Elements 385 (BLE Beacon) and
-  548 (Advanced BLE Beacon data), and any value that is not valid UTF-8, are base64-encoded.
-- IO IDs that are not in the table are all named `Unknown`.
+- Variable-length (NX) elements are returned as their raw bytes; beacon data (385, 548) and any
+  value that is not valid UTF-8 are base64-encoded.
+- `avl_names(record)` gives the same values keyed by name; where IDs share a name, the highest
+  ID's value is kept, and unknown IDs are all `Unknown`.
 
-Because the key is the name, two IO elements with the same name in one record keep only the
-last value. This happens for unknown IDs, and for the few IDs that share a name in the table
-(for example IDs 1 and 11 are both `Digital Input 1`). If you need IDs, use `BinaryParser` to
-read the record yourself. The record's priority and event IO ID are not exposed.
+## Raw records, events and beacons
+
+`records()` gives each record as the device sent it (`sc::teltonika::avl_raw_record`): the time,
+priority, coordinates in degrees × 10^7, the event IO that caused it, and every IO element by ID
+with its size and raw bits (`avl_io_value`). For records parsed elsewhere (teltonika-listener's
+protobuf, say), the free functions give the same as parsing the frame: `to_position()`,
+`to_record()`, `format_io()` and `gps_info()`.
+
+- `event_name(event_io)` names what caused a record ("Ignition Event", "Panic", "Device Movement
+  Event" for 0), and `priority_name(priority)` gives "low", "high" or "panic".
+- `decode_beacons(value)` reads BLE beacons from IO 385 (simple mode), 548 (advanced) and the
+  Near/Away/Lost beacon records (10828, 10829, 10831): iBeacon, Eddystone UID, URL and TLM, with
+  RSSI, battery, temperature and the sensor fields the device sent. `beacon_distance_m(rssi)`
+  estimates the distance.
+- `messages()` gives a Codec 12 frame's commands or answers (type 5 command, 6 answer, and the text).
 
 ## Validity, errors and the acknowledgement
 
 The constructor never throws for bad input. Instead:
 
-- `IsValid()` is `true` when the length and CRC check passed, and `false` for frames shorter
+- `is_valid()` is `true` when the length and CRC check passed, and `false` for frames shorter
   than 12 bytes, a wrong data length (also reported on `std::cerr`) or a CRC mismatch.
-- `Items()` is the number of records (or Codec 12 commands) in the frame, or 0 when the two
+- `items()` is the number of records (or Codec 12 commands) in the frame, or 0 when the two
   counts in the frame disagree, the codec was not recognised, or the codec data could not be
-  read to the end. A read error is written to `std::cerr`; it does not clear `IsValid()`, so
-  check `Items()` too before trusting the data.
-- `CRC()` returns the frame's 4 CRC bytes as a string when valid, and 4 zero bytes otherwise.
+  read to the end. A read error is written to `std::cerr`; it does not clear `is_valid()`, so
+  check `items()` too before trusting the data.
+- `codec()` is the frame's codec (142 for Codec 8 Extended, 12 for Codec 12), or 0 when not read.
+- `crc()` returns the frame's 4 CRC bytes as a string when valid, and 4 zero bytes otherwise.
 
 In the Teltonika TCP protocol the server acknowledges a data frame by sending back the number
-of records it accepted as a 4-byte big-endian integer. `Items()` gives you that number:
+of records it accepted as a 4-byte big-endian integer. `items()` gives you that number:
 
 ```cpp
-#include <sc/teltonika/byte_order.h>
 #include <cstdint>
-#include <cstring>
+#include <string>
 
-std::string acknowledgement(const Teltonika &message) {
-    const std::uint32_t count = sc::teltonika::byteswap<std::uint32_t>(message.Items()); // to big-endian on little-endian hosts
-    std::string reply(4, '\0');
-    std::memcpy(reply.data(), &count, sizeof(count));
-    return reply;
+std::string acknowledgement(const sc::teltonika::frame &message) {
+    const std::uint32_t count = message.items();
+    return {static_cast<char>(count >> 24), static_cast<char>(count >> 16),
+            static_cast<char>(count >> 8), static_cast<char>(count)};
 }
 ```
 
-The reports on `std::cerr` (a wrong data length, an unknown codec, a read error) are warnings: since
-sc-teltonika 3.1.0 they follow `sc::teltonika::log_level()`, written at `sc::log_level::warning`
-(the default) and above, so a server that sees many bad frames can keep them out of its log:
+The reports on `std::cerr` (a wrong data length, an unknown codec, a read error) are warnings,
+written at `sc::log_level::warning` (the default) and above, so a server that sees many bad
+frames can keep them out of its log:
 
 ```cpp
 sc::teltonika::log_level(sc::log_level::error);
 ```
 
 The device's initial IMEI handshake (and the reply to it) is not handled by the library; read
-and answer it in your server before passing data frames to `Teltonika`.
+and answer it in your server before passing data frames to `frame`.
 
 ## Sending a Codec 12 command
 
-`Codec12` builds a complete command frame for one text command (an SMS-style command such as
-`getinfo` or `getver`):
+`sc::teltonika::command` builds a complete command frame for one text command (an SMS-style
+command such as `getinfo` or `getver`):
 
 ```cpp
-#include <sc/teltonika/Codec12.h>
-#include <iostream>
+#include <sc/teltonika/command.h>
 
-Codec12 command{"getinfo"};
-const std::string frame = command.Data();   // bytes to write to the device's socket
-std::cout << command << '\n';               // hex, for logs
+const std::string bytes = sc::teltonika::command{"getinfo"}.bytes(); // to write to the device's socket
 ```
 
 ```text
-000000000000000F0C010500000007676574696E666F0100004312
+000000000000000F0C010500000007676574696E666F0100004312   (as hex)
 ```
 
 The frame is: 4 zero bytes, the data length, codec `0x0C`, a command count of 1, type `0x05`
-(command), the command's length and text, the count again, and the CRC. `Teltonika` parses
-Codec 12 frames too, checking length, CRC and counts (`Items()` is the command count), but it
-does **not** expose the command or response text, so read a device's Codec 12 response with
-`BinaryParser` if you need its content.
-
-## Reading other binary data with BinaryParser
-
-`BinaryParser` reads integers and byte strings from a string or stream, in little- or
-big-endian order (little by default; Teltonika data is big-endian):
-
-```cpp
-#include <sc/teltonika/BinaryParser.h>
-
-BinaryParser parser{std::string{"\x12\x34\x56\x78", 4}, Endian::Big};
-parser.readUInt16();   // 0x1234
-parser.readUInt16();   // 0x5678
-parser.position();     // 4
-```
-
-Reads past the end throw `std::runtime_error`. See the
-[reference](Reference-sc-teltonika#binaryparser) for all methods.
+(command), the command's length and text, the count again, and the CRC
+(`command::crc(data)`, CRC-16/IBM). The device's answer is a Codec 12 frame too: parse it with
+`frame` and read `messages()`.
 
 ## Demo and tests
 
-This module has no demo program. Its unit test, `tests/parser.cpp`, is a compact example: it
-reads big-endian values with `BinaryParser`, builds a `getinfo` Codec 12 frame, parses it back
-with `Teltonika` (valid, one item, matching CRC), and checks that an empty frame and a frame
-with a corrupted CRC are rejected.
+This module has no demo program. Its unit tests are compact examples: `tests/parser.cpp` builds
+Codec 8 Extended and Codec 12 frames and checks positions, IO values, raw records, event names
+and beacons; `tests/golden.cpp` hashes the whole API's output and checks it against 4.0.1's, so
+5.0.0's renames changed no parsing or formatting.
 
 ## Caveats
 
 - Only Codec 8 Extended and Codec 12 are parsed. Plain Codec 8 (`0x08`), Codec 16 and others
-  are reported as unknown: `IsValid()` is still `true` (length and CRC were fine) but
-  `Items()` is 0 and there is no data.
-- `Teltonika`, `BinaryParser` and `Codec12` objects can be moved but not copied. Since
-  sc-teltonika 2.0.0 each is one pointer to a hidden implementation, so later versions can add to
-  them without breaking programs built earlier; programs built against 1.x must be rebuilt.
-- `AVLData()` is a non-const member function, so it cannot be called on a `const Teltonika`.
-- The header defines the global names `avl_record`, `timepoint`, `DataType` (an unused enum)
-  and the class names above, which may clash with names in your code.
+  are reported as unknown: `is_valid()` is still `true` (length and CRC were fine) but
+  `items()` is 0 and there is no data.
+- `frame` and `command` objects can be moved but not copied. Each is one pointer to a hidden
+  implementation, so later versions can add to them without breaking programs built earlier.
+- `avl_data()` is a non-const member function, so it cannot be called on a `const frame`.
+- 5.0.0 renamed the API: 4.x had `Teltonika`, `Codec12`, `IsValid()`, `GPSInfo()`, `AVLData()`
+  and the rest in the global namespace, and installed its binary parser and AVL table as public
+  headers. Those are private now.
 
 ## See also
 
