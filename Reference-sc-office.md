@@ -1,7 +1,7 @@
 # Reference: sc-office
 
 ```cpp
-#include <office.h>
+#include <sc/office/office.h>
 ```
 
 CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static) or
@@ -29,7 +29,7 @@ CMake: `find_package(sc-office CONFIG REQUIRED)`, target `sc::sc-office` (static
 
 ## sc::office::excel (excel.h)
 
-`#include <excel.h>`, or `office.h`, which includes it. One header per class: `excel_address.h`,
+`#include <sc/office/excel.h>`, or `office.h`, which includes it. One header per class: `excel_address.h`,
 `excel_cell.h`, `excel_style.h`, `excel_row.h`, `excel_sheet.h`, `excel_workbook.h`.
 
 `using value = std::variant<std::monostate, double, std::string, bool>;` A cell's value: empty, a

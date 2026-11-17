@@ -3,7 +3,7 @@
 API reference for sc-db, the PostgreSQL module. For a guided introduction see
 [Database](Database).
 
-- Header: `#include <pgsql.h>`
+- Header: `#include <sc/db/pgsql.h>`
 - CMake: `find_package(sc-db CONFIG REQUIRED)`, then link `sc::sc-db` (static) or `sc::sc-db-shared`
 - Packages: `simply-cpp-db-dev` (apt), `simply-cpp-db` (Homebrew)
 - Namespace: `sc`

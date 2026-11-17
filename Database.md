@@ -40,7 +40,7 @@ PostgreSQL's own headers.)
 ## Connecting
 
 ```cpp
-#include <pgsql.h>
+#include <sc/db/pgsql.h>
 
 sc::postgres db("localhost", "shop", "app_user", "example-password");
 ```
@@ -101,7 +101,7 @@ and backslashes in a password are fine.
 ### Reading rows
 
 ```cpp
-#include <pgsql.h>
+#include <sc/db/pgsql.h>
 #include <iostream>
 
 int main() {

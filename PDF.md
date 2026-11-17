@@ -48,7 +48,7 @@ target_link_libraries(myapp PRIVATE sc::sc-pdf-shared)   # or sc::sc-pdf (static
 ## A first PDF
 
 ```cpp
-#include <pdf.h>
+#include <sc/pdf/pdf.h>
 
 int main() {
     sc::pdf pdf{"hello.pdf"};                       // A4, one page

@@ -24,7 +24,7 @@ The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) 
 ## canvas.h
 
 ```cpp
-#include <canvas.h>   // also brings font.h, text.h, paint.h and drawing.h, and sc-core's geometry and transform.h
+#include <sc/graphics/canvas.h>   // also brings font.h, text.h, paint.h and drawing.h, and sc-core's geometry and transform.h
 ```
 
 ### `struct sc::font`
@@ -175,7 +175,7 @@ Colour lines run straight across the line from `from` to `to`. sc-image draws it
 ## typeface.h, font_face.h
 
 ```cpp
-#include <font.h>   // brings both
+#include <sc/graphics/font.h>   // brings both
 ```
 
 ### `class sc::typeface`
@@ -209,7 +209,7 @@ One style of a typeface in one file. A cheap handle: the file is read (by FreeTy
 ## standard_font.h
 
 ```cpp
-#include <standard_font.h>   // since sc-graphics 6.1.0
+#include <sc/graphics/standard_font.h>   // since sc-graphics 6.1.0
 ```
 
 ### `class sc::standard_font`
@@ -288,7 +288,7 @@ in any case (`"A3"`, `"a4"`, `"letter"`, ...), as from a command line's `--size`
 ## line.h
 
 ```cpp
-#include <line.h>   // included by sc.h (via geometry.h)
+#include <sc/core/line.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<Numeric T> class sc::line_`
@@ -320,7 +320,7 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 ## bitmap.h
 
 ```cpp
-#include <bitmap.h>   // included by canvas.h; since sc-graphics 5.3.0
+#include <sc/graphics/bitmap.h>   // included by canvas.h; since sc-graphics 5.3.0
 ```
 
 ### `class sc::bitmap`
@@ -347,7 +347,7 @@ canvas.draw(logo, sc::rect{10, 10, 120, 120 * logo.size().height() / logo.size()
 ## drawing.h
 
 ```cpp
-#include <drawing.h>   // included by canvas.h; since sc-graphics 5.0.0, replacing svg.h's sc::svg
+#include <sc/graphics/drawing.h>   // included by canvas.h; since sc-graphics 5.0.0, replacing svg.h's sc::svg
 ```
 
 ```cpp

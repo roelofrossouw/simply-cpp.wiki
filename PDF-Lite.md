@@ -8,7 +8,7 @@ sc-pdf 4.0.0, in place of PDFHummus); use it directly for PDFs object by object.
 number of points), and areas are `sc::rect`. They're turned into PDF's own as they're written.
 
 ```cpp
-#include <pdflite.h>
+#include <sc/pdflite/pdflite.h>
 
 sc::pdflite::document pdf{"hello.pdf", sc::page_size::A4};  // sc-graphics' paper sizes, or any size
 auto &page = pdf.page_content();

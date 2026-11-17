@@ -2,7 +2,7 @@
 
 API reference for sc-kafka, the Kafka consumer. For a guided introduction see [Kafka](Kafka).
 
-- Header: `#include <kafka.h>`
+- Header: `#include <sc/kafka/kafka.h>`
 - CMake: `find_package(sc-kafka CONFIG REQUIRED)`, then link `sc::sc-kafka-shared` or `sc::sc-kafka` (static)
 - Package: `simply-cpp-kafka-dev` (apt)
 - Namespace: `sc`

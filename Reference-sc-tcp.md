@@ -1,7 +1,7 @@
 # Reference: sc-tcp
 
 ```cpp
-#include <tcp.h>   // all of it; or each header on its own
+#include <sc/tcp/tcp.h>   // all of it; or each header on its own
 ```
 
 CMake: `find_package(sc-tcp CONFIG REQUIRED)`, target `sc::sc-tcp` (static) or `sc::sc-tcp-shared`.

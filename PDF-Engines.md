@@ -32,7 +32,7 @@ Only the class (and its header and CMake package) changes. Code that draws throu
 doesn't change at all:
 
 ```cpp
-#include <pdf.h>               // or: #include <mupdf_writer.h>
+#include <sc/pdf/pdf.h>               // or: #include <sc/mupdf/mupdf_writer.h>
 
 void letter(sc::canvas &page) {
     page.draw(sc::text{"Invoice", {50, 80}, sc::font::bold("sans-serif", 24)});

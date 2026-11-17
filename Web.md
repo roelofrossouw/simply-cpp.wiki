@@ -23,7 +23,7 @@ target_link_libraries(myapp PRIVATE sc::sc-web-shared)   # or sc::sc-web (static
 ## Reading XML
 
 ```cpp
-#include <xml.h>
+#include <sc/web/xml.h>
 
 const auto doc = sc::web::document::load("drawing.svg");   // or document::parse(text)
 const auto svg = doc.root();
@@ -55,7 +55,7 @@ svg.line();                          // where it starts, for messages
 declarations) into something read like a `std::map`:
 
 ```cpp
-#include <style.h>   // xml.h includes it
+#include <sc/web/style.h>   // xml.h includes it
 
 const auto style = rect.style();       // empty when it has no style attribute
 style["fill"];                         // "#2a6f97", or empty

@@ -1,6 +1,6 @@
 # sc-rest-server reference
 
-Header: `#include <rest_server.h>` · Namespace: `sc` · CMake: `find_package(sc-rest-server CONFIG REQUIRED)`,
+Header: `#include <sc/rest-server/rest_server.h>` · Namespace: `sc` · CMake: `find_package(sc-rest-server CONFIG REQUIRED)`,
 target `sc::sc-rest-server` (static) or `sc::sc-rest-server-shared` · Packages:
 `simply-cpp-rest-server`, `simply-cpp-rest-server-dev`
 

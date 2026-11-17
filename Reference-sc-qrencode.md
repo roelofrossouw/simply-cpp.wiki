@@ -1,7 +1,7 @@
 # Reference: sc-qrencode
 
 ```cpp
-#include <sc_qrencode.h>
+#include <sc/qrencode/sc_qrencode.h>
 ```
 
 CMake: `find_package(sc-qrencode CONFIG REQUIRED)`, target `sc::sc-qrencode` (static) or

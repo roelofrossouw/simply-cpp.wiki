@@ -271,7 +271,7 @@ See [Getting started](Getting-Started) for a whole first project.
 ## A first PDF in C++
 
 ```cpp
-#include <html2pdf.h>
+#include <sc/html2pdf/html2pdf.h>
 
 const sc::html2pdf pdf{"<h1>Invoice</h1><p>Due in <b>30</b> days.</p>"};
 pdf.save("invoice.pdf");
@@ -337,7 +337,7 @@ build it from source against Homebrew's PHP.
 `sc::canvas`.
 
 ```cpp
-#include <html.h>
+#include <sc/litehtml/html.h>
 
 sc::web::html page{text, {.css = "body { margin: 0 }", .base_url = "https://example.com/report/"}};
 const double height = page.layout(800);               // CSS px wide; its height

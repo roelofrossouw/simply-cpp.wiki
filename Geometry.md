@@ -1,6 +1,6 @@
 # Geometry
 
-sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rectangles with rounded corners, rotated rectangles, four-corner polygons, circles, lines, paths of lines and curves, what they all have in common (`sc::geometry`), and DBSCAN clustering. All of them are reached with `#include <geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rounded_rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
+sc-core has a small set of 2D geometry types, the kind needed for image and document work: points and sizes, axis-aligned rectangles, rectangles with rounded corners, rotated rectangles, four-corner polygons, circles, lines, paths of lines and curves, what they all have in common (`sc::geometry`), and DBSCAN clustering. All of them are reached with `#include <sc/core/geometry.h>` (also part of `sc.h`), and each has its own header (`point.h`, `size.h`, `rect.h`, `rounded_rect.h`, `rotated_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h`, `dbscan.h`). Coordinates follow screen and image conventions: **y grows downwards**, so `bottom()` is `top() + height()`. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`).
 
 The `->` results below are real output from the `sc-core-geometry` demo or from compiling the snippets.
 
@@ -9,7 +9,7 @@ The `->` results below are real output from the `sc-core-geometry` demo or from 
 `sc::point` (`point_<double>`) and `sc::point_i` (`point_<int>`) are coordinate pairs. `sc::size` and `sc::size_i` are width/height pairs that **never go below zero**: any arithmetic that would make a side negative clamps it to 0.
 
 ```cpp
-#include <geometry.h>
+#include <sc/core/geometry.h>
 
 sc::point{1.5, 2} + sc::point{1, 1};   // -> (2.5,3)
 sc::point{1.5, 2} * 2;                 // -> (3,4)
@@ -45,7 +45,7 @@ Points are PDF's unit; on an image, a distance counts as pixels (72 to the inch)
 `sc::rect` (`rect_<double>`) and `sc::rect_i` (`rect_<int>`) are axis-aligned rectangles, made from left, top, width and height.
 
 ```cpp
-#include <geometry.h>
+#include <sc/core/geometry.h>
 
 const sc::rect box{10, 20, 100, 50};             // left, top, width, height
 const auto other = sc::rect::ltrb(60, 40, 160, 120);
@@ -247,7 +247,7 @@ x' = a x + c y + e, y' = b x + d y + f. Build one from the named steps and chain
 `then()`:
 
 ```cpp
-#include <transform.h>   // included by sc.h
+#include <sc/core/transform.h>   // included by sc.h
 
 sc::transform::translate(10, 0);
 sc::transform::scale(2);                     // or scale(sx, sy), about a point: scale(2, centre)
@@ -278,7 +278,7 @@ come back as themselves. `scale_factor()` says how much it scales lengths (for s
 `sc::dbscan` clusters numbers by density. Each value gets a cluster label counting from 0, or -1 for noise (too few neighbours). `minimum_neighbors` counts the value itself.
 
 ```cpp
-#include <dbscan.h>   // or geometry.h
+#include <sc/core/dbscan.h>   // or geometry.h
 
 sc::dbscan(std::vector{1, 2, 3, 10, 11, 12, 30}, 2, 2);
 // -> [0, 0, 0, 1, 1, 1, -1]

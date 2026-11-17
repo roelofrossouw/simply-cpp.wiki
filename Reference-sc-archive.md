@@ -1,8 +1,8 @@
 # Reference: sc-archive
 
 ```cpp
-#include <sc_archive.h>      // the front: open(), from_memory(), create()
-#include <codec_gzip.h>      // and codec_deflate.h, codec_bzip2.h, codec_xz.h, codec_zstd.h
+#include <sc/archive/sc_archive.h>      // the front: open(), from_memory(), create()
+#include <sc/archive/codec_gzip.h>      // and codec_deflate.h, codec_bzip2.h, codec_xz.h, codec_zstd.h
 ```
 
 CMake: `find_package(sc-archive CONFIG REQUIRED)`, target `sc::sc-archive` (static) or

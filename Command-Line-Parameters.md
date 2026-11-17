@@ -3,7 +3,7 @@
 `sc::params` reads command-line arguments into an `nlohmann::ordered_json`, by a *structure* that lists the options and arguments. Parsing follows GNU conventions (`--name=value`, `-n value`, `-abc`, `--`, abbreviated long names), `-h`/`--help`, `--version` and (for a program built with its licence) `--license` are built in, and mistakes are reported the way GNU tools report them (message, a pointer to `--help`, exit code 2). It lives in `params.h` and, like [`sc::config`](Configuration-Files), is deliberately **not** part of `sc.h`. It is part of sc-core (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake target `sc::sc-core`; see [Getting started](Getting-Started)).
 
 ```cpp
-#include <params.h>
+#include <sc/core/params.h>
 
 int main(int argc, char *argv[]) {
     const sc::params args{argc, argv, {
@@ -214,7 +214,7 @@ next to the licence, in `/usr/share/doc/<package>/`.
 Adapted from the `sc-core-params` demo:
 
 ```cpp
-#include <params.h>
+#include <sc/core/params.h>
 
 #include <iostream>
 #include <string>
@@ -305,8 +305,8 @@ Options:
 A common pattern: a `-c`/`--config` option names the configuration file (with the packaged path as its default), [`sc::config`](Configuration-Files) reads it, and command-line options override what the file says. `myapp_structure` is the structure from the [worked example on the configuration page](Configuration-Files#worked-example).
 
 ```cpp
-#include <config.h>
-#include <params.h>
+#include <sc/core/config.h>
+#include <sc/core/params.h>
 #include "myapp_structure.h"
 
 #include <iostream>

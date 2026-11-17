@@ -104,8 +104,8 @@ target_link_libraries(hello PRIVATE sc::sc-core)
 `main.cpp`:
 
 ```cpp
-#include <params.h>
-#include <sc.h>
+#include <sc/core/params.h>
+#include <sc/core/sc.h>
 
 int main(int argc, char *argv[]) {
     const sc::params args{argc, argv, {
@@ -150,6 +150,22 @@ Options:
   -n, --times=TIMES  how often to greet (default: 1)
   -h, --help         display this help and exit
 ```
+
+## Where the headers are
+
+Each module installs its headers in its own folder, `/usr/include/sc/<module>/` (on macOS under
+`/usr/local/include/sc/`), so you include them with the module in the path:
+
+```cpp
+#include <sc/core/params.h>      // sc-core
+#include <sc/mime/sc_mime.h>     // sc-mime
+#include <sc/pdflite/document.h> // sc-pdflite
+```
+
+Releases from November 2026 on (sc-core 2.2.0 and the module releases made with it) still install a
+small forwarding header at each old path (`<params.h>`, `<pdflite/document.h>` ...), so code written
+for the old layout keeps compiling for one release cycle. Compile with `-DSC_WARN_OLD_INCLUDES` to
+have each old include warn, and move to the new paths before the next major release removes them.
 
 ## Using other modules
 

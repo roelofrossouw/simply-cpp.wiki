@@ -37,7 +37,7 @@ JSON file with the project's id, the account's email and its private key. It's a
 out of source code and readable by its program's user only.
 
 ```cpp
-#include <sc_firebase.h>
+#include <sc/firebase/sc_firebase.h>
 
 const auto account = sc::firebase::service_account::load("/etc/myapp/service-account.json");
 const sc::firebase::database db{"https://example-app.firebaseio.com", account};

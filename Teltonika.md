@@ -49,7 +49,7 @@ Pass a complete frame (preamble, data length, codec data, CRC) as a `std::string
 `std::vector<std::uint8_t>`:
 
 ```cpp
-#include <Teltonika.h>
+#include <sc/teltonika/Teltonika.h>
 #include <nlohmann/json.hpp>
 
 #include <iostream>
@@ -147,7 +147,7 @@ In the Teltonika TCP protocol the server acknowledges a data frame by sending ba
 of records it accepted as a 4-byte big-endian integer. `Items()` gives you that number:
 
 ```cpp
-#include <byte_order.h>
+#include <sc/teltonika/byte_order.h>
 #include <cstdint>
 #include <cstring>
 
@@ -176,7 +176,7 @@ and answer it in your server before passing data frames to `Teltonika`.
 `getinfo` or `getver`):
 
 ```cpp
-#include <Codec12.h>
+#include <sc/teltonika/Codec12.h>
 #include <iostream>
 
 Codec12 command{"getinfo"};
@@ -200,7 +200,7 @@ does **not** expose the command or response text, so read a device's Codec 12 re
 big-endian order (little by default; Teltonika data is big-endian):
 
 ```cpp
-#include <BinaryParser.h>
+#include <sc/teltonika/BinaryParser.h>
 
 BinaryParser parser{std::string{"\x12\x34\x56\x78", 4}, Endian::Big};
 parser.readUInt16();   // 0x1234

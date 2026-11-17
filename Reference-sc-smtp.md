@@ -1,7 +1,7 @@
 # Reference: sc-smtp
 
 ```cpp
-#include <sc_smtp.h>
+#include <sc/smtp/sc_smtp.h>
 ```
 
 CMake: `find_package(sc-smtp CONFIG REQUIRED)`, target `sc::sc-smtp` (static) or `sc::sc-smtp-shared`. apt:

@@ -47,7 +47,7 @@ target_link_libraries(myapp PRIVATE sc::sc-tcp)        # or sc::sc-tcp-shared
 ## A first server
 
 ```cpp
-#include <tcp.h>
+#include <sc/tcp/tcp.h>
 
 #include <thread>
 

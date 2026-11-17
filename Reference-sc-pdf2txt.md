@@ -10,7 +10,7 @@ markdown in reading order, with headings, reflowed paragraphs, tables and a `[bN
 body block. Pages without usable text can be read by OCR through a reader the caller gives.
 
 ```cpp
-#include <pdf2txt.h>
+#include <sc/pdf2txt/pdf2txt.h>
 
 const auto text = sc::pdf2txt::document_text("letter.pdf");
 const auto scanned = sc::pdf2txt::document_text("scan.pdf", {.max_pages = 100},

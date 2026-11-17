@@ -33,7 +33,7 @@ target_link_libraries(myapp PRIVATE sc::sc-cassandra)        # static library
 ## Connecting
 
 ```cpp
-#include <cassandra.h>
+#include <sc/cassandra/cassandra.h>
 
 sc::cassandra db{"cassandra1;cassandra2:9043"};   // contact points; 9042 without a port
 sc::cassandra secured{"cassandra1", {

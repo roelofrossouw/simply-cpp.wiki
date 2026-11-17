@@ -8,7 +8,7 @@ sc-core is the base module of the simply-cpp suite: file and string helpers, dat
 | CMake | `find_package(sc-core CONFIG REQUIRED)` |
 | Target | `target_link_libraries(myapp PRIVATE sc::sc-core)` |
 | Namespace | `sc` (except `ip_address`, which is in the global namespace) |
-| Aggregate header | `#include <sc.h>` (everything except `config.h` and `params.h`) |
+| Aggregate header | `#include <sc/core/sc.h>` (everything except `config.h` and `params.h`) |
 
 ```cmake
 find_package(sc-core CONFIG REQUIRED)
@@ -65,7 +65,7 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
 ## sc.h
 
 ```cpp
-#include <sc.h>
+#include <sc/core/sc.h>
 ```
 
 Includes `<iostream>`, `<fstream>`, `<sstream>`, `<string>`, `<filesystem>` and these sc-core headers:
@@ -79,7 +79,7 @@ Includes `<iostream>`, `<fstream>`, `<sstream>`, `<string>`, `<filesystem>` and 
 ## core.h
 
 ```cpp
-#include <core.h>   // included by sc.h
+#include <sc/core/core.h>   // included by sc.h
 ```
 
 Small free functions that shorten common STL tasks.
@@ -104,7 +104,7 @@ sc::file_put_contents("out.txt", "Hello\n");
 ## base64.h
 
 ```cpp
-#include <base64.h>   // included by sc.h
+#include <sc/core/base64.h>   // included by sc.h
 ```
 
 ### `class sc::base64`
@@ -127,7 +127,7 @@ auto id = sc::base64::encode_url(bytes);             // "-_8", no padding
 ## utf8.h
 
 ```cpp
-#include <utf8.h>   // included by sc.h
+#include <sc/core/utf8.h>   // included by sc.h
 ```
 
 ### `struct sc::TextAnalysis`
@@ -194,7 +194,7 @@ if (sc::utf8::analyze(text).likely_text()) { /* ... */ }
 ## percent.h
 
 ```cpp
-#include <percent.h>   // included by sc.h
+#include <sc/core/percent.h>   // included by sc.h
 ```
 
 ### `class sc::percent`
@@ -220,7 +220,7 @@ std::string{"Done: "} + sc::percent{0.75, 0};   // "Done: 75%"
 ## distance.h
 
 ```cpp
-#include <distance.h>   // included by sc.h
+#include <sc/core/distance.h>   // included by sc.h
 ```
 
 A length kept in points (1/72 inch, PDF's unit), and the units it can be given in (since 1.15.0).
@@ -259,7 +259,7 @@ sc::distance(72).millimetres();                                                 
 ## console.h
 
 ```cpp
-#include <console.h>   // included by sc.h
+#include <sc/core/console.h>   // included by sc.h
 ```
 
 ### `class sc::console`
@@ -302,7 +302,7 @@ SC_SHOW(sc::base64::encode("Hello"));
 ## timer.h
 
 ```cpp
-#include <timer.h>   // included by sc.h
+#include <sc/core/timer.h>   // included by sc.h
 ```
 
 ### `class sc::timer`
@@ -334,7 +334,7 @@ std::string(sc::timer::from_millis(90'000));   // "00:01:30.000000000"
 ## log_level.h
 
 ```cpp
-#include <log_level.h>   // since sc-core 1.18.0; header-only
+#include <sc/core/log_level.h>   // since sc-core 1.18.0; header-only
 ```
 
 ```cpp
@@ -359,7 +359,7 @@ sc::teltonika::log_level(level);   // no "Invalid data length" for bad frames
 ## date.h
 
 ```cpp
-#include <date.h>   // included by sc.h
+#include <sc/core/date.h>   // included by sc.h
 ```
 
 ### `class sc::date`
@@ -409,7 +409,7 @@ std::cout << d.format("%d %b %Y");
 ## datetime.h
 
 ```cpp
-#include <datetime.h>   // included by sc.h
+#include <sc/core/datetime.h>   // included by sc.h
 ```
 
 ### `class sc::datetime`
@@ -447,7 +447,7 @@ if (meeting < in_a_day) std::cout << (in_a_day - meeting).count() << " seconds a
 ## color.h
 
 ```cpp
-#include <color.h>   // included by sc.h
+#include <sc/core/color.h>   // included by sc.h
 ```
 
 ### `class sc::color`
@@ -491,7 +491,7 @@ glass.flatten(sc::color::White);
 ## dual.h
 
 ```cpp
-#include <dual.h>   // included by sc.h
+#include <sc/core/dual.h>   // included by sc.h
 ```
 
 Dual numbers for forward-mode automatic differentiation: every result carries its derivative as the ε part.
@@ -534,7 +534,7 @@ std::string full = f(~x);                     // "29 + 28ε"
 ## matrix.h
 
 ```cpp
-#include <matrix.h>   // included by sc.h
+#include <sc/core/matrix.h>   // included by sc.h
 ```
 
 ### `template<typename T, std::size_t rows, std::size_t cols> class sc::matrix`
@@ -573,7 +573,7 @@ std::cout << rotate * point;
 ## geometry.h
 
 ```cpp
-#include <geometry.h>   // included by sc.h
+#include <sc/core/geometry.h>   // included by sc.h
 ```
 
 Includes `point.h`, `size.h`, `rect.h`, `rotated_rect.h`, `rounded_rect.h`, `polygon.h`, `circle.h`, `line.h`, `path.h` and `dbscan.h`, and defines `sc::geometry`, `sc::group` and `sc::shape`. Coordinates follow screen/image convention: y grows downwards, so `bottom()` is `top() + height()`. Angles are in degrees. See the [Geometry](Geometry) guide.
@@ -628,7 +628,7 @@ path to_path(const group &);   // its shapes' paths, one after the other
 ## transform.h
 
 ```cpp
-#include <transform.h>   // included by sc.h; since sc-core 1.11.0
+#include <sc/core/transform.h>   // included by sc.h; since sc-core 1.11.0
 ```
 
 ### `class sc::transform`
@@ -658,7 +658,7 @@ An affine transform, SVG's `matrix(a b c d e f)`: x' = a x + c y + e, y' = b x +
 ## point.h
 
 ```cpp
-#include <point.h>   // included by sc.h (via geometry.h)
+#include <sc/core/point.h>   // included by sc.h (via geometry.h)
 ```
 
 | Declaration | Description |
@@ -696,7 +696,7 @@ auto q = sc::point_i{7, 3} / 2;                  // (3,1)
 ## size.h
 
 ```cpp
-#include <size.h>   // included by sc.h (via geometry.h)
+#include <sc/core/size.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<typename T> class sc::size_ : public pair_<size_<T>, T>`
@@ -722,7 +722,7 @@ sc::size{4, 3} - 5;      // [0,0]
 ## rect.h
 
 ```cpp
-#include <rect.h>   // included by sc.h (via geometry.h)
+#include <sc/core/rect.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<typename T> class sc::rect_`
@@ -793,7 +793,7 @@ for (const auto &[bounds, members] : sc::rect::group_adjacent(words, 8, 6)) { /*
 ## rotated_rect.h
 
 ```cpp
-#include <rotated_rect.h>   // included by sc.h (via geometry.h)
+#include <sc/core/rotated_rect.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<Numeric T> class sc::rotated_rect_`
@@ -823,7 +823,7 @@ const sc::polygon corners = tilted;
 ## rounded_rect.h
 
 ```cpp
-#include <rounded_rect.h>   // included by sc.h (via geometry.h); since sc-core 1.8.0
+#include <sc/core/rounded_rect.h>   // included by sc.h (via geometry.h); since sc-core 1.8.0
 ```
 
 ### `template<Numeric T> class sc::rounded_rect_`
@@ -846,7 +846,7 @@ canvas.draw(sc::rounded_rect{sc::rect{50, 130, 200, 80}, 8}, {sc::color::Black, 
 ## path.h
 
 ```cpp
-#include <path.h>   // included by sc.h (via geometry.h); in sc-core since 1.9.0 (sc-graphics before 3.0.0)
+#include <sc/core/path.h>   // included by sc.h (via geometry.h); in sc-core since 1.9.0 (sc-graphics before 3.0.0)
 ```
 
 ### `class sc::path`
@@ -868,7 +868,7 @@ A shape of straight lines and cubic Bezier curves: one or more subpaths, each st
 ## polygon.h
 
 ```cpp
-#include <polygon.h>   // included by sc.h (via geometry.h)
+#include <sc/core/polygon.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<Numeric T> class sc::polygon_`
@@ -905,7 +905,7 @@ auto box = static_cast<sc::rect_i>(bigger);
 ## circle.h
 
 ```cpp
-#include <circle.h>   // included by sc.h (via geometry.h)
+#include <sc/core/circle.h>   // included by sc.h (via geometry.h)
 ```
 
 ### `template<Numeric T> class sc::circle_`
@@ -924,7 +924,7 @@ auto box = static_cast<sc::rect_i>(bigger);
 ## dbscan.h
 
 ```cpp
-#include <dbscan.h>   // included by sc.h (via geometry.h)
+#include <sc/core/dbscan.h>   // included by sc.h (via geometry.h)
 ```
 
 DBSCAN clustering. Each input value gets a label: clusters count from 0, and `-1` is noise. `minimum_neighbors` includes the point itself.
@@ -949,7 +949,7 @@ sc::dbscan_by(std::vector<sc::point>{{0, 0}, {1, 1}, {10, 10}, {11, 10}}, 2, 2, 
 ## ip_address.h
 
 ```cpp
-#include <ip_address.h>   // included by sc.h
+#include <sc/core/ip_address.h>   // included by sc.h
 ```
 
 ### `class ip_address` (global namespace)
@@ -977,7 +977,7 @@ std::cout << local << '\n';
 ## ip_endpoint.h
 
 ```cpp
-#include <ip_endpoint.h>   // included by sc.h
+#include <sc/core/ip_endpoint.h>   // included by sc.h
 ```
 
 ### `struct sc::ip_endpoint`
@@ -1021,7 +1021,7 @@ is `tcp` or `udp`.
 ## ip_endpoints.h
 
 ```cpp
-#include <ip_endpoints.h>   // included by sc.h
+#include <sc/core/ip_endpoints.h>   // included by sc.h
 ```
 
 ### `class sc::ip_endpoints`
@@ -1055,7 +1055,7 @@ const auto bootstrap = servers.to_string(",");
 ## rest.h
 
 ```cpp
-#include <rest.h>   // included by sc.h
+#include <sc/http/rest.h>   // included by sc.h
 ```
 
 ### `class sc::rest`
@@ -1088,7 +1088,7 @@ const auto body = api.timeout(5).post(R"({"name": "widget"})");
 ## ollama.h
 
 ```cpp
-#include <ollama.h>   // included by sc.h
+#include <sc/http/ollama.h>   // included by sc.h
 ```
 
 ### `class sc::ollama`
@@ -1141,7 +1141,7 @@ std::cout << ai.generate("Say hello in French.") << '\n';
 ## config.h
 
 ```cpp
-#include <config.h>   // NOT included by sc.h; needs nlohmann/json
+#include <sc/core/config.h>   // NOT included by sc.h; needs nlohmann/json
 ```
 
 ### `class sc::config : public nlohmann::ordered_json`
@@ -1163,7 +1163,7 @@ A configuration file read into an `nlohmann::ordered_json` (keys in file order),
 **Throws (constructor):** `std::runtime_error` for errors in the files or their values (unreadable file, syntax error, a key set twice in one `.conf` file, a value failing the schema, an unknown key under `additionalProperties: false`, a missing required key); messages name the file and line or the dotted key. `std::invalid_argument` for a problem in the schema itself (invalid JSON text, or an unsupported keyword such as `$ref`, `allOf`, `oneOf`, `if`).
 
 ```cpp
-#include <config.h>
+#include <sc/core/config.h>
 
 const sc::config conf{"/etc/myapp/myapp.conf", {
     {"type", "object"},
@@ -1181,7 +1181,7 @@ const auto secret = conf.as<std::string>("jwt.secret", "");
 ## params.h
 
 ```cpp
-#include <params.h>   // NOT included by sc.h; needs nlohmann/json
+#include <sc/core/params.h>   // NOT included by sc.h; needs nlohmann/json
 ```
 
 ### `class sc::params : public nlohmann::ordered_json`
@@ -1209,7 +1209,7 @@ A mistake in the arguments, worded for the person running the program.
 **Throws:** `std::invalid_argument` (`"parameter structure: ..."`) for a mistake in the structure, from either constructor.
 
 ```cpp
-#include <params.h>
+#include <sc/core/params.h>
 
 int main(int argc, char *argv[]) {
     const sc::params args{argc, argv, {

@@ -26,7 +26,7 @@ target_link_libraries(myapp PRIVATE sc::sc-office)        # or sc::sc-office-sha
 ## Word documents: pictures and text
 
 ```cpp
-#include <office.h>
+#include <sc/office/office.h>
 
 for (const auto &picture: sc::office::word::images("statement.docx")) {
     if (!picture.raster()) continue;     // EMF, WMF, SVG: drawings, not images
@@ -72,7 +72,7 @@ In PHP: `SC\Word::text($path)` and `SC\Word::textFrom($bytes)` (sc-phplib 1.21.0
 ## Excel workbooks
 
 ```cpp
-#include <excel.h>                                    // or office.h, which includes it
+#include <sc/office/excel.h>                                    // or office.h, which includes it
 
 const auto book = sc::office::excel::read("prices.xlsx");
 for (const auto &sheet: book)                         // in the workbook's order
@@ -190,7 +190,7 @@ cells in order. The values are Excel's: empty, a number, text or true/false. A C
 widths or formulas.
 
 ```cpp
-#include <sc_csv.h>
+#include <sc/office/sc_csv.h>
 
 const auto prices = sc::office::csv::read("prices.csv");   // , or ; found by itself
 for (const auto &row: prices)

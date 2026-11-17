@@ -41,7 +41,7 @@ Include `<image.h>` for everything, or `<opencv.h>` (`sc::image`) and `<svg2png.
 ## Loading, saving and displaying
 
 ```cpp
-#include <image.h>
+#include <sc/image/image.h>
 
 sc::image photo{"input.jpg"};           // throws std::runtime_error if it can't be opened
 sc::size_i size = photo.size();         // width x height
@@ -185,7 +185,7 @@ const auto map = sc::image::from_blob(probabilities, width, height, 1);
 an `sc::image`, so everything on this page works on it, and so does [sc-ai](AI):
 
 ```cpp
-#include <video.h>
+#include <sc/image/video.h>
 
 sc::video clip{"dashcam.mp4"};          // MP4, MOV, MKV, AVI, ... (OpenCV's videoio, FFmpeg)
 clip.size();                            // [704,576]
@@ -207,7 +207,7 @@ opening the first video.
 ## Rendering SVG
 
 ```cpp
-#include <svg2png.h>
+#include <sc/image/svg2png.h>
 #include <fstream>
 
 const std::string png = sc::svg2png::FromString(

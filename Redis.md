@@ -36,7 +36,7 @@ The header is `redis.h`.
 ## Connecting
 
 ```cpp
-#include <redis.h>
+#include <sc/redis/redis.h>
 
 sc::redis cache{"localhost"};
 ```

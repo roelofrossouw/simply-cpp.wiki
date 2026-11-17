@@ -6,9 +6,9 @@ from a package, and is found by CMake with one `find_package` line. The aim is t
 service reads like a short description of what it does, not a page of library plumbing.
 
 ```cpp
-#include <config.h>
-#include <params.h>
-#include <pgsql.h>
+#include <sc/core/config.h>
+#include <sc/core/params.h>
+#include <sc/db/pgsql.h>
 
 int main(int argc, char *argv[]) {
     const sc::params args{argc, argv, {

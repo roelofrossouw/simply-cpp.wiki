@@ -51,12 +51,12 @@ target_link_libraries(myapp PRIVATE sc::sc-rest-server)          # static
 ```
 
 The target requires C++20 and brings sc-core, oatpp, nlohmann_json and OpenSSL (libcrypto)
-along with it. The header is `#include <rest_server.h>`.
+along with it. The header is `#include <sc/rest-server/rest_server.h>`.
 
 ## A first server
 
 ```cpp
-#include <rest_server.h>
+#include <sc/rest-server/rest_server.h>
 
 sc::rest_response health(const sc::rest_request &) {
     return {200, "ready"};
@@ -191,7 +191,7 @@ sc::rest_response blob(const sc::rest_request &) {
     return {200, std::string("a\0b\xff", 4), sc::content_type::binary};
 }
 
-// sc::file_get_contents() is in sc-core (#include <sc.h>)
+// sc::file_get_contents() is in sc-core (#include <sc/core/sc.h>)
 sc::rest_response logo(const sc::rest_request &) {
     static const auto svg = sc::file_get_contents("logo.svg"); // read once
     return {200, svg, "image/svg+xml"};
@@ -212,7 +212,7 @@ code through the target:
 
 ```cpp
 #include <nlohmann/json.hpp>
-#include <rest_server.h>
+#include <sc/rest-server/rest_server.h>
 
 sc::rest_response add_item(const sc::rest_request &request) {
     const auto &item = request.json; // null when the body isn't valid JSON
@@ -349,7 +349,7 @@ token.
 shutdown; tests and tools often run a client in the same process.
 
 ```cpp
-#include <rest_server.h>
+#include <sc/rest-server/rest_server.h>
 
 #include <functional>
 #include <iostream>

@@ -1,7 +1,7 @@
 # Reference: sc-cassandra
 
 ```cpp
-#include <cassandra.h>
+#include <sc/cassandra/cassandra.h>
 ```
 
 CMake: `find_package(sc-cassandra CONFIG REQUIRED)`, target `sc::sc-cassandra` (static) or

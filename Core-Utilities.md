@@ -9,7 +9,7 @@ Every example here is adapted from the demos installed with sc-core (`sc-core-te
 `sc.h` includes everything general in sc-core at once, plus `<iostream>`, `<fstream>`, `<sstream>`, `<string>` and `<filesystem>`:
 
 ```cpp
-#include <sc.h>
+#include <sc/core/sc.h>
 ```
 
 It pulls in `core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h`, `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h` and `percent.h`. You can include any of these on its own instead. `config.h` and `params.h` are **not** in `sc.h`; include them separately.
@@ -28,7 +28,7 @@ PHP-style helpers that save a few lines of standard-library code.
 | `std::string lowercase(std::string_view text)` | The text with ASCII letters lowercased; other bytes (UTF-8 included) are kept. Since sc-core 1.20.0. |
 
 ```cpp
-#include <core.h>
+#include <sc/core/core.h>
 
 sc::explode("a;b;;c");                      // -> ["a", "b", "", "c"]
 sc::explode("one, two, three", ", ");       // -> ["one", "two", "three"]
@@ -50,7 +50,7 @@ const auto topics = sc::explode(sc::getenv("TOPICS", "a;b"));
 `sc::utf8` is a static-only class for measuring, slicing, validating and repairing UTF-8 by code point rather than byte.
 
 ```cpp
-#include <utf8.h>
+#include <sc/core/utf8.h>
 
 const std::string greeting = "Hëllo wörld 👋";
 greeting.size();                              // -> 18 (bytes)
@@ -88,7 +88,7 @@ sc::utf8::analyze("plain text\n").likely_text();  // -> true
 ## base64.h
 
 ```cpp
-#include <base64.h>
+#include <sc/core/base64.h>
 
 sc::base64::encode("Hello World!");       // -> "SGVsbG8gV29ybGQh"
 sc::base64::decode("SGVsbG8gV29ybGQh");   // -> "Hello World!"
@@ -99,7 +99,7 @@ sc::base64::decode("SGVsbG8gV29ybGQh");   // -> "Hello World!"
 `sc::date` is a calendar day (no time, no time zone).
 
 ```cpp
-#include <date.h>
+#include <sc/core/date.h>
 
 sc::date{"2024-02-28"}.add(1);          // -> 2024-02-29 (a leap year)
 sc::date{"2026-01-31"}.add(1, "M");     // -> 2026-02-28 (stays on the month's last day)
@@ -126,7 +126,7 @@ sc::date::year();            // the first of this year
 `sc::datetime` is a point in time to the second, a plain copyable, comparable value around a `std::chrono::system_clock::time_point`. Text is read and written in **local time** unless it says otherwise: a trailing `Z` when parsing, `utc = true` when formatting.
 
 ```cpp
-#include <datetime.h>
+#include <sc/core/datetime.h>
 #include <chrono>
 
 const sc::datetime meeting{"2026-10-09 14:30:00"};
@@ -151,7 +151,7 @@ sc::datetime::from_unix(1'800'000'000).format("%Y-%m-%d %H:%M:%S UTC", true);
 `sc::timer` starts running when it is created.
 
 ```cpp
-#include <timer.h>
+#include <sc/core/timer.h>
 
 sc::timer stopwatch;
 do_some_work();
@@ -173,7 +173,7 @@ sc::timer::from_micros(2'500).millis();           // -> 2
 `sc::percent(double value = 0, int decimals = 2)` takes a fraction (0 to 1) or, above 1, a number of percent, and caps it at 100%.
 
 ```cpp
-#include <percent.h>
+#include <sc/core/percent.h>
 
 std::string(sc::percent{0.256});               // -> "25.60%"
 std::string(sc::percent{12.345, 1});           // -> "12.3%"
@@ -188,7 +188,7 @@ It converts to `double` (the rounded number of percent) and to `std::string`, ad
 `sc::color` holds a colour as RGB (and CMYK) channels from 0 to 1, with alpha.
 
 ```cpp
-#include <color.h>
+#include <sc/core/color.h>
 
 sc::color{"orange"};                          // -> rgb(255, 165, 0)
 sc::color{"#36c"}.to_hex();                   // -> "#3366cc"
@@ -214,7 +214,7 @@ glass;                                        // -> rgb(255, 128, 128)
 `sc::matrix<T, rows, cols>` is a small fixed-size matrix, filled row by row.
 
 ```cpp
-#include <matrix.h>
+#include <sc/core/matrix.h>
 
 sc::matrix<long, 2, 2> fibonacci{1, 1, 1, 0};
 std::cout << (fibonacci ^ 10u);     // [89 55]
@@ -235,7 +235,7 @@ It is constructed from a braced list or a pointer to `rows * cols` values. `m[i]
 `sc::dual<T>` is a dual number: arithmetic on it works out a derivative along with the value (forward-mode automatic differentiation). `~` marks the variable, and every result then carries its derivative as the `ε` part.
 
 ```cpp
-#include <dual.h>
+#include <sc/core/dual.h>
 
 auto x = ~sc::dual<double>{3};
 std::string(x * x * x + x * 2);              // -> "33 + 29ε"   f(3) = 33, f'(3) = 3·3² + 2 = 29
@@ -254,7 +254,7 @@ y.eps;    // 6, the derivative
 `sc::console` prints plain, readable output: a title, headings, and each step of a program shown as written with its result below it. All the suite's demos use it. Headings are bold on a terminal (not when `NO_COLOR` is set, and never when the output isn't a terminal).
 
 ```cpp
-#include <console.h>
+#include <sc/core/console.h>
 
 sc::console::title("simply-cpp core: text");
 sc::console::heading("Base64: sc::base64");

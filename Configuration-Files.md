@@ -3,7 +3,7 @@
 `sc::config` reads a configuration file into an `nlohmann::ordered_json`, keeping the order it was written in, and checks it against an optional *structure* (a subset of JSON Schema). Files can be the Linux `.conf` style or JSON. Includes and `<file>.d/` drop-in directories are supported, defaults come from the structure, and every error names the file and line or the dotted key that is wrong. It lives in `config.h` and is deliberately **not** part of the aggregate `sc.h`, so it has to be included on its own. It is part of sc-core (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake target `sc::sc-core`; see [Getting started](Getting-Started)).
 
 ```cpp
-#include <config.h>
+#include <sc/core/config.h>
 
 const sc::config conf{"/etc/myapp/myapp.conf"};
 const int port = conf.as<int>("server.port");
@@ -120,7 +120,7 @@ JSON and `.conf` files mix freely: a `.conf` file can `include` a JSON file and 
 | `const nlohmann::json &structure()` | The structure the files were checked against; null when there was none. |
 
 ```cpp
-#include <config.h>
+#include <sc/core/config.h>
 
 const sc::config conf{"/etc/myapp/myapp.conf"};
 
@@ -244,7 +244,7 @@ threads = 8
 `main.cpp`:
 
 ```cpp
-#include <config.h>
+#include <sc/core/config.h>
 #include "myapp_structure.h"
 
 #include <iostream>

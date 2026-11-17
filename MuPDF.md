@@ -45,7 +45,7 @@ target_link_libraries(myapp PRIVATE sc::sc-mupdf-shared)   # or sc::sc-mupdf (st
 ## Reading a document
 
 ```cpp
-#include <mupdf.h>
+#include <sc/mupdf/mupdf.h>
 
 const sc::mupdf::document doc{"letter.pdf"};             // a password as the second argument if needed
 const auto doc2 = sc::mupdf::document::from_memory(bytes);   // from a std::string, "application/pdf" by default
@@ -100,7 +100,7 @@ const std::string png = page.png(2);   // 2 pixels per point: 144 dpi; 1 is 72 d
 in the [PDF guide](PDF) applies, with this class:
 
 ```cpp
-#include <mupdf_writer.h>
+#include <sc/mupdf/mupdf_writer.h>
 
 sc::mupdf::writer pdf{"hello.pdf"};                      // A4; or sc::page_size::A3, sc::orientation::landscape
 pdf.draw(sc::text{"Hello, PDF", {72, 72}, sc::font::bold("sans-serif", 24)});

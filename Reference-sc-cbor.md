@@ -10,7 +10,7 @@ JSON. It's our own code, with nothing but sc-core under it.
 
 
 ```cpp
-#include <sc_cbor.h>
+#include <sc/cbor/sc_cbor.h>
 
 const auto item = sc::cbor::decode(bytes);            // the whole input, one data item
 item.find(3)->integer();                               // a map's value for the key 3

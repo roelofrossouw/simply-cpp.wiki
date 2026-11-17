@@ -12,7 +12,7 @@ The caller keeps the challenge and the credentials; this does the COSE keys and 
 
 
 ```cpp
-#include <sc_passkey.h>
+#include <sc/passkey/sc_passkey.h>
 
 const sc::passkey::verifier rp{"example.com", "Example", {"https://*.example.com"}};
 

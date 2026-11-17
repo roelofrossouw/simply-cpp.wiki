@@ -46,7 +46,7 @@ target_link_libraries(myapp PRIVATE sc::sc-archive)        # or sc::sc-archive-s
 ## Reading an archive
 
 ```cpp
-#include <sc_archive.h>
+#include <sc/archive/sc_archive.h>
 
 const auto docx = sc::archive::open("letter.docx");        // ZIP, tar, .tar.gz, .tar.xz ...
 for (const auto &entry: docx.entries()) {
@@ -92,7 +92,7 @@ failure to `std::cerr`.
 ## Writing a tar archive, compressed
 
 ```cpp
-#include <codec_gzip.h>
+#include <sc/archive/codec_gzip.h>
 
 auto out = sc::archive::create("backup.tar.gz", sc::archive::kind::tar,
                                std::make_shared<sc::compression::gzip>());
@@ -108,8 +108,8 @@ tar stores its entries; the codec compresses the whole archive. Any codec works:
 ## Compressing one stream
 
 ```cpp
-#include <codec_gzip.h>
-#include <codec_xz.h>
+#include <sc/archive/codec_gzip.h>
+#include <sc/archive/codec_xz.h>
 
 const std::string packed = sc::compression::gzip{}.compress(text);  // a .gz
 const std::string small = sc::compression::xz{9}.compress(text);    // the level in the constructor

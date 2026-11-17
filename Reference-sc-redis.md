@@ -3,7 +3,7 @@
 API reference for sc-redis, the Redis and Redis Cluster client. For a guided introduction see
 [Redis](Redis).
 
-- Header: `#include <redis.h>`
+- Header: `#include <sc/redis/redis.h>`
 - CMake: `find_package(sc-redis CONFIG REQUIRED)`, then link `sc::sc-redis` (static) or `sc::sc-redis-shared`
 - Package: `simply-cpp-redis-dev` (apt)
 - Namespace: `sc`

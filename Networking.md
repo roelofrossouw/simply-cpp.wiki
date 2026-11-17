@@ -9,7 +9,7 @@ The `->` results below are real output from the `sc-core-network` demo or from c
 `ip_address` holds an IPv4 address as the `s_addr` value of an `in_addr` (network byte order). Note that it is in the **global namespace**, not `sc::`.
 
 ```cpp
-#include <ip_address.h>
+#include <sc/core/ip_address.h>
 
 ip_address{"192.168.1.10"};                                   // -> 192.168.1.10
 ip_address{"192.168.1.10"} == ip_address{"192.168.1.10"};     // -> true
@@ -23,7 +23,7 @@ Construct it from a string (`std::string` or `const char *`), or from a raw `s_a
 `sc::ip_endpoint` is a plain struct, `{std::string host; int port = 0;}`, where port 0 means "no port".
 
 ```cpp
-#include <ip_endpoint.h>
+#include <sc/core/ip_endpoint.h>
 
 sc::ip_endpoint::parse("db.example.com:5432");        // -> db.example.com:5432
 sc::ip_endpoint::parse("db.example.com", 5432);       // -> db.example.com:5432 (a default port)
@@ -58,7 +58,7 @@ return back into endpoints, so code that opens sockets needn't include `arpa/ine
 call `getaddrinfo` or `inet_ntop`, or look inside a `sockaddr`:
 
 ```cpp
-#include <ip_endpoint.h>
+#include <sc/core/ip_endpoint.h>
 #include <sys/socket.h>
 
 // Listening: resolve() for ip_use::listen ("0.0.0.0", "::" or an empty host is every interface).
@@ -89,7 +89,7 @@ sc::ip_endpoint{"192.0.2.7", 0}.ipv4();   // the IPv4 address in network byte or
 `sc::ip_endpoints` is a list of endpoints written as `host[:port]` entries separated by `;`, such as `redis1:6379;redis2:6380`. It behaves like a `std::vector<sc::ip_endpoint>` and converts implicitly to and from both that vector and the string form, so any of them can be passed wherever the suite's modules take an `ip_endpoints`.
 
 ```cpp
-#include <ip_endpoints.h>
+#include <sc/core/ip_endpoints.h>
 
 const sc::ip_endpoints brokers{"kafka1;kafka2:9093; kafka3", 9092};   // 9092 where no port is given
 brokers;                     // -> kafka1:9092;kafka2:9093;kafka3:9092
@@ -114,7 +114,7 @@ Because it converts from both a string and a vector, don't overload your own fun
 A typical use is a server list from the environment:
 
 ```cpp
-#include <sc.h>
+#include <sc/core/sc.h>
 
 const sc::ip_endpoints servers{sc::getenv("MYAPP_REDIS", "localhost"), 6379};
 ```
@@ -124,7 +124,7 @@ const sc::ip_endpoints servers{sc::getenv("MYAPP_REDIS", "localhost"), 6379};
 `sc::rest` makes one HTTP request to a URL with libcurl. It is deliberately simple: it returns the response body as a string, and **reports failures instead of throwing**.
 
 ```cpp
-#include <rest.h>
+#include <sc/http/rest.h>
 #include <nlohmann/json.hpp>
 
 sc::rest api{"https://api.example.com/v1/items"};
@@ -170,7 +170,7 @@ Request failed: Couldn't connect to server
 `sc::ollama` talks to an [Ollama](https://ollama.com) server's HTTP API (`/api/tags` and `/api/generate`), by default at `http://127.0.0.1:11434`. It builds on `sc::rest`, so it needs no extra libraries. For heavier AI work see the sc-ai module.
 
 ```cpp
-#include <ollama.h>
+#include <sc/http/ollama.h>
 #include <iostream>
 
 sc::ollama ai{"llama3.2"};                  // model, host = "http://127.0.0.1", port = 11434

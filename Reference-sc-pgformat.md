@@ -1,7 +1,7 @@
 # Reference: sc-pgformat
 
 ```cpp
-#include <sc_pgformat.h>
+#include <sc/pgformat/sc_pgformat.h>
 ```
 
 CMake: `find_package(sc-pgformat CONFIG REQUIRED)`, target `sc::sc-pgformat` (static) or

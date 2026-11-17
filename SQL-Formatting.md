@@ -7,7 +7,7 @@ regression scripts) come out exactly as `pg_format` prints them, about three tim
 Reference: [sc-pgformat](Reference-sc-pgformat).
 
 ```cpp
-#include <sc_pgformat.h>
+#include <sc/pgformat/sc_pgformat.h>
 
 std::cout << sc::pgformat::format("select a.id, count(*) from accounts a join orders o on o.account_id = a.id group by a.id;");
 ```

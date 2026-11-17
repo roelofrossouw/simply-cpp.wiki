@@ -27,7 +27,7 @@ The picture is 8-bit grey in memory, not owned (an OpenCV `CV_8UC1` matrix's dat
 say):
 
 ```cpp
-#include <sc_barcode.h>
+#include <sc/barcode/sc_barcode.h>
 
 const sc::barcode::grey_view picture{grey.data, {grey.cols, grey.rows}, static_cast<std::ptrdiff_t>(grey.step)};
 for (const auto &code: sc::barcode::pdf417{}.read(picture)) {

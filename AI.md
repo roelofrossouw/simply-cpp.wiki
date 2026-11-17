@@ -44,7 +44,7 @@ Requirements: CMake 3.22+, a C++20 compiler.
 `sc::yolo` runs a YOLO26-style model (one output of `[1, N, 6]` detections) such as `yolo26n.onnx` from the models package, which detects the 80 COCO object types.
 
 ```cpp
-#include <yolo.h>
+#include <sc/ai/yolo.h>
 #include <iostream>
 
 int main() {
@@ -82,8 +82,8 @@ object's surest detection in the whole video, most certain first. With
 was at most, and that frame's number, time (ms) and detections.
 
 ```cpp
-#include <video.h>
-#include <yolo.h>
+#include <sc/image/video.h>
+#include <sc/ai/yolo.h>
 
 sc::yolo yolo{"yolo26m"};
 sc::video clip{"dashcam.mp4"};
@@ -101,7 +101,7 @@ std::cout << yolo.detect(again, std::chrono::seconds(1), sc::yolo::detail::full)
 `sc::facedetector` finds faces, aligns each to 112 x 112 pixels from its five landmarks, and extracts a 512-value embedding. It uses `det_10g.onnx` and `w600k_r50.onnx` from the models package.
 
 ```cpp
-#include <facedetector.h>
+#include <sc/ai/facedetector.h>
 
 sc::facedetector detector;
 detector.set_max_faces(2);        // the default: at most 2 faces, the most confident first
@@ -136,7 +136,7 @@ const auto restored = sc::face::from_json(json);
 `sc::ocr` finds the lines of text in an image, reads each one, and reports its text, confidence, and box in the image. It uses PaddleOCR models from the models package: `paddle_det_monkt_5` for detection and `paddle_rec_monkt_latin` (with its `paddle_rec_monkt_latin.txt` dictionary) for recognition, plus two orientation classifiers when installed.
 
 ```cpp
-#include <ocr.h>
+#include <sc/ai/ocr.h>
 #include <iostream>
 
 sc::ocr reader;
@@ -186,7 +186,7 @@ Unlike `sc::ocr`, these don't turn the page upright first.
 `sc::identity` reads a South African identity document (smart ID card, green ID book or passport) from a photo. It turns the photo upright, reads it with the same OCR engine and models, and parses the lines for the identity number and other fields. Identity recognition is English-only.
 
 ```cpp
-#include <identity.h>
+#include <sc/ai/identity.h>
 
 const sc::identity document{"card.jpg"};
 if (document.has_id_number()) {
@@ -244,7 +244,7 @@ Two-digit years are resolved against the current year: a year after it is taken 
 `sc::onnx` loads any ONNX model and runs it on an `sc::image`. Size the image to what the model expects first; the blob is made at the image's current size.
 
 ```cpp
-#include <onnx.h>
+#include <sc/ai/onnx.h>
 
 sc::onnx model{"my-model.onnx"};
 model.show_shapes();                              // prints input and output names and shapes

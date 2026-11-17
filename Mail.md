@@ -34,7 +34,7 @@ target_link_libraries(myapp PRIVATE sc::sc-mime)        # static library
 ## Reading a message
 
 ```cpp
-#include <sc_mime.h>
+#include <sc/mime/sc_mime.h>
 
 const auto mail = sc::mime::message::load("invoice.eml");   // or message::parse(text)
 
@@ -134,7 +134,7 @@ running sendmail. [libcurl](https://curl.se/libcurl/) speaks the protocol, START
 apt: `simply-cpp-smtp-dev`, CMake: `find_package(sc-smtp CONFIG REQUIRED)`, `sc::sc-smtp`.
 
 ```cpp
-#include <sc_smtp.h>
+#include <sc/smtp/sc_smtp.h>
 
 const sc::smtp::client smtp{{.host = "smtp.example.com"}};     // STARTTLS when offered; .tls, .user/.password
 try {

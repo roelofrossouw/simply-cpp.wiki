@@ -37,7 +37,7 @@ it.
 ## Connecting
 
 ```cpp
-#include <kafka.h>
+#include <sc/kafka/kafka.h>
 
 sc::kafka consumer{"localhost:9092"};
 ```
@@ -64,7 +64,7 @@ and closed when it returns.
 ### Consuming messages
 
 ```cpp
-#include <kafka.h>
+#include <sc/kafka/kafka.h>
 #include <iostream>
 
 int main() {
@@ -183,7 +183,7 @@ back when the last one finishes. `sc::kafka::stop()` asks them all to stop, whic
 one of them fails. Consumers in the same `GroupId()` may subscribe to different topics.
 
 ```cpp
-#include <kafka.h>
+#include <sc/kafka/kafka.h>
 
 #include <thread>
 #include <vector>
