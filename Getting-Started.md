@@ -58,7 +58,6 @@ sudo apt -y install simply-cpp-litehtml-dev   # sc-litehtml: HTML and CSS on any
 sudo apt -y install simply-cpp-html2pdf-dev   # sc-html2pdf: HTML as pages of a PDF
 sudo apt -y install simply-cpp-webframe      # sc-webframe: the PHP web framework (noble and later)
 sudo apt -y install simply-cpp-bootstrap-email  # sc-bootstrap-email: Bootstrap HTML as email HTML, and the bootstrap-email program
-sudo apt -y install simply-cpp-fsc-dev       # sc-fsc: insurers' capital and reserving calculations
 sudo apt -y install simply-cpp-doc-classifier-dev  # sc-doc-classifier: ID cards, licences and passports found in photos, cut out straight
 ```
 

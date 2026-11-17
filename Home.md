@@ -66,7 +66,6 @@ int main(int argc, char *argv[]) {
 | **sc-phplib** | The `sc` PHP extension: `SC\Html2Pdf`, `SC\Pdf`, `SC\Excel`, `SC\Passkey`, `SC\svg_to_png()`, base64, on the modules' shared libraries | [PHP](PHP) | |
 | **sc-webframe** | A PHP web framework (plain PHP, noble and later): HTML and Bootstrap 5 classes, a menu with access levels, sign-in with Google, Microsoft, Apple, GitHub or Facebook, PostgreSQL | [Web framework](Web-Framework) | [sc-webframe](Reference-sc-webframe) |
 | **sc-bootstrap-email** | Bootstrap 5 HTML made into email HTML (tables, inlined CSS): bootstrap-email ported to C++, the `bootstrap-email` program, `SC\BootstrapEmail` in PHP | [PHP](PHP) | [sc-bootstrap-email](Reference-sc-bootstrap-email) |
-| **sc-fsc** | Insurers' capital and reserving: cash flows valued at a risk premium, the premium solved from a market value (Newton-Raphson, exact derivatives); `sc_fsc_*` in sc-pglib | [PostgreSQL](PostgreSQL) | [sc-fsc](Reference-sc-fsc) |
 
 Every module depends on sc-core. Each has its own repository; this wiki covers them all.
 
