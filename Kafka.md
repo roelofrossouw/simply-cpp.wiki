@@ -1,7 +1,7 @@
 # Kafka (sc-kafka)
 
 sc-kafka is a small Apache Kafka **consumer** for C++20, built on librdkafka through
-[modern-cpp-kafka](https://github.com/morganstanley/modern-cpp-kafka). You create an `sc::kafka`
+[modern-cpp-kafka](https://github.com/morganstanley/modern-cpp-kafka). You create an `sc::kafka::consumer`
 with the brokers, set a client id, group id and topics, and call `consume()` with a function that
 receives each message. `consume()` runs the poll loop, commits offsets after every batch, and
 returns after a set number of records or when the process gets `SIGINT` or `SIGTERM`. It does not
@@ -39,7 +39,7 @@ it.
 ```cpp
 #include <sc/kafka/kafka.h>
 
-sc::kafka consumer{"localhost:9092"};
+sc::kafka::consumer consumer{"localhost:9092"};
 ```
 
 The constructor takes an `sc::ip_endpoints` (see [Networking](Networking)): one broker, or several
@@ -47,16 +47,16 @@ separated by `;`, a `std::vector<sc::ip_endpoint>` or a braced list. A broker wi
 9092.
 
 ```cpp
-sc::kafka one{"kafka.example.com"};                                     // kafka.example.com:9092
-sc::kafka several{"kafka1.example.com;kafka2.example.com:9093"};
-sc::kafka listed{{{"kafka1.example.com", 9094}, {"kafka2.example.com", 0}}};
+sc::kafka::consumer one{"kafka.example.com"};                                     // kafka.example.com:9092
+sc::kafka::consumer several{"kafka1.example.com;kafka2.example.com:9093"};
+sc::kafka::consumer listed{{{"kafka1.example.com", 9094}, {"kafka2.example.com", 0}}};
 ```
 
 Separate brokers with `;`, not with librdkafka's `,`: a `,` in a host name throws
 `std::invalid_argument`, as does an empty list. The brokers are passed on to librdkafka as its
 `bootstrap.servers` list.
 
-Constructing an `sc::kafka` doesn't contact Kafka. The connection is made when `consume()` starts,
+Constructing an `sc::kafka::consumer` doesn't contact Kafka. The connection is made when `consume()` starts,
 and closed when it returns.
 
 ## Common tasks
@@ -68,20 +68,20 @@ and closed when it returns.
 #include <iostream>
 
 int main() {
-    sc::kafka consumer{"kafka1.example.com;kafka2.example.com"};
+    sc::kafka::consumer consumer{"kafka1.example.com;kafka2.example.com"};
     consumer.client_id("orders-reader");
     consumer.group_id("orders-readers");
     consumer.add_topic({"orders", "refunds"});
 
     // Runs until Ctrl+C (SIGINT) or SIGTERM.
-    consumer.consume([](const sc::kafka_message &message) {
+    consumer.consume([](const sc::kafka::message &message) {
         std::cout << message.topic << " key=" << message.key
                   << " (" << message.data.size() << " bytes)\n";
     });
 }
 ```
 
-Each `sc::kafka_message` has:
+Each `sc::kafka::message` has:
 
 | Member | Type | Meaning |
 |---|---|---|
@@ -177,9 +177,9 @@ current batch, commit, close the consumer and return; the previous handlers are 
 
 ## Several consumers at once
 
-Since sc-kafka 1.0.15 you can run one `sc::kafka` per thread, for example one per topic. They
+Since sc-kafka 1.0.15 you can run one `sc::kafka::consumer` per thread, for example one per topic. They
 share the signal handling: `SIGINT` or `SIGTERM` stops them all, and the previous handlers come
-back when the last one finishes. `sc::kafka::stop()` asks them all to stop, which is useful when
+back when the last one finishes. `sc::kafka::consumer::stop()` asks them all to stop, which is useful when
 one of them fails. Consumers in the same `group_id()` may subscribe to different topics.
 
 ```cpp
@@ -192,12 +192,12 @@ std::vector<std::thread> consumers;
 for (const std::string topic: {"orders", "payments"}) {
     consumers.emplace_back([topic] {
         try {
-            sc::kafka consumer{"127.0.0.1:9092"};
+            sc::kafka::consumer consumer{"127.0.0.1:9092"};
             consumer.group_id("my-service");
             consumer.add_topic(topic);
-            consumer.consume([](const sc::kafka_message &message) { /* ... */ });
+            consumer.consume([](const sc::kafka::message &message) { /* ... */ });
         } catch (const std::exception &) {
-            sc::kafka::stop(); // one failed: stop the rest too
+            sc::kafka::consumer::stop(); // one failed: stop the rest too
         }
     });
 }

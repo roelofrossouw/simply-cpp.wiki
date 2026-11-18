@@ -36,7 +36,7 @@ target_link_libraries(myapp PRIVATE sc::sc-qrencode)        # or sc::sc-qrencode
 ## A first code
 
 ```cpp
-#include <sc/qrencode/sc_qrencode.h>
+#include <sc/qrencode/qrencode.h>
 
 const sc::qrencode::code code{"https://example.com/invoice/123"};
 code.save_svg("invoice.svg", sc::dist::mm(30));

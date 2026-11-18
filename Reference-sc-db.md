@@ -3,28 +3,28 @@
 API reference for sc-db, the PostgreSQL module. For a guided introduction see
 [Database](Database).
 
-- Header: `#include <sc/db/pgsql.h>`
+- Header: `#include <sc/db/db.h>`
 - CMake: `find_package(sc-db CONFIG REQUIRED)`, then link `sc::sc-db` (static) or `sc::sc-db-shared`
 - Packages: `simply-cpp-db-dev` (apt), `simply-cpp-db` (Homebrew)
-- Namespace: `sc`
+- Namespace: `sc::db`
 
 ## Contents
 
-- [sc::postgres](#scpostgres)
+- [sc::db::client](#scdbclient)
   - [Constructor](#constructor)
   - [Destructor](#destructor)
   - [exec](#exec)
 - [Related types](#related-types)
 
-## sc::postgres
+## sc::db::client
 
 ```cpp
-namespace sc {
-    class postgres {
+namespace sc::db {
+    class client {
     public:
-        explicit postgres(const ip_endpoints &servers = {}, const std::string &db = {},
+        explicit client(const ip_endpoints &servers = {}, const std::string &db = {},
                           const std::string &user = {}, const std::string &passwd = {});
-        ~postgres();
+        ~client();
 
         std::vector<std::map<std::string, std::string> >
         exec(const std::string &query, const std::vector<std::string> &parameters = {}) const;
@@ -40,16 +40,16 @@ compile error. `exec()` on a moved-from object throws `std::logic_error`. Pass i
 hold it in a `std::unique_ptr`/`std::shared_ptr` if it needs to be shared.
 
 ```cpp
-postgres(const postgres &) = delete;
-postgres &operator=(const postgres &) = delete;
-postgres(postgres &&other) noexcept;
-postgres &operator=(postgres &&other) noexcept;
+client(const client &) = delete;
+client &operator=(const client &) = delete;
+client(client &&other) noexcept;
+client &operator=(client &&other) noexcept;
 ```
 
 ### Constructor
 
 ```cpp
-explicit postgres(const ip_endpoints &servers = {}, const std::string &db = {},
+explicit client(const ip_endpoints &servers = {}, const std::string &db = {},
                   const std::string &user = {}, const std::string &passwd = {});
 ```
 
@@ -78,16 +78,16 @@ characters are allowed.
   parsed (this happens while the argument is converted, before the constructor runs).
 
 ```cpp
-const sc::postgres from_environment;                                   // PG* variables only
-const sc::postgres local("localhost", "shop", "app_user", "example-password");
-const sc::postgres failover("db1.example.com;db2.example.com:5433", "shop", "app_user");
-const sc::postgres listed({{"db1.example.com", 5432}, {"db2.example.com", 0}}, "shop", "app_user");
+const sc::db::client from_environment;                                   // PG* variables only
+const sc::db::client local("localhost", "shop", "app_user", "example-password");
+const sc::db::client failover("db1.example.com;db2.example.com:5433", "shop", "app_user");
+const sc::db::client listed({{"db1.example.com", 5432}, {"db2.example.com", 0}}, "shop", "app_user");
 ```
 
 ### Destructor
 
 ```cpp
-~postgres();
+~client();
 ```
 
 Closes the connection.

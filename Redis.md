@@ -38,7 +38,7 @@ The header is `redis.h`.
 ```cpp
 #include <sc/redis/redis.h>
 
-sc::redis cache{"localhost"};
+sc::redis::client cache{"localhost"};
 ```
 
 The servers are an `sc::ip_endpoints` (see [Networking](Networking)): one server, or several
@@ -46,13 +46,13 @@ Cluster seed nodes, as a `;`-separated string, a `std::vector<sc::ip_endpoint>` 
 An entry without a port uses 6379.
 
 ```cpp
-sc::redis standalone{"redis.example.com"};
-sc::redis cluster{"redis1.example.com;redis2.example.com:6380"};
-sc::redis listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
+sc::redis::client standalone{"redis.example.com"};
+sc::redis::client cluster{"redis1.example.com;redis2.example.com:6380"};
+sc::redis::client listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
 ```
 
 The constructor connects and sends `PING` straight away, trying each seed in turn, and throws
-`sc::redis_unavailable` if none answers. Commands then go to the seed that answered and follow
+`sc::redis::unavailable` if none answers. Commands then go to the seed that answered and follow
 Cluster redirections from there; connections to the other nodes are opened as redirections lead
 to them and kept open. If that seed later can't be connected to, the next seeds are tried in
 turn and the first that connects takes over (since sc-redis 1.1.13). A connection that breaks in
@@ -61,12 +61,12 @@ it is retried once on the same node, and otherwise reported.
 
 ### Password, database and timeouts
 
-`sc::redis_options` applies to every node the client connects to:
+`sc::redis::options` applies to every node the client connects to:
 
 ```cpp
 using namespace std::chrono_literals;
 
-sc::redis cache{"redis1.example.com;redis2.example.com",
+sc::redis::client cache{"redis1.example.com;redis2.example.com",
                 {.password = "example-password", .connect_timeout = 500ms, .command_timeout = 500ms}};
 ```
 
@@ -80,7 +80,7 @@ sc::redis cache{"redis1.example.com;redis2.example.com",
 Set `command_timeout` for anything that must not hang when a server stops answering.
 
 The older `sc::redis_connection` form was removed in 1.2.0: pass the host as `ip_endpoints` and
-the password and database in `redis_options` instead.
+the password and database in `options` instead.
 
 ### Connection lifetime
 
@@ -155,17 +155,17 @@ const auto removed = cache.erase("greeting");    // 1 if it existed, 0 if not
 
 | Exception | When |
 |---|---|
-| `sc::redis_unavailable` | Redis can't be reached: no seed answered when connecting (including a rejected `AUTH`), or a connection broke or timed out again after the one transparent retry. |
+| `sc::redis::unavailable` | Redis can't be reached: no seed answered when connecting (including a rejected `AUTH`), or a connection broke or timed out again after the one transparent retry. |
 | `std::runtime_error` | Redis answered with an error (for example `WRONGTYPE`), an unexpected reply, or too many Cluster redirections. |
 | `std::invalid_argument` | Invalid settings: no servers, a server without a host or with a port outside 1-65535, a negative `db`, a `connect_timeout` that isn't positive, a negative `command_timeout`. |
 
-`sc::redis_unavailable` derives from `std::runtime_error`, so catch it first:
+`sc::redis::unavailable` derives from `std::runtime_error`, so catch it first:
 
 ```cpp
 try {
-    sc::redis cache{"localhost"};
+    sc::redis::client cache{"localhost"};
     cache.set("greeting", "hello");
-} catch (const sc::redis_unavailable &error) {
+} catch (const sc::redis::unavailable &error) {
     std::cerr << "Redis is down: " << error.what() << '\n';      // retry later, use a fallback...
 } catch (const std::runtime_error &error) {
     std::cerr << "Redis command failed: " << error.what() << '\n';

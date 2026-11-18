@@ -1,6 +1,6 @@
 # sc-bootstrap-email reference
 
-C++, apt `simply-cpp-bootstrap-email` (and `-dev`), header `sc_bootstrap_email.h`, CMake `find_package(sc-bootstrap-email)`
+C++, apt `simply-cpp-bootstrap-email` (and `-dev`), header `bootstrap_email.h`, CMake `find_package(sc-bootstrap-email)`
 → `sc::sc-bootstrap-email` / `sc::sc-bootstrap-email-shared`. PHP: `SC\BootstrapEmail::format()` in [sc-phplib](PHP).
 
 HTML written with Bootstrap 5's classes made into HTML email clients show as intended: the layout as tables, the CSS in

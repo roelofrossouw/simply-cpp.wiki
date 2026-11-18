@@ -8,14 +8,14 @@ service reads like a short description of what it does, not a page of library pl
 ```cpp
 #include <sc/core/config.h>
 #include <sc/core/params.h>
-#include <sc/db/pgsql.h>
+#include <sc/db/db.h>
 
 int main(int argc, char *argv[]) {
     const sc::params args{argc, argv, {
         {"options", {{"config", {{"short", "c"}, {"default", "/etc/myapp/myapp.conf"}}}}}}};
     const sc::config conf{args["config"].get<std::string>()};
 
-    sc::postgres db{conf.as<std::string>("database.host"), conf.as<std::string>("database.dbname"),
+    sc::db::client db{conf.as<std::string>("database.host"), conf.as<std::string>("database.dbname"),
                     conf.as<std::string>("database.user"), conf.as<std::string>("database.password")};
     // ...
 }

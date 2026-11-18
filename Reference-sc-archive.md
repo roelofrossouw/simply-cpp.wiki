@@ -1,7 +1,7 @@
 # Reference: sc-archive
 
 ```cpp
-#include <sc/archive/sc_archive.h>      // the front: open(), from_memory(), create()
+#include <sc/archive/archive.h>      // the front: open(), from_memory(), create()
 #include <sc/archive/codec_gzip.h>      // and codec_deflate.h, codec_bzip2.h, codec_xz.h, codec_zstd.h
 ```
 
@@ -10,8 +10,8 @@ CMake: `find_package(sc-archive CONFIG REQUIRED)`, target `sc::sc-archive` (stat
 [Archives and compression](Archive). Namespaces `sc::archive` (formats) and `sc::compression`
 (codecs).
 
-The header is `sc_archive.h`, not `archive.h`: libarchive's development package installs an
-`archive.h` of its own.
+The header is `<sc/archive/archive.h>` (`sc_archive.h` until 3.0.0); under `sc/archive/` it no
+longer clashes with libarchive's own `archive.h`.
 
 ## Contents
 
@@ -65,7 +65,7 @@ Nothing is written until `close()`. Not thread-safe; movable.
 
 ## sc::archive::format
 
-What each format implements (`archive_format.h`); `sc_archive.h` picks one.
+What each format implements (`archive_format.h`); `archive.h` picks one.
 
 | Class | Header | |
 |---|---|---|

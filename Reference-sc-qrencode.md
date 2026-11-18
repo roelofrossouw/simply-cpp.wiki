@@ -1,14 +1,14 @@
 # Reference: sc-qrencode
 
 ```cpp
-#include <sc/qrencode/sc_qrencode.h>
+#include <sc/qrencode/qrencode.h>
 ```
 
 CMake: `find_package(sc-qrencode CONFIG REQUIRED)`, target `sc::sc-qrencode` (static) or
 `sc::sc-qrencode-shared`. apt: `simply-cpp-qrencode-dev`. Guide: [QR codes](QR-Codes). Namespace
 `sc::qrencode`.
 
-The header is `sc_qrencode.h`, not `qrencode.h`, which is libqrencode's.
+The header is `<sc/qrencode/qrencode.h>` (`sc_qrencode.h` until 4.0.0); under `sc/qrencode/` it doesn't clash with libqrencode's `qrencode.h`.
 
 ## sc::qrencode::correction
 

@@ -1,7 +1,7 @@
 # Database (sc-db)
 
 sc-db is a small C++20 wrapper around libpq, PostgreSQL's client library. You construct an
-`sc::postgres` with the servers, database, user and password, and call `exec()` with SQL and
+`sc::db::client` with the servers, database, user and password, and call `exec()` with SQL and
 optional `$1`, `$2`... parameters. Every result comes back as a `std::vector` of rows, each row a
 `std::map` from column name to value as text. Anything you leave out falls back to libpq's own
 defaults, so the standard `PGHOST`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` variables and
@@ -34,15 +34,15 @@ target_link_libraries(myapp PRIVATE sc::sc-db)        # static library
 # or:  target_link_libraries(myapp PRIVATE sc::sc-db-shared)
 ```
 
-The header is `pgsql.h`. (Before version 1.2.0 it was `postgres.h`, which clashed with one of
-PostgreSQL's own headers.)
+The header is `<sc/db/db.h>` and the class `sc::db::client` (`pgsql.h` and `sc::postgres` until
+3.0.0; before 1.2.0 the header was `postgres.h`, which clashed with one of PostgreSQL's own headers).
 
 ## Connecting
 
 ```cpp
-#include <sc/db/pgsql.h>
+#include <sc/db/db.h>
 
-sc::postgres db("localhost", "shop", "app_user", "example-password");
+sc::db::client db("localhost", "shop", "app_user", "example-password");
 ```
 
 The constructor is
@@ -67,8 +67,8 @@ With several servers libpq tries them in order and uses the first one that accep
 (multi-host failover). A server without a port uses `PGPORT`, or 5432.
 
 ```cpp
-sc::postgres failover("db1.example.com;db2.example.com:5433", "shop", "app_user", "example-password");
-sc::postgres listed({{"db1.example.com", 5432}, {"db2.example.com", 5433}}, "shop", "app_user");
+sc::db::client failover("db1.example.com;db2.example.com:5433", "shop", "app_user", "example-password");
+sc::db::client listed({{"db1.example.com", 5432}, {"db2.example.com", 5433}}, "shop", "app_user");
 ```
 
 An invalid server string (for example a port that isn't a number from 1 to 65535) throws
@@ -90,7 +90,7 @@ apply:
 So this connects purely from the environment:
 
 ```cpp
-const sc::postgres db;   // PGHOST, PGDATABASE, PGUSER, PGPASSWORD / ~/.pgpass
+const sc::db::client db;   // PGHOST, PGDATABASE, PGUSER, PGPASSWORD / ~/.pgpass
 ```
 
 Explicit arguments always win over the environment. Values are quoted for libpq, so spaces, quotes
@@ -101,11 +101,11 @@ and backslashes in a password are fine.
 ### Reading rows
 
 ```cpp
-#include <sc/db/pgsql.h>
+#include <sc/db/db.h>
 #include <iostream>
 
 int main() {
-    const sc::postgres db("localhost", "shop", "app_user", "example-password");
+    const sc::db::client db("localhost", "shop", "app_user", "example-password");
 
     const auto rows = db.exec("select id, name, city from customer order by id limit 10");
     for (const auto &row : rows) {
@@ -159,7 +159,7 @@ const auto new_id = inserted.at(0).at("id");
 
 ### Transactions
 
-One `sc::postgres` is one connection, so statements on it run in order on the same session:
+One `sc::db::client` is one connection, so statements on it run in order on the same session:
 
 ```cpp
 db.exec("begin");
@@ -179,7 +179,7 @@ The connection is opened by the constructor and closed by the destructor. Create
 keep it for as long as you need the database. It can be moved but not copied (since sc-db 1.2.2);
 pass it by reference, or hold it in a smart pointer to share it. There is no automatic reconnect: if the connection is lost, `exec()` throws. A libpq
 connection should not be used from several threads at the same time, so give each thread its own
-`sc::postgres` or guard a shared one.
+`sc::db::client` or guard a shared one.
 
 ## Error handling
 
@@ -196,7 +196,7 @@ where PostgreSQL requires a `rollback` first).
 
 ```cpp
 try {
-    const sc::postgres db("localhost", "shop", "app_user", "example-password");
+    const sc::db::client db("localhost", "shop", "app_user", "example-password");
     db.exec("select * from table_that_does_not_exist");
 } catch (const std::runtime_error &error) {
     std::cerr << "database error: " << error.what() << '\n';

@@ -6,13 +6,13 @@ API reference for sc-redis, the Redis and Redis Cluster client. For a guided int
 - Header: `#include <sc/redis/redis.h>`
 - CMake: `find_package(sc-redis CONFIG REQUIRED)`, then link `sc::sc-redis` (static) or `sc::sc-redis-shared`
 - Package: `simply-cpp-redis-dev` (apt)
-- Namespace: `sc`
+- Namespace: `sc::redis`
 
 ## Contents
 
-- [sc::redis_options](#scredis_options)
-- [sc::redis_unavailable](#scredis_unavailable)
-- [sc::redis](#scredis)
+- [sc::redis::options](#scredisoptions)
+- [sc::redis::unavailable](#scredisunavailable)
+- [sc::redis::client](#scredisclient)
   - [Constructors](#constructors)
   - [Strings: set, get](#strings-set-get)
   - [Hashes: hset, hget, hmget, hgetall](#hashes-hset-hget-hmget-hgetall)
@@ -20,10 +20,10 @@ API reference for sc-redis, the Redis and Redis Cluster client. For a guided int
   - [Keys: erase](#keys-erase)
 - [Exceptions summary](#exceptions-summary)
 
-## sc::redis_options
+## sc::redis::options
 
 ```cpp
-struct redis_options {
+struct options {
     std::string password;                                // sent with AUTH when not empty
     int db = 0;                                          // SELECT; Redis Cluster only has 0
     std::chrono::milliseconds connect_timeout{2000};
@@ -31,7 +31,7 @@ struct redis_options {
 };
 ```
 
-Settings for `redis(ip_endpoints, redis_options)`, applied to every node the client connects to.
+Settings for `client(ip_endpoints, options)`, applied to every node the client connects to.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -44,13 +44,13 @@ Designated initialisers work well:
 
 ```cpp
 using namespace std::chrono_literals;
-sc::redis cache{"localhost", {.password = "example-password", .command_timeout = 1s}};
+sc::redis::client cache{"localhost", {.password = "example-password", .command_timeout = 1s}};
 ```
 
-## sc::redis_unavailable
+## sc::redis::unavailable
 
 ```cpp
-struct redis_unavailable : std::runtime_error {
+struct unavailable : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
 ```
@@ -58,25 +58,25 @@ struct redis_unavailable : std::runtime_error {
 Thrown when Redis can't be reached: no connection could be made, or a connection broke or timed out
 (after the one transparent retry). A Redis error reply (such as `WRONGTYPE`) is a plain
 `std::runtime_error` instead, so an outage can be told apart from a bad command. Catch
-`redis_unavailable` before `std::runtime_error`.
+`unavailable` before `std::runtime_error`.
 
-## sc::redis
+## sc::redis::client
 
 ```cpp
-class redis {
+class client {
 public:
-    explicit redis(ip_endpoints seeds);
-    redis(ip_endpoints seeds, redis_options options);
-    ~redis();
+    explicit client(ip_endpoints seeds);
+    client(ip_endpoints seeds, redis::options settings);
+    ~client();
 
-    redis(const redis &) = delete;
-    redis &operator=(const redis &) = delete;
+    client(const client &) = delete;
+    client &operator=(const client &) = delete;
     // ... commands below
 };
 ```
 
 A synchronous client for one Redis server or a Redis Cluster. Not copyable or movable. Not
-thread-safe: use one `sc::redis` per thread, or lock around a shared one.
+thread-safe: use one `sc::redis::client` per thread, or lock around a shared one.
 
 **How commands are routed.** Every command is sent to the first endpoint given. If the reply is a
 Cluster `MOVED` or `ASK` redirection, the command is re-sent to the node named in it (with `ASKING`
@@ -84,18 +84,18 @@ for `ASK`), up to 5 attempts in total. Connections are opened on first use and k
 
 **Reconnecting.** If a connection that was already open fails (closed, reset or timed out), it is
 dropped, a new one is made and the command is sent once more. If that fails too, or a fresh
-connection fails, `sc::redis_unavailable` is thrown. The next command will try to connect again.
+connection fails, `sc::redis::unavailable` is thrown. The next command will try to connect again.
 
 ### Constructors
 
 ```cpp
-explicit redis(ip_endpoints seeds);
-redis(ip_endpoints seeds, redis_options options);
+explicit client(ip_endpoints seeds);
+client(ip_endpoints seeds, redis::options settings);
 ```
 
 `seeds` is one server or several Cluster seed nodes: `"redis1;redis2:6380"`, a
 `std::vector<ip_endpoint>` or a braced list (see [Networking](Networking)). Entries without a port
-use 6379. The first form uses default `redis_options`.
+use 6379. The first form uses default `options`.
 
 Connects straight away: each seed is tried in order with `PING` (after `AUTH`/`SELECT` if set) until
 one replies `PONG`. Commands go to that seed; if it can't be connected to later, the other seeds
@@ -106,17 +106,17 @@ are tried in turn (since 1.1.13).
 - `std::invalid_argument` for no seeds, a seed with an empty host or a port outside 1-65535, a
   negative `db`, a non-positive `connect_timeout` or a negative `command_timeout`. Parsing a seed
   string can also throw `std::invalid_argument` (from `sc::ip_endpoints`).
-- `sc::redis_unavailable` (`"Unable to connect to any Redis endpoint: ..."`, with the last seed's
+- `sc::redis::unavailable` (`"Unable to connect to any Redis endpoint: ..."`, with the last seed's
   error) if no seed answers, including when `AUTH` or `SELECT` is rejected.
 
 ```cpp
-sc::redis standalone{"localhost"};
-sc::redis cluster{"redis1.example.com;redis2.example.com:6380"};
-sc::redis listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
+sc::redis::client standalone{"localhost"};
+sc::redis::client cluster{"redis1.example.com;redis2.example.com:6380"};
+sc::redis::client listed({{"redis1.example.com", 6379}, {"redis2.example.com", 6380}});
 ```
 
 The `redis(redis_connection)` constructor and `sc::redis_connection` were removed in 1.2.0; use
-`redis(ip_endpoints, redis_options)`.
+`client(ip_endpoints, options)`.
 
 ### Strings: set, get
 
@@ -241,5 +241,5 @@ Every command can throw:
 
 | Exception | Cause |
 |---|---|
-| `sc::redis_unavailable` | The connection couldn't be made, or broke or timed out again after the retry. |
+| `sc::redis::unavailable` | The connection couldn't be made, or broke or timed out again after the retry. |
 | `std::runtime_error` | Redis replied with an error (`"Redis command failed: ..."`, e.g. `WRONGTYPE`), the reply had an unexpected type, or the Cluster redirected the command more than 5 times. |

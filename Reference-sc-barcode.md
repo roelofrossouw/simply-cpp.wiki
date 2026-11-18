@@ -1,7 +1,7 @@
 # Reference: sc-barcode
 
 ```cpp
-#include <sc/barcode/sc_barcode.h>   // the shared types and every reader (pdf417.h)
+#include <sc/barcode/barcode.h>   // the shared types and every reader (pdf417.h)
 ```
 
 CMake: `find_package(sc-barcode CONFIG REQUIRED)`, target `sc::sc-barcode` (static) or

@@ -1,7 +1,7 @@
 # Reference: sc-mime
 
 ```cpp
-#include <sc/mime/sc_mime.h>
+#include <sc/mime/mime.h>
 ```
 
 CMake: `find_package(sc-mime CONFIG REQUIRED)`, target `sc::sc-mime` (static) or

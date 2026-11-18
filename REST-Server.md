@@ -9,7 +9,7 @@ one call adds login and refresh endpoints, and `bearer_get()`/`bearer_post()` ro
 require a valid access token and receive its verified claims. No oatpp types appear in the
 public API.
 
-For the matching HTTP *client*, see [Networking](Networking) (`sc::rest`, `sc::ip_endpoint`).
+For the matching HTTP *client*, see [Networking](Networking) (`sc::http::client`, `sc::ip_endpoint`).
 Every declaration is listed in the [sc-rest-server reference](Reference-sc-rest-server).
 
 ## Contents
@@ -533,7 +533,7 @@ while a server runs.
 
 `sc-rest-server-demo` (source: `examples/sc-rest-server-demo.cpp`, installed with the
 `simply-cpp-rest-server` package) runs a server and its client in one program. The server runs
-on a background thread; the main thread calls it with `sc::rest` and prints each request with
+on a background thread; the main thread calls it with `sc::http::client` and prints each request with
 the response it got:
 
 1. `GET /hello`, a plain text response.
@@ -570,5 +570,5 @@ means `127.0.0.1:18080`, and an invalid value is an error.
 ## See also
 
 - [sc-rest-server reference](Reference-sc-rest-server)
-- [Networking](Networking): `sc::ip_endpoint` and the `sc::rest` HTTP client
+- [Networking](Networking): `sc::ip_endpoint` and the `sc::http::client` HTTP client
 - [Configuration files](Configuration-Files): loading the listen address and JWT secret with `sc::config`

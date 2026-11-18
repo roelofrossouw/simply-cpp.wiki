@@ -156,7 +156,7 @@ Each module installs its headers in its own folder, `/usr/include/sc/<module>/` 
 
 ```cpp
 #include <sc/core/params.h>      // sc-core
-#include <sc/mime/sc_mime.h>     // sc-mime
+#include <sc/mime/mime.h>     // sc-mime
 #include <sc/pdflite/document.h> // sc-pdflite
 ```
 
@@ -179,23 +179,23 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | Module | `find_package` | Target | Header(s) |
 |---|---|---|---|
 | sc-core | `sc-core` | `sc::sc-core` | `sc.h`, plus `config.h` and `params.h` |
-| sc-db | `sc-db` | `sc::sc-db` | `pgsql.h` |
+| sc-db | `sc-db` | `sc::sc-db` | `db.h` |
 | sc-redis | `sc-redis` | `sc::sc-redis` | `redis.h` |
 | sc-cassandra | `sc-cassandra` | `sc::sc-cassandra` | `cassandra.h` |
 | sc-tcp | `sc-tcp` | `sc::sc-tcp` | `tcp.h` |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
 | sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
-| sc-archive | `sc-archive` | `sc::sc-archive` | `sc_archive.h`, `codec_gzip.h` ... |
+| sc-archive | `sc-archive` | `sc::sc-archive` | `archive.h`, `codec_gzip.h` ... |
 | sc-office | `sc-office` | `sc::sc-office` | `office.h` (includes `excel.h`) |
-| sc-mime | `sc-mime` | `sc::sc-mime` | `sc_mime.h` |
-| sc-cbor | `sc-cbor` | `sc::sc-cbor` | `sc_cbor.h` |
-| sc-firebase | `sc-firebase` | `sc::sc-firebase` | `sc_firebase.h` |
-| sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `sc_qrencode.h` |
-| sc-pgformat | `sc-pgformat` | `sc::sc-pgformat` | `sc_pgformat.h` |
-| sc-sftp | `sc-sftp` | `sc::sc-sftp` | `sc_sftp.h` |
-| sc-smtp | `sc-smtp` | `sc::sc-smtp` | `sc_smtp.h` |
-| sc-barcode | `sc-barcode` | `sc::sc-barcode` | `sc_barcode.h` |
-| sc-passkey | `sc-passkey` | `sc::sc-passkey` | `sc_passkey.h` |
+| sc-mime | `sc-mime` | `sc::sc-mime` | `mime.h` |
+| sc-cbor | `sc-cbor` | `sc::sc-cbor` | `cbor.h` |
+| sc-firebase | `sc-firebase` | `sc::sc-firebase` | `firebase.h` |
+| sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `qrencode.h` |
+| sc-pgformat | `sc-pgformat` | `sc::sc-pgformat` | `pgformat.h` |
+| sc-sftp | `sc-sftp` | `sc::sc-sftp` | `sftp.h` |
+| sc-smtp | `sc-smtp` | `sc::sc-smtp` | `smtp.h` |
+| sc-barcode | `sc-barcode` | `sc::sc-barcode` | `barcode.h` |
+| sc-passkey | `sc-passkey` | `sc::sc-passkey` | `passkey.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
 | sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |

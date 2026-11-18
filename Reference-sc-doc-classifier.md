@@ -1,6 +1,6 @@
 # sc-doc-classifier reference
 
-C++, apt `simply-cpp-doc-classifier` (and `-dev`), header `sc_doc_classifier.h`, CMake
+C++, apt `simply-cpp-doc-classifier` (and `-dev`), header `doc_classifier.h`, CMake
 `find_package(sc-doc-classifier)` → `sc::sc-doc-classifier` / `sc::sc-doc-classifier-shared`. Needs sc-ai
 (OCR) and OpenCV 4 or 5.
 

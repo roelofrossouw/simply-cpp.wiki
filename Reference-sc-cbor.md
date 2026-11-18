@@ -1,6 +1,6 @@
 # sc-cbor reference
 
-Repository: [simply-cpp-cbor](https://github.com/roelofrossouw/simply-cpp-cbor). Install: `sudo apt -y install simply-cpp-cbor-dev`; CMake: `find_package(sc-cbor)`, `sc::sc-cbor`; header `sc_cbor.h`.
+Repository: [simply-cpp-cbor](https://github.com/roelofrossouw/simply-cpp-cbor). Install: `sudo apt -y install simply-cpp-cbor-dev`; CMake: `find_package(sc-cbor)`, `sc::sc-cbor`; header `cbor.h`.
 
 `sc-cbor` reads and writes CBOR, the Concise Binary Object Representation
 ([RFC 8949](https://www.rfc-editor.org/rfc/rfc8949)): every data item as an `sc::cbor::value`,
@@ -10,7 +10,7 @@ JSON. It's our own code, with nothing but sc-core under it.
 
 
 ```cpp
-#include <sc/cbor/sc_cbor.h>
+#include <sc/cbor/cbor.h>
 
 const auto item = sc::cbor::decode(bytes);            // the whole input, one data item
 item.find(3)->integer();                               // a map's value for the key 3

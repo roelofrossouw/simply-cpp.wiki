@@ -5,12 +5,12 @@ API reference for sc-kafka, the Kafka consumer. For a guided introduction see [K
 - Header: `#include <sc/kafka/kafka.h>`
 - CMake: `find_package(sc-kafka CONFIG REQUIRED)`, then link `sc::sc-kafka-shared` or `sc::sc-kafka` (static)
 - Package: `simply-cpp-kafka-dev` (apt)
-- Namespace: `sc`
+- Namespace: `sc::kafka`
 
 ## Contents
 
-- [sc::kafka_message](#sckafka_message)
-- [sc::kafka](#sckafka)
+- [sc::kafka::message](#sckafkamessage)
+- [sc::kafka::consumer](#sckafkaconsumer)
   - [Constructor](#constructor)
   - [brokers](#brokers)
   - [consume](#consume)
@@ -25,10 +25,10 @@ API reference for sc-kafka, the Kafka consumer. For a guided introduction see [K
     - [log_level](#log_level)
   - [add_topic](#add_topic)
 
-## sc::kafka_message
+## sc::kafka::message
 
 ```cpp
-struct kafka_message {
+struct message {
     std::string topic;
     std::string key;
     std::int64_t created;
@@ -45,14 +45,14 @@ One consumed record, as passed to the `consume()` handler.
 | `created` | Record timestamp, milliseconds since the Unix epoch |
 | `data` | Record value as raw bytes |
 
-## sc::kafka
+## sc::kafka::consumer
 
 ```cpp
-class kafka {
+class consumer {
 public:
-    explicit kafka(ip_endpoints brokers);
+    explicit consumer(ip_endpoints brokers);
     [[nodiscard]] const ip_endpoints &brokers() const;
-    void consume(const std::function<void(const kafka_message &)> &handler);
+    void consume(const std::function<void(const message &)> &handler);
     // settings and add_topic below
 };
 ```
@@ -63,7 +63,7 @@ A Kafka consumer. Settings are plain getter/setter pairs with the same name; set
 ### Constructor
 
 ```cpp
-explicit kafka(ip_endpoints brokers);
+explicit consumer(ip_endpoints brokers);
 ```
 
 `brokers` is one broker or several: `"kafka1;kafka2:9093"`, a `std::vector<ip_endpoint>` or a
@@ -75,9 +75,9 @@ with `;`, not librdkafka's `,`). Converting an unparseable string to `ip_endpoin
 `std::invalid_argument`.
 
 ```cpp
-sc::kafka consumer{"localhost:9092"};
-sc::kafka several{"kafka1;kafka2:9093;[::1]"};       // kafka1:9092, kafka2:9093, [::1]:9092
-sc::kafka listed{{{"kafka1", 9094}, {"kafka2", 0}}};  // kafka1:9094, kafka2:9092
+sc::kafka::consumer consumer{"localhost:9092"};
+sc::kafka::consumer several{"kafka1;kafka2:9093;[::1]"};       // kafka1:9092, kafka2:9093, [::1]:9092
+sc::kafka::consumer listed{{{"kafka1", 9094}, {"kafka2", 0}}};  // kafka1:9094, kafka2:9092
 ```
 
 ### brokers
@@ -95,7 +95,7 @@ several.brokers().to_string(",");   // "kafka1:9092,kafka2:9093,[::1]:9092"
 ### consume
 
 ```cpp
-void consume(const std::function<void(const kafka_message &)> &handler);
+void consume(const std::function<void(const message &)> &handler);
 ```
 
 Connects, subscribes to the added topics and calls `handler` for each record until it is told to
@@ -127,7 +127,7 @@ stop. In detail:
    - commits the batch synchronously.
 5. Closes the consumer; the last consumer to finish restores the previous signal handlers.
 
-Since sc-kafka 1.0.15 several `sc::kafka` objects may consume at the same time, each on its own
+Since sc-kafka 1.0.15 several `sc::kafka::consumer` objects may consume at the same time, each on its own
 thread: they share the signal handling, so `SIGINT`, `SIGTERM` or `stop()` ends them all.
 
 ### stop
@@ -149,7 +149,7 @@ not propagated.
 ```cpp
 consumer.add_topic("orders");
 consumer.max_records(50);
-consumer.consume([](const sc::kafka_message &message) {
+consumer.consume([](const sc::kafka::message &message) {
     std::cout << message.topic << ' ' << message.key << ' ' << message.data << '\n';
 });
 ```

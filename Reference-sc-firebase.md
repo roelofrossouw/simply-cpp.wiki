@@ -1,7 +1,7 @@
 # Reference: sc-firebase
 
 ```cpp
-#include <sc/firebase/sc_firebase.h>
+#include <sc/firebase/firebase.h>
 ```
 
 CMake: `find_package(sc-firebase CONFIG REQUIRED)`, target `sc::sc-firebase` (static) or

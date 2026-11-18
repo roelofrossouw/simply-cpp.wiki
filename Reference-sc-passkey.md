@@ -1,6 +1,6 @@
 # sc-passkey reference
 
-Repository: [simply-cpp-passkey](https://github.com/roelofrossouw/simply-cpp-passkey). Install: `sudo apt -y install simply-cpp-passkey-dev`; CMake: `find_package(sc-passkey)`, `sc::sc-passkey`; header `sc_passkey.h`. The [Passkeys guide](Passkeys) shows a whole sign-in, PHP and browser.
+Repository: [simply-cpp-passkey](https://github.com/roelofrossouw/simply-cpp-passkey). Install: `sudo apt -y install simply-cpp-passkey-dev`; CMake: `find_package(sc-passkey)`, `sc::sc-passkey`; header `passkey.h`. The [Passkeys guide](Passkeys) shows a whole sign-in, PHP and browser.
 
 `sc-passkey` is the relying party's side of passkeys
 ([WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/)): the options a browser's
@@ -12,7 +12,7 @@ The caller keeps the challenge and the credentials; this does the COSE keys and 
 
 
 ```cpp
-#include <sc/passkey/sc_passkey.h>
+#include <sc/passkey/passkey.h>
 
 const sc::passkey::verifier rp{"example.com", "Example", {"https://*.example.com"}};
 

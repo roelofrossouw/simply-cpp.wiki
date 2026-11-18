@@ -46,7 +46,7 @@ target_link_libraries(myapp PRIVATE sc::sc-archive)        # or sc::sc-archive-s
 ## Reading an archive
 
 ```cpp
-#include <sc/archive/sc_archive.h>
+#include <sc/archive/archive.h>
 
 const auto docx = sc::archive::open("letter.docx");        // ZIP, tar, .tar.gz, .tar.xz ...
 for (const auto &entry: docx.entries()) {

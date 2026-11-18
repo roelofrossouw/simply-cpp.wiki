@@ -54,8 +54,8 @@ See also: [Getting started](Getting-Started), [Core utilities](Core-Utilities), 
   - [ip_address.h](#ip_addressh) - `ip_address`
   - [ip_endpoint.h](#ip_endpointh) - `sc::ip_endpoint`
   - [ip_endpoints.h](#ip_endpointsh) - `sc::ip_endpoints`
-  - [rest.h](#resth) - `sc::rest`
-  - [ollama.h](#ollamah) - `sc::ollama`
+  - [http/client.h](#httpclienth) - `sc::http::client`
+  - [ollama.h](#ollamah) - `sc::http::ollama`
 - Configuration and arguments (not in `sc.h`)
   - [config.h](#configh) - `sc::config`
   - [params.h](#paramsh) - `sc::params`
@@ -1052,25 +1052,25 @@ const auto bootstrap = servers.to_string(",");
 
 ---
 
-## rest.h
+## http/client.h
 
 ```cpp
-#include <sc/http/rest.h>   // included by sc.h
+#include <sc/http/client.h>   // included by sc.h
 ```
 
-### `class sc::rest`
+### `class sc::http::client`
 
 A minimal HTTP client on libcurl. Every request sends the headers set on the object; `Content-Type: application/json` is set by default. Default timeouts: 10 s to connect, 30 s for the whole request.
 
 | Signature | Description |
 |---|---|
-| `explicit rest(const std::string &url);` | The URL every request goes to. |
+| `explicit client(const std::string &url);` | The URL every request goes to. |
 | `std::string get();` | Sends a GET and returns the response body. On a transport failure it writes `Request failed: ...` to `std::cerr` and returns an empty string (no exception). |
 | `long status() const;` | The HTTP status of the last `get()` or `post()` (200, 404, ...); 0 when there was no response. Since sc-core 1.7.1. |
 | `std::string post(const std::string &jsonData = R"({})");` | Sends a POST with `jsonData` as the body (any bytes, zeros included, since sc-core 1.19.0) and returns the response body. On a transport failure it writes to `std::cerr` and returns `{"error": "<curl error>"}`. |
 | `void header(const std::string &key, const std::string &value);` | Sets (or replaces) a request header. |
 | `void bearer(const std::string &token);` | Sets `Authorization: Bearer <token>`. |
-| `rest &timeout(long timeout);` | Whole-request timeout in seconds; returns `*this` for chaining. |
+| `client &timeout(long timeout);` | Whole-request timeout in seconds; returns `*this` for chaining. |
 | `void connect_timeout(long timeout);` | Connect timeout in seconds. |
 | `const std::map<std::string, std::string> &response_headers() const;` | The last response's headers, by lowercased name; a redirect's or `100 Continue`'s are replaced by the final response's. Empty when none came. Since sc-core 1.19.0. |
 | `static std::string fetch(const std::string &url, const std::string &base_url = "");` | Reads a resource, cached per `url` for the life of the process: a local file at `url` (or `url` without its first character, or `url` with `base_url` removed from the front) if it exists, otherwise an HTTP GET. An empty `url` (since sc-core 1.20.0) or one longer than 100 characters returns an empty string. Not thread-safe: the cache is shared and unguarded. |
@@ -1078,7 +1078,7 @@ A minimal HTTP client on libcurl. Every request sends the headers set on the obj
 HTTP error statuses are not treated as failures: the body is returned as is.
 
 ```cpp
-sc::rest api{"https://api.example.com/v1/items"};
+sc::http::client api{"https://api.example.com/v1/items"};
 api.bearer(token);
 const auto body = api.timeout(5).post(R"({"name": "widget"})");
 ```
@@ -1091,9 +1091,9 @@ const auto body = api.timeout(5).post(R"({"name": "widget"})");
 #include <sc/http/ollama.h>   // included by sc.h
 ```
 
-### `class sc::ollama`
+### `class sc::http::ollama`
 
-A client for an [Ollama](https://ollama.com) server's `/api/generate` endpoint. Requests go through `sc::rest`.
+A client for an [Ollama](https://ollama.com) server's `/api/generate` endpoint. Requests go through `sc::http::client`.
 
 **Construction and requests**
 
@@ -1131,7 +1131,7 @@ A client for an [Ollama](https://ollama.com) server's `/api/generate` endpoint. 
 | `setTimeout(int timeout)` | `60` (seconds) |
 
 ```cpp
-sc::ollama ai{"llama3.2", "http://127.0.0.1", 11434};
+sc::http::ollama ai{"llama3.2", "http://127.0.0.1", 11434};
 ai.clearFormat();
 std::cout << ai.generate("Say hello in French.") << '\n';
 ```

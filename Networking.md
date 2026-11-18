@@ -1,6 +1,6 @@
 # Networking
 
-sc-core has the network building blocks the rest of the suite uses: `ip_address` for IPv4 addresses, `sc::ip_endpoint` for one `host:port`, `sc::ip_endpoints` for a `;`-separated list of servers (the form the database, cache and messaging modules take their servers in), a small libcurl-based HTTP client `sc::rest`, and `sc::ollama`, a client for a local [Ollama](https://ollama.com) server. All of them are in `sc.h`; each also has its own header. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`, which brings libcurl along).
+sc-core has the network building blocks the rest of the suite uses: `ip_address` for IPv4 addresses, `sc::ip_endpoint` for one `host:port`, `sc::ip_endpoints` for a `;`-separated list of servers (the form the database, cache and messaging modules take their servers in), a small libcurl-based HTTP client `sc::http::client`, and `sc::http::ollama`, a client for a local [Ollama](https://ollama.com) server. All of them are in `sc.h`; each also has its own header. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`, which brings libcurl along).
 
 The `->` results below are real output from the `sc-core-network` demo or from compiling the snippets.
 
@@ -119,15 +119,15 @@ A typical use is a server list from the environment:
 const sc::ip_endpoints servers{sc::getenv("MYAPP_REDIS", "localhost"), 6379};
 ```
 
-## rest.h: HTTP client
+## sc/http/client.h: HTTP client
 
-`sc::rest` makes one HTTP request to a URL with libcurl. It is deliberately simple: it returns the response body as a string, and **reports failures instead of throwing**.
+`sc::http::client` makes one HTTP request to a URL with libcurl. It is deliberately simple: it returns the response body as a string, and **reports failures instead of throwing**.
 
 ```cpp
-#include <sc/http/rest.h>
+#include <sc/http/client.h>
 #include <nlohmann/json.hpp>
 
-sc::rest api{"https://api.example.com/v1/items"};
+sc::http::client api{"https://api.example.com/v1/items"};
 api.bearer(token);                          // Authorization: Bearer <token>
 api.header("Accept", "application/json");
 api.timeout(5);                             // seconds for the whole request (default 30)
@@ -138,18 +138,18 @@ if (!body.empty()) {
     const auto items = nlohmann::json::parse(body);
 }
 
-sc::rest create{"https://api.example.com/v1/items"};
+sc::http::client create{"https://api.example.com/v1/items"};
 const std::string reply = create.post(R"({"name": "widget"})");
 ```
 
 | Member | Does |
 |---|---|
-| `explicit rest(const std::string &url)` | A client for one URL. `Content-Type: application/json` is set by default. |
+| `explicit client(const std::string &url)` | A client for one URL. `Content-Type: application/json` is set by default. |
 | `std::string get()` | A GET request; the response body. |
 | `std::string post(const std::string &jsonData = "{}")` | A POST with that body, any bytes (since sc-core 1.19.0; set `Content-Type` with `header()` for other than JSON); the response body. |
 | `void header(key, value)` | Sets a request header (replacing one with the same name). |
 | `void bearer(token)` | Sets `Authorization: Bearer <token>`. |
-| `rest &timeout(long seconds)` | The total request timeout; returns the object, so it chains. |
+| `client &timeout(long seconds)` | The total request timeout; returns the object, so it chains. |
 | `void connect_timeout(long seconds)` | The connection timeout. |
 | `const std::map<std::string, std::string> &response_headers() const` | The last response's headers by lowercased name (`content-type`, `location`); empty when none came. Since sc-core 1.19.0. |
 | `static std::string fetch(url, base_url = "")` | Reads a resource that may be local or remote, with a cache (below). |
@@ -167,13 +167,13 @@ Request failed: Couldn't connect to server
 
 ## ollama.h: a local LLM client
 
-`sc::ollama` talks to an [Ollama](https://ollama.com) server's HTTP API (`/api/tags` and `/api/generate`), by default at `http://127.0.0.1:11434`. It builds on `sc::rest`, so it needs no extra libraries. For heavier AI work see the sc-ai module.
+`sc::http::ollama` talks to an [Ollama](https://ollama.com) server's HTTP API (`/api/tags` and `/api/generate`), by default at `http://127.0.0.1:11434`. It builds on `sc::http::client`, so it needs no extra libraries. For heavier AI work see the sc-ai module.
 
 ```cpp
 #include <sc/http/ollama.h>
 #include <iostream>
 
-sc::ollama ai{"llama3.2"};                  // model, host = "http://127.0.0.1", port = 11434
+sc::http::ollama ai{"llama3.2"};                  // model, host = "http://127.0.0.1", port = 11434
 ai.clearFormat();                           // plain text answers; the default asks for JSON
 ai.setTemperature(0.2f);
 
@@ -193,7 +193,7 @@ std::cout << ai.stats() << '\n';            // timings and token counts from the
 `static std::string ollama::process(const std::string &json_request)` runs a whole request described as JSON and returns the result as JSON text. It is meant for services that pass AI requests through:
 
 ```cpp
-const std::string result = sc::ollama::process(R"({
+const std::string result = sc::http::ollama::process(R"({
     "model": "llama3.2",
     "server": "http://127.0.0.1",
     "port": 11434,

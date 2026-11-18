@@ -1,7 +1,7 @@
 # Reference: sc-sftp
 
 ```cpp
-#include <sc/sftp/sc_sftp.h>
+#include <sc/sftp/sftp.h>
 ```
 
 CMake: `find_package(sc-sftp CONFIG REQUIRED)`, target `sc::sc-sftp` (static) or `sc::sc-sftp-shared`. apt:
