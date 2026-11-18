@@ -38,7 +38,7 @@ target_link_libraries(myapp PRIVATE sc::sc-qrencode)        # or sc::sc-qrencode
 ```cpp
 #include <sc/qrencode/sc_qrencode.h>
 
-const sc::qr::code code{"https://example.com/invoice/123"};
+const sc::qrencode::code code{"https://example.com/invoice/123"};
 code.save_svg("invoice.svg", sc::dist::mm(30));
 code.save_png("invoice.png", 8);                  // 8 pixels a module
 std::cout << code.text();                         // in a terminal, readable by a phone
@@ -75,14 +75,14 @@ fits, at least the one asked for:
 
 | Correction | Survives damage to about | |
 |---|---|---|
-| `sc::qr::correction::low` | 7% | the most data |
+| `sc::qrencode::correction::low` | 7% | the most data |
 | `medium` (default) | 15% | |
 | `quartile` | 25% | |
 | `high` | 30% | for print that may get scuffed, or a logo over the middle |
 
 Text is UTF-8; digits and upper-case letters are packed tighter than other text. The most a code
 holds is 2953 bytes at `low`; more throws `std::length_error`. For data that isn't text, use
-`sc::qr::code::binary(bytes)`.
+`sc::qrencode::code::binary(bytes)`.
 
 ## In a PDF or on a canvas
 

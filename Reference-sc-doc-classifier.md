@@ -5,15 +5,15 @@ C++, apt `simply-cpp-doc-classifier` (and `-dev`), header `sc_doc_classifier.h`,
 (OCR) and OpenCV 4 or 5.
 
 Finds identity documents in photographs and scans, says what they are, and cuts them out straight and
-upright. Four kinds (`sc::doc::kind`): `sa_driving_licence` and `sa_id_card` (ID-1 cards, 1012 × 638),
+upright. Four kinds (`sc::doc_classifier::kind`): `sa_driving_licence` and `sa_id_card` (ID-1 cards, 1012 × 638),
 `passport` (any country's data page, by its machine readable lines and their check digits, 1476 × 1039),
 `sa_temporary_driving_licence` (the green A4 form TDL, 2296 × 1590). process-id (1.9.0+) keeps them as
 efiles cut out.
 
 ```cpp
 const sc::image photo{"scan.jpg"};
-for (const auto &found: sc::doc::find_documents(photo, sc::doc::method::text))
-    found.picture.save(sc::doc::short_name(found.type) + ".png");   // upright, size_of(found.type)
+for (const auto &found: sc::doc_classifier::find_documents(photo, sc::doc_classifier::method::text))
+    found.picture.save(sc::doc_classifier::short_name(found.type) + ".png");   // upright, size_of(found.type)
 ```
 
 ## Methods
@@ -33,7 +33,7 @@ Outlines are scored by edges running along each side, crossing it the same way a
 backgrounds don't make cards. A licence's words count only where they belong on the card. Overlapping
 outlines (card, sleeve, printed boxes) are each tried until one reads as a licence.
 
-## API (namespace `sc::doc`)
+## API (namespace `sc::doc_classifier`)
 
 | | |
 |---|---|

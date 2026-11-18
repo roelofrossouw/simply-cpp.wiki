@@ -333,13 +333,13 @@ build it from source against Homebrew's PHP.
 
 ## HTML on any canvas
 
-`sc::web::html` (sc-litehtml) is the layer underneath: HTML laid out to a width and drawn on any
+`sc::litehtml::html` (sc-litehtml) is the layer underneath: HTML laid out to a width and drawn on any
 `sc::canvas`.
 
 ```cpp
 #include <sc/litehtml/html.h>
 
-sc::web::html page{text, {.css = "body { margin: 0 }", .base_url = "https://example.com/report/"}};
+sc::litehtml::html page{text, {.css = "body { margin: 0 }", .base_url = "https://example.com/report/"}};
 const double height = page.layout(800);               // CSS px wide; its height
 page.draw(pdf, sc::transform::scale(0.75).then(sc::transform::translate(40, 60))); // px to points, placed
 const sc::drawing picture = page.drawing();           // as data

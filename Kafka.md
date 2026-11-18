@@ -69,9 +69,9 @@ and closed when it returns.
 
 int main() {
     sc::kafka consumer{"kafka1.example.com;kafka2.example.com"};
-    consumer.ClientId("orders-reader");
-    consumer.GroupId("orders-readers");
-    consumer.AddTopic({"orders", "refunds"});
+    consumer.client_id("orders-reader");
+    consumer.group_id("orders-readers");
+    consumer.add_topic({"orders", "refunds"});
 
     // Runs until Ctrl+C (SIGINT) or SIGTERM.
     consumer.consume([](const sc::kafka_message &message) {
@@ -93,22 +93,22 @@ Each `sc::kafka_message` has:
 ### Client id and consumer group
 
 Both default to `simply-cpp-kafka`. Set them for every deployed consumer: consumers with the same
-`GroupId()` share the topics' partitions between them, and offsets are committed for the group.
+`group_id()` share the topics' partitions between them, and offsets are committed for the group.
 
 ```cpp
-consumer.ClientId("orders-reader-1");
-consumer.GroupId("orders-readers");
+consumer.client_id("orders-reader-1");
+consumer.group_id("orders-readers");
 ```
 
 ### Topics
 
-`AddTopic()` takes one topic, a braced list or a `std::vector<std::string>`. Adding a topic twice
+`add_topic()` takes one topic, a braced list or a `std::vector<std::string>`. Adding a topic twice
 has no effect.
 
 ```cpp
-consumer.AddTopic("orders");
-consumer.AddTopic({"refunds", "returns"});
-consumer.AddTopic(sc::explode("orders;refunds"));   // sc::explode is in sc-core's core.h
+consumer.add_topic("orders");
+consumer.add_topic({"refunds", "returns"});
+consumer.add_topic(sc::explode("orders;refunds"));   // sc::explode is in sc-core's core.h
 ```
 
 If no topics were added, `consume()` prints `No topics to consume...` to standard error and returns
@@ -116,49 +116,49 @@ without connecting.
 
 ### Where to start
 
-By default (`FromBeginning(false)`) a group with no committed offsets starts at the end of each
+By default (`from_beginning(false)`) a group with no committed offsets starts at the end of each
 partition, so only new messages arrive (`auto.offset.reset=latest`). A group that has committed
 offsets carries on from where it left off.
 
-`FromBeginning(true)` sets `auto.offset.reset=earliest` and also asks the consumer to seek to the
+`from_beginning(true)` sets `auto.offset.reset=earliest` and also asks the consumer to seek to the
 beginning (`seekToBeginning()`), to read the topics from the start:
 
 ```cpp
-consumer.FromBeginning(true);
+consumer.from_beginning(true);
 ```
 
 ### Reading a fixed number of messages
 
-`MaxRecords()` stops `consume()` once at least that many records have been received. The default,
+`max_records()` stops `consume()` once at least that many records have been received. The default,
 0, means no limit. The limit is checked between batches, so the handler may be called for a few more
 messages than the limit (the rest of the last batch):
 
 ```cpp
-consumer.MaxRecords(100);
+consumer.max_records(100);
 ```
 
 ### Stopping when the topics are quiet
 
-Each loop polls for up to `Poll()` milliseconds (default 200). When that returns nothing it polls
-again for up to `PollAtEnd()` milliseconds (default 5000) and carries on. Set `PollAtEnd()` to 0 or
+Each loop polls for up to `poll()` (default 200 ms). When that returns nothing it polls
+again for up to `poll_at_end()` (default 5000 ms) and carries on. Set `poll_at_end()` to 0 or
 less to make `consume()` return the first time a poll comes back empty instead, which suits batch
 jobs that drain a topic and exit:
 
 ```cpp
-consumer.FromBeginning(true);
-consumer.PollAtEnd(0);              // return when there is nothing more to read
+consumer.from_beginning(true);
+consumer.poll_at_end(std::chrono::milliseconds{0});  // return when there is nothing more to read
 consumer.consume(handler);
 ```
 
 ### Offsets and commits
 
 `consume()` calls a synchronous commit after every batch, so a message counts as consumed once the
-batch it arrived in has been handled. `AutoCommit(true)` additionally enables librdkafka's periodic
+batch it arrived in has been handled. `auto_commit(true)` additionally enables librdkafka's periodic
 automatic commit (`enable.auto.commit`); it is off by default.
 
 ### Logging
 
-`LogLevel()` is librdkafka's `log_level` (syslog levels, 0-7). The default is 3 (errors).
+`log_level()` is librdkafka's `log_level`, an `sc::log_level` (syslog levels). The default is `sc::log_level::error`.
 
 ## Error handling
 
@@ -180,7 +180,7 @@ current batch, commit, close the consumer and return; the previous handlers are 
 Since sc-kafka 1.0.15 you can run one `sc::kafka` per thread, for example one per topic. They
 share the signal handling: `SIGINT` or `SIGTERM` stops them all, and the previous handlers come
 back when the last one finishes. `sc::kafka::stop()` asks them all to stop, which is useful when
-one of them fails. Consumers in the same `GroupId()` may subscribe to different topics.
+one of them fails. Consumers in the same `group_id()` may subscribe to different topics.
 
 ```cpp
 #include <sc/kafka/kafka.h>
@@ -193,8 +193,8 @@ for (const std::string topic: {"orders", "payments"}) {
     consumers.emplace_back([topic] {
         try {
             sc::kafka consumer{"127.0.0.1:9092"};
-            consumer.GroupId("my-service");
-            consumer.AddTopic(topic);
+            consumer.group_id("my-service");
+            consumer.add_topic(topic);
             consumer.consume([](const sc::kafka_message &message) { /* ... */ });
         } catch (const std::exception &) {
             sc::kafka::stop(); // one failed: stop the rest too

@@ -27,7 +27,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `margins margins;` | 10, 10, 10, 30; first top 60 | In mm: `top`, `right`, `bottom`, `left`, and `std::optional<double> first_top` for the first page. |
 | `std::string header, footer;` | | HTML above and below every page's content, with `#Page#`, `#ToPage#`, `#section#`, `#subsection#`, `#subtitle#` filled in; `#P1Head` shows on the first page only, `#POHead` on the others. |
 | `std::string css;` | | For the content, header and footer. |
-| `web::html_options html;` | | Base URL, font, media and fetching ([sc-litehtml](Reference-sc-litehtml)); its `css` is replaced by the one above. |
+| `litehtml::html_options html;` | | Base URL, font, media and fetching ([sc-litehtml](Reference-sc-litehtml)); its `css` is replaced by the one above. |
 | `unsigned toc_page;` `std::string toc_title;` | 0 (none), "Table of Contents" | The page the table of contents starts on. |
 | `bool outline;` | true | Bookmarks: the table of contents' entries, or else the `h1` to `h3` headings. |
 | `std::map<std::string, std::string> metadata;` | | `Title` defaults to the HTML's `<title>`, `Producer` to "simply-cpp html2pdf". |

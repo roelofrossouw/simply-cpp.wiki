@@ -167,7 +167,7 @@ Every module is built, tested, documented and released the same way, so learning
 - **Each module has** a README with a demo kept in sync with the code, tests run by ctest, and a
   page on this wiki.
 - **Engines behind interfaces:** drawing goes through `sc::canvas` whether it's an image (OpenCV)
-  or a PDF (sc-pdflite or MuPDF); HTML through `sc::web::html` whatever engine lays it out.
+  or a PDF (sc-pdflite or MuPDF); HTML through `sc::litehtml::html` whatever engine lays it out.
 
 ## Easy to adapt
 

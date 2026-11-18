@@ -1,6 +1,6 @@
 # sc-litehtml reference
 
-Header: `<sc/litehtml/html.h>` · Namespace: `sc::web` · CMake: `find_package(sc-litehtml CONFIG REQUIRED)`,
+Header: `<sc/litehtml/html.h>` · Namespace: `sc::litehtml` · CMake: `find_package(sc-litehtml CONFIG REQUIRED)`,
 target `sc::sc-litehtml` (static) or `sc::sc-litehtml-shared` · Packages: `simply-cpp-litehtml`,
 `simply-cpp-litehtml-dev` · Licence: Apache-2.0 (litehtml, vendored, is BSD-3-Clause; its gumbo
 parser Apache-2.0)
@@ -9,7 +9,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 
 ## html.h
 
-### `struct sc::web::html_options` (`sc::web::html::options`)
+### `struct sc::litehtml::html_options` (`sc::litehtml::html::options`)
 
 | Member | |
 |---|---|
@@ -20,7 +20,7 @@ For a task-oriented introduction, see the [HTML to PDF guide](HTML-to-PDF).
 | `bool builtin_fonts = false;` | Since 1.1.0: text in PDF's built-in fonts, measured with Adobe's metrics: `sans-serif`, Arial and Helvetica are Helvetica, `serif` and Times are Times, `monospace` and Courier are Courier, and the default is Helvetica; another installed family stays itself. Draw on an `sc::pdflite::writer` with `builtin_fonts(true)`. |
 | `html_fetcher fetch;` | `std::function<std::optional<std::string>(const std::string &resolved)>`: stylesheets and images by resolved URL, nothing when it can't. Empty for `html::default_fetch`. |
 
-### `class sc::web::html`
+### `class sc::litehtml::html`
 
 An HTML document with its CSS, laid out to a width and drawn on any `sc::canvas`. Lengths are CSS
 pixels (96 to the inch), from the document's top-left corner, y down. Movable, not copyable.
@@ -37,7 +37,7 @@ pixels (96 to the inch), from the document's top-left corner, y down. Movable, n
 | `static std::optional<std::string> default_fetch(const std::string &resolved);` | A data: URI decoded, a local file (or `file://`) read, an http(s) URL got (a 2xx response); else nothing. |
 | `static std::string resolve(std::string_view url, std::string_view base);` | `url` kept when it has a scheme; else joined to `base`'s URL (`/x` from its origin, `//host` with its scheme, `../` resolved), or, for a local base, its folder. |
 
-### `class sc::web::html::element`
+### `class sc::litehtml::html::element`
 
 | Signature | Description |
 |---|---|

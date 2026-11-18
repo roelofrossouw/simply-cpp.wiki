@@ -195,8 +195,8 @@ in 10 MB.
 
 ## The classes underneath
 
-The server and client are thin layers over classes in namespace `sc::tcp`, each in a header of its
-own, for programs that want them directly:
+The server and client are thin layers over classes in namespace `sc::tcp`. Since 4.0.0 these are
+private (in the module's `src/`, not installed):
 
 | Header | Class | |
 |---|---|---|

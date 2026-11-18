@@ -6,16 +6,16 @@
 
 CMake: `find_package(sc-qrencode CONFIG REQUIRED)`, target `sc::sc-qrencode` (static) or
 `sc::sc-qrencode-shared`. apt: `simply-cpp-qrencode-dev`. Guide: [QR codes](QR-Codes). Namespace
-`sc::qr`.
+`sc::qrencode`.
 
 The header is `sc_qrencode.h`, not `qrencode.h`, which is libqrencode's.
 
-## sc::qr::correction
+## sc::qrencode::correction
 
 `enum class correction { low, medium, quartile, high };`: how much of a code may be damaged and
 still read, about 7, 15, 25 or 30%.
 
-## sc::qr::code
+## sc::qrencode::code
 
 | Signature | Description |
 |---|---|

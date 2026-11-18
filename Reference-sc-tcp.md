@@ -120,10 +120,11 @@ Since 2.0.0. In `tcp_client.h`.
 | `std::size_t threads` | 1 | |
 | `idle_timeout`, `tick`, `max_input`, `max_output` | as `tcp_server_options` | |
 
-## The classes underneath: sc::tcp
+## The classes underneath: sc::tcp (private)
 
-Since 2.0.0, each with its own header. `void sc::tcp_log_level(sc::log_level)` (in `tcp_handlers.h`)
-sets what all of sc-tcp writes to stderr.
+`void sc::tcp_log_level(sc::log_level)` (in `tcp_handlers.h`) sets what all of sc-tcp writes to
+stderr. The classes below do the work; since 4.0.0 they're private (in the module's `src/`, not
+installed), so the server and client above are the whole API.
 
 | Class | Header | |
 |---|---|---|

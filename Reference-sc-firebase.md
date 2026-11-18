@@ -14,7 +14,6 @@ CMake: `find_package(sc-firebase CONFIG REQUIRED)`, target `sc::sc-firebase` (st
 - [sc::firebase::credentials](#scfirebasecredentials)
 - [sc::firebase::database](#scfirebasedatabase)
 - [sc::firebase::error](#scfirebaseerror)
-- [Paths](#paths)
 
 ## sc::firebase::service_account
 
@@ -64,10 +63,3 @@ retry. All throw `sc::firebase::error` when the database refuses or doesn't answ
 
 `std::runtime_error` with the HTTP status: `long status() const noexcept` (0 when no answer came);
 `what()` names the request and Google's message.
-
-## Paths
-
-| Function | |
-|---|---|
-| `std::vector<std::string> split_path(std::string_view path);` | `"/a//b/"` → `{"a", "b"}` |
-| `std::string join_path(const std::vector<std::string> &segments);` | `{"a", "b"}` → `"a/b"` |

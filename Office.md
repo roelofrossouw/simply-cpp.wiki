@@ -38,7 +38,7 @@ for (const auto &picture: sc::office::word::images("statement.docx")) {
 The pictures in the document's text come first, in the order they appear, each once (DrawingML
 pictures and the older VML ones, found through the document's relationships); then any others the
 document holds: those in headers and footers, or not placed. Linked pictures (outside the file)
-aren't included. `sc::office::word::images_in(bytes)` reads a `.docx` held in memory. A file that
+aren't included. `sc::office::word::images_from(bytes)` reads a `.docx` held in memory. A file that
 isn't a `.docx` throws `std::runtime_error`.
 
 `raster()` says, by the name, whether a picture is an image sc-image reads (JPEG, PNG, GIF, BMP,
@@ -59,7 +59,7 @@ bullets get no number. Tabs are written as `\t` and line breaks as `\n`. A table
 its cells separated by `" | "`. Content controls and text boxes are read as part of the text.
 Deleted text (tracked changes), field codes and the copies kept for older readers
 (`mc:Fallback`) are left out. At most one blank line separates paragraphs. `{.headers_footers = true,
-.notes = true}` adds the headers', footers' and notes' text after the body. `word::text_in(bytes)`
+.notes = true}` adds the headers', footers' and notes' text after the body. `word::text_from(bytes)`
 reads a `.docx` held in memory; an old binary `.doc` throws `std::runtime_error`.
 
 ```cpp
@@ -183,14 +183,14 @@ Not covered yet: split (unfrozen) panes, pictures and charts.
 
 ## CSV files
 
-`sc_csv.h` (since 1.10.1) reads and writes CSV files (RFC 4180) as a sheet of values with the same access
+`csv.h` (`sc_csv.h` before 3.0.0; since 1.10.1) reads and writes CSV files (RFC 4180) as a sheet of values with the same access
 as an Excel sheet, so code that only uses data works on both: cells by name (`"B3"`) or place
 (`{2, 1}`), `at()`, `contains()`, `operator[]` adding a cell as `std::map` does, `erase()`, and rows and
 cells in order. The values are Excel's: empty, a number, text or true/false. A CSV file has no styles,
 widths or formulas.
 
 ```cpp
-#include <sc/office/sc_csv.h>
+#include <sc/office/csv.h>
 
 const auto prices = sc::office::csv::read("prices.csv");   // , or ; found by itself
 for (const auto &row: prices)
