@@ -48,6 +48,7 @@ int main(int argc, char *argv[]) {
 | **sc-pgformat** | PostgreSQL SQL and PL/pgSQL formatted as pgFormatter does it (a port, same output), and `pgformat` | [SQL formatting](SQL-Formatting) | [sc-pgformat](Reference-sc-pgformat) |
 | **sc-sftp** | An SFTP client on libssh2 with known_hosts checking, and sftp-tool | [SFTP](SFTP) | [sc-sftp](Reference-sc-sftp) |
 | **sc-smtp** | Sending mail over SMTP (libcurl: STARTTLS, TLS, AUTH), no sendmail | [Mail](Mail) | [sc-smtp](Reference-sc-smtp) |
+| **sc-s3** | AWS S3 and S3-compatible storage: SigV4, uploads of any length from a pipe, Deep Archive restores, STS, and `sc-s3` | [S3](S3) | [sc-s3](Reference-sc-s3) |
 | **sc-barcode** | Barcodes read from pictures, a class per format: PDF417 so far, poor scans too (zxing-cpp, OpenCV) | [Barcodes](Barcodes) | [sc-barcode](Reference-sc-barcode) |
 | **sc-cbor** | CBOR (RFC 8949): strict decoding for untrusted input, preferred and deterministic encoding, diagnostic notation, JSON | | [sc-cbor](Reference-sc-cbor) |
 | **sc-passkey** | Passkeys (WebAuthn Level 3) for a site: the browser's options and every check of its answers, on sc-cbor and OpenSSL | [Passkeys](Passkeys) | [sc-passkey](Reference-sc-passkey) |
