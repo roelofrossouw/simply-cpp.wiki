@@ -60,7 +60,7 @@ process-id -r /data/ids                     # and in its folders
 process-id -r --done /data/archive /data/ids
 ```
 
-Reads identity documents (sc-ai's `sc::identity`: the ID or passport number, names and faces) from
+Reads identity documents (sc-doc-classifier's `sc::doc_classifier::identity`: the ID or passport number, names and faces) from
 JPEG, PNG, TIFF, BMP, WebP and PDF files, Word documents and archives of them, and stores each
 face's embedding in `truckassist.id_embedding`. A PDF is read page by page, each page drawn at
 216 dpi (sc-mupdf), as `scan.pdf#page 2`. A `.docx` is read picture by picture ([sc-office](Office)),
@@ -84,7 +84,7 @@ the input waits for another try, as it does when the database fails.
 curl -X POST -H "Authorization: Bearer $TOKEN" --data-binary @scan.jpg "http://ai.example.com:8092/identity?face_images=true"
 ```
 
-The readings over HTTP: `POST /identity` (what `sc::identity` reads, in the form `sc::identity::from_json()` takes),
+The readings over HTTP: `POST /identity` (what `sc::doc_classifier::identity` reads, in the form `sc::doc_classifier::identity::from_json()` takes),
 `/cards` (ID cards, licences and passport pages found and cut out) and `/faces`, each with the picture as the
 request's body and a bearer token. Add `/health`, `/status` and `/metrics` for monitoring, and `/docs`. A few
 workers, each with its own models, read the pictures. `[gpu] model_memory_limit_mb` keeps it to its share of a GPU

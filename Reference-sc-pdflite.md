@@ -3,12 +3,13 @@
 Headers: `<sc/pdflite/pdflite.h>` (all of them), or each part's own: `<sc/pdflite/object.h>`, `<sc/pdflite/file.h>`,
 `<sc/pdflite/content.h>`, `<sc/pdflite/document.h>`, `<sc/pdflite/resource.h>`, `<sc/pdflite/image.h>`,
 `<sc/pdflite/jpeg.h>`, `<sc/pdflite/png.h>`, `<sc/pdflite/svg.h>`, `<sc/pdflite/font.h>`, `<sc/pdflite/encryption.h>`,
-`<sc/pdflite/reader.h>`, `<sc/pdflite/merge.h>`, `<sc/pdflite/writer.h>` · Namespace: `sc::pdflite` · CMake:
+`<sc/pdflite/reader.h>`, `<sc/pdflite/merge.h>`, `<sc/pdflite/writer.h>`, `<sc/pdflite/sign.h>` · Namespace: `sc::pdflite` · CMake:
 `find_package(sc-pdflite CONFIG REQUIRED)`, target `sc::sc-pdflite` (static) or `sc::sc-pdflite-shared` ·
-Packages: `simply-cpp-pdflite`, `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL) · Licence: Apache-2.0
+Packages: `simply-cpp-pdflite6` (runtime, 6.x), `simply-cpp-pdflite-dev` (on zlib, FreeType and OpenSSL), the demos in
+`simply-cpp-pdflite-tools` · Homebrew: `simply-cpp-pdflite` · Licence: Apache-2.0
 
 For a task-oriented introduction, see [PDF lite](PDF-Lite). Positions are sc-graphics'
-canvas's: from the page's top-left corner, y down, as [`sc::distance`](Reference-sc-core#distanceh)
+canvas's: from the page's top-left corner, y down, as [`sc::distance`](Reference-sc-geometry#distanceh) (sc-geometry)
 (`sc::dist::mm`, `sc::dist::inch`, or a plain number of points); areas are `sc::rect`. They're
 written in PDF's own coordinates (y up from the bottom). Section numbers are ISO 32000-1's.
 
@@ -24,6 +25,7 @@ written in PDF's own coordinates (y up from the bottom). Section numbers are ISO
 - [reader.h](#readerh)
 - [merge.h](#mergeh)
 - [writer.h](#writerh)
+- [sign.h](#signh)
 
 ---
 
@@ -94,14 +96,16 @@ information, and passwords. Starts with one page, the current one; not copyable.
 | Member | |
 |---|---|
 | `document(path, const sc::size_<sc::distance> &size)` | Throws `std::invalid_argument` for a side outside 3 to 14,400 points (checked before the file is made). |
-| `explicit document(path, sc::page_size = A4, sc::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdflite and sc-mupdf take them. |
-| `void add_page()`, `add_page(const sc::size_<sc::distance> &size)`, `add_page(sc::page_size, sc::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
+| `explicit document(path, sc::graphics::page_size = A4, sc::graphics::orientation = portrait)` | sc-graphics' paper sizes, as sc-pdflite and sc-mupdf take them. |
+| `void add_page()`, `add_page(const sc::size_<sc::distance> &size)`, `add_page(sc::graphics::page_size, sc::graphics::orientation = portrait)` | Adds a page after the last and makes it current: of the document's size, or its own (since 3.0.0: pages of different sizes in one file). |
 | `void set_page(std::size_t page)` | Makes page (from 1) current; `std::out_of_range` when there's none. |
 | `std::size_t page() const`, `page_count() const` | |
 | `sc::size_<sc::distance> size() const` | The current page's size (since 4.0.0, replacing `width()`/`height()`): `<<` writes `[595.276pt,841.89pt]`, `size().in<sc::dist::mm>()` is `[210mm,297mm]`. |
 | `std::string image(const pdflite::image &picture)` | The resource name (`Im1`, `Fm1`) of a JPEG, PNG or SVG on the current page, written into the file once however often it's drawn (copies count as the same). Draw it with `content::draw()`. |
+| `std::string image(const pdflite::image &picture, const sc::size_<sc::distance> &shown)` | The same, for a picture shown this big on the page, which `image_resolution()` goes by. |
+| `void image_resolution(double pixels_per_inch)` | Writes PNGs at most about `pixels_per_inch` where they're shown: one with more than 1.5 times that at its biggest showing (`image()` with its size) is scaled down to it (`png::reduced()`), once, for every page. JPEGs, SVGs and PNGs also drawn without their size are written as they are. 0, the default, keeps every picture. Throws `std::invalid_argument` for a negative or non-finite resolution. |
 | `content &page_content()` | The current page's content. |
-| `std::string standard_font(sc::standard_font::face which)` | The resource name (`F1`) of a built-in font on the current page, by sc-graphics' [`sc::standard_font::face`](Reference-sc-graphics#standard_fonth) (`helvetica_bold`, `times_roman`, ...; since 3.0.0, so a typo doesn't compile). Its metrics: `sc::standard_font{which}`. |
+| `std::string standard_font(sc::graphics::standard_font::face which)` | The resource name (`F1`) of a built-in font on the current page, by sc-graphics' [`sc::graphics::standard_font::face`](Reference-sc-graphics#standard_fonth) (`helvetica_bold`, `times_roman`, ...; since 3.0.0, so a typo doesn't compile). Its metrics: `sc::graphics::standard_font{which}`. |
 | `std::string font(const pdflite::font &embedded)` | The resource name (`F2`) of an embedded font on the current page; put its text into glyphs with `embedded.encode()` for `content::show()`. Written by `close()`, once, as a subset of every glyph used. Since 4.1.0. |
 | `std::string graphics_state(double fill_alpha, double stroke_alpha = 1)` | The resource name (`GS1`) of a graphics state (8.4.5, an ExtGState) painting fills and text at `fill_alpha` and strokes at `stroke_alpha` (0 transparent to 1 opaque), on the current page; set it with `content::state()`, inside `q ... Q`. Throws `std::invalid_argument` for an alpha outside 0 to 1. Since 4.1.0. |
 | `static std::optional<std::string> win_ansi(std::string_view utf8)` | The text in WinAnsiEncoding; `nullopt` when a character isn't in it. |
@@ -123,7 +127,7 @@ from `resource` (`resource.h`): what a page uses by name, written once.
 |---|---|
 | `jpeg` (`jpeg.h`) | `jpeg::load(path)`, `jpeg{bytes}`: written as it is (DCTDecode). Grey, RGB or CMYK (Adobe's inverted CMYK corrected), baseline or progressive; lossless, arithmetic-coded or 12-bit ones throw `std::invalid_argument`. `components()`. |
 | `png` (`png.h`) | `png::load(path)`, `png{bytes}`: checked as it's made (signature, every chunk's CRC, their order, IHDR). Without transparency and not interlaced it's copied as it is (FlateDecode with PNG's predictors); otherwise decoded with zlib, Adam7 undone, transparency (alpha, palette alphas, a key colour) as a soft mask. `bit_depth()`, `colour_type()`, `interlaced()`, `transparent()`, `copied()`. |
-| `svg` (`svg.h`) | `svg::load(path)`, `svg::parse(text)`, `svg{sc::drawing}`: read by sc-graphics and written as a form XObject (vectors): strokes, fills (nonzero, even-odd), clips, transparency, text in the built-in fonts, and the PNGs and JPEGs in it. `drawing()`. |
+| `svg` (`svg.h`) | `svg::load(path)`, `svg::parse(text)`, `svg{sc::graphics::drawing}`: read by sc-graphics and written as a form XObject (vectors): strokes, fills (nonzero, even-odd), clips, transparency, text in the built-in fonts, and the PNGs and JPEGs in it. `drawing()`. |
 
 ## font.h
 
@@ -137,7 +141,7 @@ document writes it once. A `resource` (prefix `F`). Since 4.1.0.
 | Member | |
 |---|---|
 | `static font load(const std::filesystem::path &file, long index = 0)` | A font file, and the face in it (a collection's or a variable font's named instance, numbered as FreeType and fontconfig number them). Throws `std::runtime_error` when FreeType can't read it. |
-| `explicit font(const sc::font &spec)` | The installed font closest to `spec`, as fontconfig finds it (sc-graphics' `sc::font::face()`): `sc::pdflite::font{sc::font{"sans-serif", 12, 700}}`. Throws `std::runtime_error` when there's none. |
+| `explicit font(const sc::graphics::font &spec)` | The installed font closest to `spec`, as fontconfig finds it (sc-graphics' `sc::graphics::font::face()`): `sc::pdflite::font{sc::graphics::font{"sans-serif", 12, 700}}`. Throws `std::runtime_error` when there's none. |
 | `const std::string &name() const` | Its PostScript name (`DejaVuSans-Bold`). |
 | `std::string encode(std::string_view utf8) const` | The bytes `content::show()` writes for the text: each character's glyph, two bytes, recorded for the subset. A character without a glyph is drawn as `.notdef` (usually a box). Throws `std::invalid_argument` on malformed UTF-8. |
 | `bool covers(std::string_view utf8) const` | Whether it has a glyph for every character. |
@@ -208,18 +212,19 @@ written (`std::invalid_argument`): readers refuse one.
 
 ## writer.h
 
-`sc::pdflite::writer` is a whole PDF drawn as an [`sc::canvas`](Reference-sc-graphics#canvash): shapes
-and text with its `draw()` calls, in points from the page's top-left corner, y down. It was sc-pdflite's
-`sc::pdflite::writer` until sc-pdflite was merged into sc-pdflite. [sc-mupdf](Reference-sc-mupdf)'s
+`sc::pdflite::writer` is a whole PDF drawn as an [`sc::graphics::canvas`](Reference-sc-graphics#canvash): shapes
+and text with its `draw()` calls, in points from the page's top-left corner, y down. It was sc-pdf's
+`sc::pdf` until sc-pdf was merged into sc-pdflite (5.0.0): there is no separate sc-pdf module or `simply-cpp-pdf` package any more. [sc-mupdf](Reference-sc-mupdf)'s
 `sc::mupdf::writer` takes the same calls on MuPDF ([PDF engines](PDF-Engines)). Page sizes are
-sc-graphics' `sc::page_size` and `sc::orientation` ([page.h](Reference-sc-graphics#pageh)).
+sc-graphics' `sc::graphics::page_size` and `sc::graphics::orientation` ([page.h](Reference-sc-graphics#pageh)).
 
 ```cpp
-class writer : public sc::canvas {   // namespace sc::pdflite
+class writer : public sc::graphics::canvas {   // namespace sc::pdflite
 public:
-    explicit writer(const std::filesystem::path &filename, page_size size = page_size::A4,
-                 orientation turned = orientation::portrait);
-    writer(const std::filesystem::path &filename, page_size size, orientation turned, const protection &locked); // pdflite::protection
+    explicit writer(const std::filesystem::path &filename, graphics::page_size size = graphics::page_size::A4,
+                    graphics::orientation turned = graphics::orientation::portrait);
+    writer(const std::filesystem::path &filename, graphics::page_size size, graphics::orientation turned,
+           const protection &locked); // pdflite::protection
     ~writer() override;
     writer(writer &&) noexcept;
     writer &operator=(writer &&) noexcept;
@@ -240,7 +245,8 @@ public:
     void metadata(const std::string &key, const std::string &value);
     void push_clip(const path &shape);  void pop_clip();
     void builtin_fonts(bool on);  bool builtin_fonts() const;
-    // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
+    void image_resolution(double pixels_per_inch);
+    // and everything sc::graphics::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
     // draw(paragraph, fill), draw(drawing), draw(drawing, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```
@@ -257,15 +263,42 @@ Writes one PDF file (PDF 1.7) through [`document`](#documenth). Not copyable; mo
 | `page()` | The current page, from 1. |
 | `page_count()` | Pages so far. |
 | `page_width()`, `page_height()` | The page size in points. |
-| `builtin_fonts(on)` | From then on, text in Helvetica, Times or Courier (and Arial, Times New Roman, Courier New, `sans-serif`, `serif`, `monospace`) is written in PDF's built-in fonts, embedding nothing, and measured with Adobe's metrics ([`sc::standard_font`](Reference-sc-graphics#standard_fonth)). Characters outside Windows-1252, and other families, are embedded from the installed font as before. Off by default. |
+| `builtin_fonts(on)` | From then on, text in Helvetica, Times or Courier (and Arial, Times New Roman, Courier New, `sans-serif`, `serif`, `monospace`) is written in PDF's built-in fonts, embedding nothing, and measured with Adobe's metrics ([`sc::graphics::standard_font`](Reference-sc-graphics#standard_fonth)). Characters outside Windows-1252, and other families, are embedded from the installed font as before. Off by default. |
+| `image_resolution(pixels_per_inch)` | Writes PNG pictures at most about this resolution at the biggest size they're drawn: one with more than 1.5 times that is scaled down ([`document::image_resolution()`](#documenth)). JPEGs are written as they are. 0, the default, keeps every picture. Throws `std::invalid_argument` for a negative or non-finite resolution. |
 | `draw_image(filename, pos)` | A JPEG or PNG image, scaled to fit `pos` with its aspect ratio kept and centred. Throws `std::runtime_error` when the file isn't a readable image. |
 | `writer(filename, size, turned, locked)` | The same, encrypted with these passwords and permissions ([`protection`](#encryptionh)): AES-256, as PDF 2.0 and Adobe's extension level 8 have it. With neither password it isn't encrypted. |
 | `add_link(url, pos)` | Makes `pos` on the current page a link to `url`. |
 | `add_link(page, pos, top)` | Makes `pos` on the current page a link to `page` (from 1), shown from `top` points down. The page needn't exist yet; one that's still missing at `close()` makes it throw `std::out_of_range`. |
 | `add_outline(title, page, top, level)` | A bookmark in the reader's outline; level 0 is the outermost, each deeper level goes under the bookmark before it. They keep the order they're added in, and open the file with the outline shown. |
 | `metadata(key, value)` | The document's information: `"Title"`, `"Author"`, `"Subject"`, `"Keywords"`, `"Creator"`, `"Producer"` or a key of your own, as [`sc::mupdf::document::metadata()`](Reference-sc-mupdf) reads it. UTF-8. |
-| `draw(bitmap, pos)` | A PNG or JPEG (`sc::bitmap`, sc-graphics), stretched to `pos`; each bitmap is written into the file once (a JPEG as it is) and used from every page. |
-| `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
-| `draw(...)` | From [`sc::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
+| `draw(bitmap, pos)` | A PNG or JPEG (`sc::graphics::bitmap`, sc-graphics), stretched to `pos`; each bitmap is written into the file once (a JPEG as it is) and used from every page. |
+| `text_width(...)`, `text_x_height(...)`, `text_cap_height(...)` | From [`sc::graphics::canvas`](Reference-sc-graphics#canvash), in points, in the font fontconfig finds; x and cap heights are what the font declares, or else the letter's own height. |
+| `draw(...)` | From [`sc::graphics::canvas`](Reference-sc-graphics#canvash). On a PDF circles and rounded corners are real curves; text is set in the closest font fontconfig finds, embedded, and throws `std::runtime_error` when there's none. Self-intersecting polygons fill by the nonzero winding rule. |
 
 Colours are written as RGB; their alpha is the transparency (a PDF graphics state per alpha used).
+
+---
+
+## sign.h
+
+Digital signatures (ISO 32000-2, 12.8): PAdES baseline signatures (ETSI EN 319 142-1), B-B, and
+B-T with a time-stamp authority, added to a finished PDF as an incremental update, so what was
+there stays byte for byte: an encrypted file stays encrypted (owner password and permissions too),
+and a signature already on it stays valid. OpenSSL's libcrypto does the cryptography (CMS,
+SHA-256, RFC 3161 requests). Since 6.1.0.
+
+| Declaration | |
+|---|---|
+| `struct signature_options` | `name` (default: the certificate's common name), `reason`, `location`, `contact`; `field` (the signature field's name, `Signature1` or the next free number); `timestamp`, a `std::function<std::string(std::string_view request)>` that sends a DER time-stamp request to an RFC 3161 authority and returns its DER response (empty: B-B); `reserved` (bytes kept for the signature; 0 works it out); `password` (opens an encrypted file). |
+| `class signing_key` | `static signing_key from_pem(certificate, key, passphrase = {}, chain = {})`, `static signing_key from_pkcs12(bytes, passphrase)` (both **throw** `std::invalid_argument` when they can't be read or the key isn't the certificate's); `std::string subject() const` (RFC 2253). The private key never leaves the process. |
+| `std::string sign(std::string_view pdf, const signing_key &key, const signature_options &options = {})` | `pdf` with a PAdES signature added (an invisible signature field on the last page) covering the whole file. **Throws** `std::invalid_argument` when `pdf` can't be read or opened, `std::runtime_error` when OpenSSL or the time-stamp authority fails or the signature doesn't fit. |
+| `void sign(const std::filesystem::path &input, const std::filesystem::path &output, const signing_key &key, const signature_options &options = {})` | The same from file to file (`output` may be `input`). |
+| `struct signature_check` | `field`, `subject`, `sub_filter`, `signed_at` (`/M` as written), `reason`, `location`, `name`, `covers_whole_file`, `intact`, `pades`, `timestamped`, `timestamp_time`, `timestamp_intact`, `error`; `bool valid() const`: intact, covering the whole file, and with an intact time-stamp when there's one. Who signed isn't checked against any trust list. |
+| `std::vector<signature_check> verify(std::string_view pdf, std::string_view password = {})` | Every signature in `pdf`, in the order of its fields. **Throws** `std::invalid_argument` when `pdf` can't be read or opened. |
+
+```cpp
+const auto key = sc::pdflite::signing_key::from_pkcs12(sc::file_get_contents("signer.p12"), "passphrase");
+sc::pdflite::sign("report.pdf", "report-signed.pdf", key, {.reason = "Approved", .location = "Cape Town"});
+for (const auto &check: sc::pdflite::verify(sc::file_get_contents("report-signed.pdf")))
+    std::cout << check.field << ": " << (check.valid() ? "valid" : check.error) << ", " << check.subject << '\n';
+```

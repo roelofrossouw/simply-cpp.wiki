@@ -2,7 +2,8 @@
 
 sc-qrencode makes QR codes from text or bytes and writes them as SVG or PNG. It needs no image
 library: a QR code is a grid of squares, so both formats are written directly, the PNG with zlib.
-It stays light on purpose, with sc-core and zlib as its only dependencies.
+It stays light on purpose, with sc-core, sc-geometry (for `sc::distance`) and zlib as its only
+dependencies.
 
 Full API: [Reference: sc-qrencode](Reference-sc-qrencode).
 
@@ -23,10 +24,12 @@ Full API: [Reference: sc-qrencode](Reference-sc-qrencode).
 On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
 
 ```bash
-sudo apt install simply-cpp-qrencode-dev
+sudo apt install simply-cpp-qrencode-dev     # the library
+sudo apt install simply-cpp-qrencode-tools   # the qrcode program and the demo
 ```
 
-It pulls in sc-core and the system's `zlib1g-dev`. On macOS build it from source.
+It pulls in sc-core, sc-geometry and the system's `zlib1g-dev`; the runtime library is
+`simply-cpp-qrencode5` (its major version in the name). On macOS: `brew install simply-cpp-qrencode`.
 
 ```cmake
 find_package(sc-qrencode CONFIG REQUIRED)
@@ -86,7 +89,7 @@ holds is 2953 bytes at `low`; more throws `std::length_error`. For data that isn
 
 ## In a PDF or on a canvas
 
-The SVG is an `sc::drawing` through sc-graphics' SVG reader, so a code can go on any canvas, such as
+The SVG is an `sc::graphics::drawing` through sc-graphics' SVG reader, so a code can go on any canvas, such as
 a PDF page with sc-pdflite, as vector shapes. sc-qrencode doesn't depend on sc-graphics itself: only the
 programs that draw need it.
 
@@ -100,7 +103,7 @@ address starts with `qr:`, written like a `data:` URI, is drawn as one. See
 
 ## The qrcode program
 
-The package installs `qrcode` and its man page (since 1.3.0; it was `qrencode` in 1.1.0 and 1.2.0). Give it
+`simply-cpp-qrencode-tools` installs `qrcode` and its man page (since 1.3.0; it was `qrencode` in 1.1.0 and 1.2.0). Give it
 something to encode and it shows the code in the terminal; name an output file and it writes a PNG or an SVG,
 as the name says:
 

@@ -1,8 +1,8 @@
 # Core utilities
 
-sc-core is the base library of the suite: small, dependency-light helpers that the other modules build on. This page covers the general-purpose parts: the aggregate header `sc.h`, the PHP-style helpers in `core.h`, UTF-8 handling, base64, calendar dates and points in time, a stopwatch, percentages, colours, small matrices, dual numbers, and the console helpers the demos use. Geometry, networking, configuration files and command lines have their own pages: [Geometry](Geometry), [Networking](Networking), [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters). Install and link as described in [Getting started](Getting-Started) (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake `find_package(sc-core CONFIG REQUIRED)` and target `sc::sc-core`).
+sc-core is the base library of the suite: small, dependency-light helpers that the other modules build on. This page covers the general-purpose parts: the aggregate header `sc.h`, the PHP-style helpers in `core.h`, UTF-8 handling, base64, calendar dates and points in time, a stopwatch, colours and the console helpers the demos use, plus three number types from [sc-geometry](Reference-sc-geometry): percentages, small matrices and dual numbers. Geometry, networking, configuration files and command lines have their own pages: [Geometry](Geometry), [Networking](Networking), [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters). Install and link as described in [Getting started](Getting-Started) (apt `simply-cpp-dev`, Homebrew `simply-cpp`, CMake `find_package(sc-core CONFIG REQUIRED)` and target `sc::sc-core`).
 
-Every example here is adapted from the demos installed with sc-core (`sc-core-text`, `sc-core-time`, `sc-core-numbers`); the `->` results are their real output.
+Every example here is adapted from the demos installed with sc-core (`sc-core-text`, `sc-core-time`) and sc-geometry (`sc-geometry-numbers`); the `->` results are their real output.
 
 ## sc.h
 
@@ -12,7 +12,7 @@ Every example here is adapted from the demos installed with sc-core (`sc-core-te
 #include <sc/core/sc.h>
 ```
 
-It pulls in `core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `rest.h`, `color.h`, `timer.h`, `matrix.h`, `geometry.h`, `ollama.h`, `dual.h`, `ip_address.h`, `ip_endpoint.h`, `ip_endpoints.h`, `console.h` and `percent.h`. You can include any of these on its own instead. `config.h` and `params.h` are **not** in `sc.h`; include them separately.
+It pulls in `core.h`, `utf8.h`, `date.h`, `datetime.h`, `base64.h`, `color.h`, `timer.h` and `console.h`. You can include any of these on its own instead. `log_level.h`, `config.h` and `params.h` are **not** in `sc.h`; include them separately. It is meant for programs, tests and examples: a library's own headers include what they use. Geometry and the number types below ([sc-geometry](Reference-sc-geometry)), IP addresses ([sc-net](Reference-sc-net)) and the HTTP client ([sc-http](Reference-sc-http)) are modules of their own since sc-core 4.0.0 (2.0.0 for sc-http), with their own headers.
 
 ## core.h: small helpers
 
@@ -81,7 +81,7 @@ sc::utf8::analyze("plain text\n").likely_text();  // -> true
 | `append_codepoint(out, cp)`, `encode(cp)` | Encode one code point (invalid ones as U+FFFD). |
 | `truncate_bytes(s, max_bytes)` | At most `max_bytes`, backing up so no character is split. Handy when chunking text for an API. |
 | `substr(s, cp_start, cp_count = npos)` | A substring counted in code points. |
-| `analyze(s)` | A `sc::TextAnalysis` with counts (`bytes`, `codepoints`, `ascii`, `whitespace`, `printable`, `controls`, `replacement`, `private_use`), `valid_utf8`, and `likely_text()`. |
+| `analyze(s)` | An `sc::text_analysis` with counts (`bytes`, `codepoints`, `ascii`, `whitespace`, `printable`, `controls`, `replacement`, `private_use`), `valid_utf8`, and `likely_text()`. |
 
 `truncate_bytes`, `substr` and `strip_bom` return a `std::string_view` into the text you passed, so keep that text alive.
 
@@ -168,12 +168,12 @@ sc::timer::from_micros(2'500).millis();           // -> 2
 - As a string (or with `<<`) it reads `HH:MM:SS.nnnnnnnnn`, the hours running past 24. Both need a non-const timer.
 - `from_nanos()`, `from_micros()`, `from_millis()` make a stopped timer holding a fixed duration, which is a quick way to format one.
 
-## percent.h
+## percent.h (sc-geometry)
 
 `sc::percent(double value = 0, int decimals = 2)` takes a fraction (0 to 1) or, above 1, a number of percent, and caps it at 100%.
 
 ```cpp
-#include <sc/core/percent.h>
+#include <sc/geometry/percent.h>   // sc-geometry, target sc::sc-geometry
 
 std::string(sc::percent{0.256});               // -> "25.60%"
 std::string(sc::percent{12.345, 1});           // -> "12.3%"
@@ -209,12 +209,12 @@ glass;                                        // -> rgb(255, 128, 128)
 - `flatten(background)` lays the colour over a background (Porter-Duff "over").
 - Constants: `sc::color::Red`, `Green`, `Blue`, `Black`, `White`, `Transparent`. `==` and `!=` compare.
 
-## matrix.h
+## matrix.h (sc-geometry)
 
 `sc::matrix<T, rows, cols>` is a small fixed-size matrix, filled row by row.
 
 ```cpp
-#include <sc/core/matrix.h>
+#include <sc/geometry/matrix.h>    // sc-geometry
 
 sc::matrix<long, 2, 2> fibonacci{1, 1, 1, 0};
 std::cout << (fibonacci ^ 10u);     // [89 55]
@@ -230,12 +230,12 @@ std::cout << rotate * 2.5;          // [0 -2.5]
 
 It is constructed from a braced list or a pointer to `rows * cols` values. `m[i]` reads element `i` in row order, `row(r)` and `col(c)` give a row or column as a matrix, `transpose()` swaps rows and columns (a 2 x 3 matrix becomes 3 x 2), `size()` is the element count, and `identity<T, N>()` is a static factory. `*` multiplies by a scalar or by a matrix of matching size, `^` raises a square matrix to an unsigned power (note the `u` in `10u`), and `dot()` is the dot product of two column vectors. `<<` prints one bracketed line per row.
 
-## dual.h: dual numbers
+## dual.h: dual numbers (sc-geometry)
 
 `sc::dual<T>` is a dual number: arithmetic on it works out a derivative along with the value (forward-mode automatic differentiation). `~` marks the variable, and every result then carries its derivative as the `ε` part.
 
 ```cpp
-#include <sc/core/dual.h>
+#include <sc/geometry/dual.h>      // sc-geometry
 
 auto x = ~sc::dual<double>{3};
 std::string(x * x * x + x * 2);              // -> "33 + 29ε"   f(3) = 33, f'(3) = 3·3² + 2 = 29
@@ -296,4 +296,4 @@ The macros print the expression exactly as written:
 - `SC_SHOW(expr)` shows `expr` and its result.
 - `SC_STEP(statement)` shows the statement, then runs it (for calls that return nothing).
 
-See also: [sc-core reference](Reference-sc-core), [Geometry](Geometry), [Networking](Networking).
+See also: [sc-core reference](Reference-sc-core), [sc-geometry reference](Reference-sc-geometry), [Geometry](Geometry), [Networking](Networking).

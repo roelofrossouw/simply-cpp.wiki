@@ -6,9 +6,10 @@ streams. Those are two separate things, so there are two families of classes:
 - **Formats** (`sc::archive::format`): the structure inside an archive. ZIP (libzip), and with it
   `.docx`, `.xlsx`, `.pptx`, `.jar` and `.epub`; tar (our own code: ustar and pax, reading GNU's
   long names too).
-- **Codecs** (`sc::compression::codec`): the compression of one stream of bytes: gzip and raw
+- **Codecs** (`sc::archive::codec`): the compression of one stream of bytes: gzip and raw
   deflate (zlib), bzip2 (libbz2), xz (liblzma) and Zstandard (libzstd).
 
+Both are in namespace `sc::archive` (since 4.0.0; the codecs were in `sc::compression` before).
 `sc::archive` is the front: `open()` finds the format from a file's first bytes, decompressing
 first when a codec wraps it (a `.tar.gz`), and `create()` writes one.
 
@@ -95,13 +96,13 @@ failure to `std::cerr`.
 #include <sc/archive/codec_gzip.h>
 
 auto out = sc::archive::create("backup.tar.gz", sc::archive::kind::tar,
-                               std::make_shared<sc::compression::gzip>());
+                               std::make_shared<sc::archive::gzip>());
 out.add_file("notes/readme.txt", "/data/readme.txt");
 out.close();
 ```
 
 tar stores its entries; the codec compresses the whole archive. Any codec works:
-`std::make_shared<sc::compression::xz>()` for a `.tar.xz`, `zstd` for `.tar.zst`, `bzip2` for
+`std::make_shared<sc::archive::xz>()` for a `.tar.xz`, `zstd` for `.tar.zst`, `bzip2` for
 `.tar.bz2`, or none for a plain `.tar`. ZIP compresses each entry itself and takes no codec
 (`std::invalid_argument`).
 
@@ -111,11 +112,11 @@ tar stores its entries; the codec compresses the whole archive. Any codec works:
 #include <sc/archive/codec_gzip.h>
 #include <sc/archive/codec_xz.h>
 
-const std::string packed = sc::compression::gzip{}.compress(text);  // a .gz
-const std::string small = sc::compression::xz{9}.compress(text);    // the level in the constructor
-const std::string again = sc::compression::gzip{}.decompress(packed);
+const std::string packed = sc::archive::gzip{}.compress(text);  // a .gz
+const std::string small = sc::archive::xz{9}.compress(text);    // the level in the constructor
+const std::string again = sc::archive::gzip{}.decompress(packed);
 
-if (const auto codec = sc::compression::detect(bytes)) text = codec->decompress(bytes);
+if (const auto codec = sc::archive::detect(bytes)) text = codec->decompress(bytes);
 ```
 
 | Codec | Header | Levels (default) | |

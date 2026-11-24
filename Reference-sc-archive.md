@@ -6,9 +6,9 @@
 ```
 
 CMake: `find_package(sc-archive CONFIG REQUIRED)`, target `sc::sc-archive` (static) or
-`sc::sc-archive-shared`. apt: `simply-cpp-archive-dev`. First release: 1.0.0. Guide:
-[Archives and compression](Archive). Namespaces `sc::archive` (formats) and `sc::compression`
-(codecs).
+`sc::sc-archive-shared`. apt: `simply-cpp-archive-dev`. First release: 1.0.0; now 4.0.0. Guide:
+[Archives and compression](Archive). Namespace `sc::archive`, formats and codecs alike (the codecs
+were in `sc::compression` until 4.0.0).
 
 The header is `<sc/archive/archive.h>` (`sc_archive.h` until 3.0.0); under `sc/archive/` it no
 longer clashes with libarchive's own `archive.h`.
@@ -20,7 +20,7 @@ longer clashes with libarchive's own `archive.h`.
 - [sc::archive::writer](#scarchivewriter)
 - [sc::archive::entry, method, kind](#scarchiveentry-method-kind)
 - [sc::archive::format](#scarchiveformat)
-- [sc::compression::codec, detect](#sccompressioncodec-detect)
+- [sc::archive::codec, detect](#scarchivecodec-detect)
 - [The codecs](#the-codecs)
 
 ## sc::archive: open, from_memory, create
@@ -29,7 +29,7 @@ longer clashes with libarchive's own `archive.h`.
 |---|---|
 | `reader open(const std::filesystem::path &file);` | The archive in a file, its format found from its first bytes (ZIP, tar), a compressed stream (gzip, bzip2, xz, zstd) decompressed first. Throws `std::runtime_error` when it can't be read or isn't an archive. |
 | `reader from_memory(std::string bytes);` | The same, from an archive held in memory. |
-| `writer create(const std::filesystem::path &file, kind as = kind::zip, std::shared_ptr<const compression::codec> around = {});` | A new archive; an existing file is replaced. `around` compresses the whole archive, for tar only: ZIP throws `std::invalid_argument`. |
+| `writer create(const std::filesystem::path &file, kind as = kind::zip, std::shared_ptr<const archive::codec> around = {});` | A new archive; an existing file is replaced. `around` compresses the whole archive, for tar only: ZIP throws `std::invalid_argument`. |
 
 ## sc::archive::reader
 
@@ -74,9 +74,9 @@ What each format implements (`archive_format.h`); `archive.h` picks one.
 | `format::zip_reader` | `archive_zip.h` | `zip_reader(path)`, `zip_reader(std::string bytes)`, `static bool recognizes(bytes)` ("PK\3\4", or "PK\5\6" when empty). libzip; reads whatever methods it was built with. |
 | `format::zip_writer` | `archive_zip.h` | `zip_writer(path)`: stored or deflated entries. |
 | `format::tar_reader` | `archive_tar.h` | `tar_reader(path)`, `tar_reader(std::string bytes)`, `static bool recognizes(bytes)` (a first header whose checksum is right). ustar, pax, GNU long names, base-256 sizes; links and devices skipped, a leading `./` dropped, a repeated name replacing the earlier. Held in memory. |
-| `format::tar_writer` | `archive_tar.h` | `tar_writer(path, std::shared_ptr<const compression::codec> around = {})`: ustar, with pax headers for long names and sizes past 8 GiB; written to `<file>.part`, then renamed. |
+| `format::tar_writer` | `archive_tar.h` | `tar_writer(path, std::shared_ptr<const archive::codec> around = {})`: ustar, with pax headers for long names and sizes past 8 GiB; written to `<file>.part`, then renamed. |
 
-## sc::compression::codec, detect
+## sc::archive::codec, detect
 
 `codec.h`.
 
@@ -89,7 +89,7 @@ What each format implements (`archive_format.h`); `archive.h` picks one.
 
 ## The codecs
 
-Each takes its level in the constructor and throws `std::invalid_argument` outside the range. All
+`sc::archive::gzip`, `deflate`, `bzip2`, `xz` and `zstd`, each a `codec`. Each takes its level in the constructor and throws `std::invalid_argument` outside the range. All
 but raw deflate decompress several streams one after the other.
 
 | Class | Header | Levels (default) | Library |

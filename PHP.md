@@ -29,7 +29,7 @@ SC\Pdf::protect('/tmp/report.pdf', '/tmp/report.pdf', ['owner_password' => $secr
 SC\Pdf::pageCount('/tmp/report.pdf');
 ```
 
-The options are [sc::html2pdf's](Reference-sc-html2pdf) by name: `size`, `landscape`,
+The options are [`sc::html2pdf::options`](Reference-sc-html2pdf)' by name: `size`, `landscape`,
 `margins` (`top`, `right`, `bottom`, `left`, `first_top`, in mm), `header`, `footer`, `css`,
 `base_url`, `media`, `toc_page`, `toc_title`, `outline`, `metadata`, `user_password`,
 `owner_password`, `split_boxes`, `draw_margins`, `builtin_fonts`, `image_resolution`, and the extension's own
@@ -61,8 +61,7 @@ try {
 
 php-fpm's own `request_terminate_timeout` (wall clock) still applies, and still ends the worker.
 
-**Packaging.** One package per Ubuntu release, for the PHP it ships (jammy 8.1, noble 8.3,
-resolute 8.5), depending on that PHP's module API (`phpapi-<api>`). It installs `sc.so` in
+**Packaging.** One package per Ubuntu release, for the PHP it ships (noble 8.3, resolute 8.5), depending on that PHP's module API (`phpapi-<api>`). It installs `sc.so` in
 PHP's extension directory and `sc.ini` (priority 30) in `/etc/php/<version>/mods-available`,
 runs `phpenmod -s ALL sc` and restarts php-fpm when it runs; upgrades restart it, removal runs
 `phpdismod` and restarts it.

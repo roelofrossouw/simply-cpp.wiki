@@ -1,23 +1,24 @@
 # sc-rest-server reference
 
-Header: `#include <sc/rest-server/rest_server.h>` · Namespace: `sc` · CMake: `find_package(sc-rest-server CONFIG REQUIRED)`,
+Header: `#include <sc/rest-server/server.h>` · Namespace: `sc::rest_server` · CMake: `find_package(sc-rest-server CONFIG REQUIRED)`,
 target `sc::sc-rest-server` (static) or `sc::sc-rest-server-shared` · Packages:
-`simply-cpp-rest-server`, `simply-cpp-rest-server-dev`
+`simply-cpp-rest-server`, `simply-cpp-rest-server-dev` · Version: 3.0.0 (the names lost their `rest_` prefix and moved
+into `sc::rest_server` in 3.0.0; `sc::ip_endpoint` comes from [sc-net](Reference-sc-net))
 
 For a task-oriented introduction, see the [REST server guide](REST-Server).
 
 ## Contents
 
-- [rest_request](#rest_request)
+- [request](#request)
 - [content_type](#content_type)
 - [content_type_headers](#content_type_headers)
 - [content_type_header()](#content_type_header)
-- [rest_content_type](#rest_content_type)
-- [rest_response](#rest_response)
-- [rest_handler](#rest_handler)
+- [media_type](#media_type)
+- [response](#response)
+- [handler](#handler)
 - [jwt_credential_validator](#jwt_credential_validator)
 - [jwt_configuration](#jwt_configuration)
-- [rest_server](#rest_server)
+- [server](#server)
   - [constructor and destructor](#constructor-and-destructor)
   - [get(), post()](#get-post)
   - [bearer_get(), bearer_post()](#bearer_get-bearer_post)
@@ -30,7 +31,7 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
   - [documentation()](#documentation)
   - [documentation_needs_token()](#documentation_needs_token)
   - [log_level()](#log_level)
-  - [Documented parameters: sc::rest_parameter](#documented-parameters-screst_parameter)
+  - [Documented parameters: sc::rest_server::parameter](#documented-parameters-screst_serverparameter)
   - [trusted_proxies()](#trusted_proxies)
   - [group()](#group)
   - [deprecated()](#deprecated)
@@ -42,10 +43,10 @@ For a task-oriented introduction, see the [REST server guide](REST-Server).
 
 ---
 
-## rest_request
+## request
 
 ```cpp
-struct rest_request {
+struct request {
     std::string method;
     std::string path;
     std::string body;
@@ -56,6 +57,9 @@ struct rest_request {
     nlohmann::json query = nlohmann::json::object();
     std::string content_type;
     nlohmann::json json;
+    nlohmann::json parameters = nlohmann::json::object();
+    std::string peer_address;
+    std::map<std::string, std::string> headers;
 };
 ```
 
@@ -65,7 +69,7 @@ What a handler receives for each request.
 |---|---|
 | `method` | The HTTP method, `"GET"` or `"POST"`. |
 | `path` | The path, without the query string: `/echo` for `/echo?one=abc&two=5`. (Before sc-rest-server 1.1.15 it included the query string.) |
-| `body` | The request body. Read only when the request has a `Content-Length` header; empty otherwise. |
+| `body` | The request body, when the request has a `Content-Length` header or a chunked body (`Transfer-Encoding: chunked`, since 2.0.3); empty otherwise. |
 | `authorization` | The value of the `Authorization` header, or empty. |
 | `remote_address` | The client's IP address. |
 | `claims` | For [`bearer_get()`/`bearer_post()`](#bearer_get-bearer_post) routes, the verified access token's payload: `sub`, `source`, `type`, `iat`, `exp`. `null` for other routes. |
@@ -84,7 +88,7 @@ enum class content_type { text, json, csv, binary };
 ```
 
 The usual response content types. Any other can be given as a string through
-[`rest_content_type`](#rest_content_type).
+[`media_type`](#media_type).
 
 ## content_type_headers
 
@@ -108,48 +112,48 @@ constexpr std::string_view content_type_header(const content_type type);
 Returns `content_type_headers[type]`.
 
 ```cpp
-static_assert(sc::content_type_header(sc::content_type::json) == "application/json");
+static_assert(sc::rest_server::content_type_header(sc::rest_server::content_type::json) == "application/json");
 ```
 
-## rest_content_type
+## media_type
 
 ```cpp
-class rest_content_type {
+class media_type {
 public:
-    rest_content_type(const content_type type = content_type::text);
-    rest_content_type(std::string value);
-    rest_content_type(const char *value);
+    media_type(const content_type type = content_type::text);
+    media_type(std::string value);
+    media_type(const char *value);
 
     [[nodiscard]] const std::string &value() const;
     operator const std::string &() const;
-    friend bool operator==(const rest_content_type &, const rest_content_type &) = default;
+    friend bool operator==(const media_type &, const media_type &) = default;
 };
 ```
 
 A response's `Content-Type` header value. The constructors are implicit, so a
-`content_type` enumerator and any string can be used wherever a `rest_content_type` is expected.
+`content_type` enumerator and any string can be used wherever a `media_type` is expected.
 
-- `rest_content_type(content_type)`: the header from [`content_type_header()`](#content_type_header);
+- `media_type(content_type)`: the header from [`content_type_header()`](#content_type_header);
   default `content_type::text` (`text/plain; charset=utf-8`).
-- `rest_content_type(std::string)`, `rest_content_type(const char *)`: the given header value,
+- `media_type(std::string)`, `media_type(const char *)`: the given header value,
   used as is.
 - `value()` and the conversion to `const std::string &`: the header value.
 - `operator==`: compares the header values.
 
 ```cpp
-sc::rest_content_type a = sc::content_type::json;
-sc::rest_content_type b = "image/png";
+sc::rest_server::media_type a = sc::rest_server::content_type::json;
+sc::rest_server::media_type b = "image/png";
 const std::string header = a;              // "application/json"
 bool same = (a == "application/json");     // true
 ```
 
-## rest_response
+## response
 
 ```cpp
-struct rest_response {
+struct response {
     int status = 200;
     std::string body; // bytes: binary bodies may contain zero bytes
-    rest_content_type content_type;
+    media_type content_type;
 };
 ```
 
@@ -162,14 +166,14 @@ What a handler returns.
 | `content_type` | `content_type::text` | Sent as the `Content-Type` header. |
 
 ```cpp
-return sc::rest_response{201, R"({"id":7})", sc::content_type::json};
-return sc::rest_response{200, png_bytes, "image/png"};
+return sc::rest_server::response{201, R"({"id":7})", sc::rest_server::content_type::json};
+return sc::rest_server::response{200, png_bytes, "image/png"};
 ```
 
-## rest_handler
+## handler
 
 ```cpp
-using rest_handler = std::function<rest_response(const rest_request &)>;
+using handler = std::function<rest_server::response(const rest_server::request &)>;
 ```
 
 A route handler. If it throws a `std::exception`, the client receives
@@ -204,21 +208,21 @@ Settings for [`configure_jwt()`](#configure_jwt). Tokens are signed with HMAC-SH
 | `refresh_token_lifetime` | 3 hours | Must be positive. |
 | `validate_credentials` | empty | Must be set. |
 
-## rest_server
+## server
 
 ```cpp
-class rest_server {
+class server {
 public:
-    explicit rest_server(ip_endpoint endpoint);
-    ~rest_server();
+    explicit server(ip_endpoint endpoint);
+    ~server();
 
-    rest_server(const rest_server &) = delete;
-    rest_server &operator=(const rest_server &) = delete;
+    server(const rest_server::server &) = delete;
+    rest_server::server &operator=(const rest_server::server &) = delete;
 
-    void get(std::string path, rest_handler handler);
-    void post(std::string path, rest_handler handler);
-    void bearer_get(std::string path, rest_handler handler);
-    void bearer_post(std::string path, rest_handler handler);
+    void get(std::string path, rest_server::handler handler);
+    void post(std::string path, rest_server::handler handler);
+    void bearer_get(std::string path, rest_server::handler handler);
+    void bearer_post(std::string path, rest_server::handler handler);
     void configure_jwt(jwt_configuration configuration);
 
     void run();
@@ -234,11 +238,11 @@ An HTTP server on one IPv4 endpoint. Not copyable. Register routes and JWT first
 ### constructor and destructor
 
 ```cpp
-explicit rest_server(ip_endpoint endpoint);
-~rest_server();
+explicit server(ip_endpoint endpoint);
+~server();
 ```
 
-Creates a server for `endpoint` (see `sc::ip_endpoint` in [Networking](Networking)). Nothing is
+Creates a server for `endpoint` (`sc::ip_endpoint`, from sc-net: `<sc/net/ip_endpoint.h>`; see [Networking](Networking)). Nothing is
 bound until [`run()`](#run).
 
 - Throws `std::invalid_argument` if `endpoint.host` is empty or `endpoint.port` is not 1 to 65535.
@@ -246,17 +250,17 @@ bound until [`run()`](#run).
 - The destructor calls `stop()`. Join any thread running `run()` before the server is destroyed.
 
 ```cpp
-sc::rest_server server{{"127.0.0.1", 8080}};
-sc::rest_server other{sc::ip_endpoint::parse("0.0.0.0:9090")};
+sc::rest_server::server server{{"127.0.0.1", 8080}};
+sc::rest_server::server other{sc::ip_endpoint::parse("0.0.0.0:9090")};
 ```
 
 ### get(), post()
 
 ```cpp
-void get(std::string path, rest_handler handler);
-void post(std::string path, rest_handler handler);
-void get(std::string path, rest_handler handler, std::string description);  // since 1.2.0
-void post(std::string path, rest_handler handler, std::string description); // since 1.2.0
+void get(std::string path, rest_server::handler handler);
+void post(std::string path, rest_server::handler handler);
+void get(std::string path, rest_server::handler handler, std::string description);  // since 1.2.0
+void post(std::string path, rest_server::handler handler, std::string description); // since 1.2.0
 ```
 
 The `description` is what the [documentation](#http-endpoints-of-the-documentation) says of
@@ -273,10 +277,10 @@ Throws:
 ### bearer_get(), bearer_post()
 
 ```cpp
-void bearer_get(std::string path, rest_handler handler);
-void bearer_post(std::string path, rest_handler handler);
-void bearer_get(std::string path, rest_handler handler, std::string description);  // since 1.2.0
-void bearer_post(std::string path, rest_handler handler, std::string description); // since 1.2.0
+void bearer_get(std::string path, rest_server::handler handler);
+void bearer_post(std::string path, rest_server::handler handler);
+void bearer_get(std::string path, rest_server::handler handler, std::string description);  // since 1.2.0
+void bearer_post(std::string path, rest_server::handler handler, std::string description); // since 1.2.0
 ```
 
 Registers a GET or POST route that requires an `Authorization: Bearer <access_token>` header
@@ -298,7 +302,7 @@ Throws:
   is running.
 
 ```cpp
-sc::rest_response account(const sc::rest_request &request) {
+sc::rest_server::response account(const sc::rest_server::request &request) {
     return {200, "Hello " + request.claims.at("sub").get<std::string>()};
 }
 
@@ -373,7 +377,7 @@ For a server that ran before, it reports that earlier run's end (`false`) until 
 called again.
 
 ```cpp
-std::thread server_thread{&sc::rest_server::run, &server}; // server.run() on its own thread
+std::thread server_thread{&sc::rest_server::server::run, &server}; // server.run() on its own thread
 if (!server.wait_until_running()) throw std::runtime_error{"server did not start"};
 // ...
 server.stop();
@@ -440,23 +444,23 @@ static void log_level(sc::log_level level);
 
 What oatpp writes to stderr, for every server in the process (since 1.3.2): `warning` (the default)
 its errors and warnings, `error` only errors, `info` also its info messages, `debug` also its debug
-and verbose ones. `sc::log_level` is sc-core's (`log_level.h`, syslog's levels). May be called before
+and verbose ones. `sc::log_level` is sc-core's (`<sc/core/log_level.h>`, syslog's levels). May be called before
 or while a server runs.
 
-### Documented parameters: sc::rest_parameter
+### Documented parameters: sc::rest_server::parameter
 
 ```cpp
-enum class rest_parameter_type { string, integer, number, boolean };
+enum class parameter_type { string, integer, number, boolean };
 
-struct rest_parameter {
+struct parameter {
     std::string name;
     std::string description;
     bool required = false;                                   // path parameters always are
-    rest_parameter_type type = rest_parameter_type::string;
+    parameter_type type = parameter_type::string;
     std::string example;                                     // shown, and filled in, by Swagger UI
 };
 
-void get(std::string path, rest_handler handler, std::string description, std::vector<rest_parameter> parameters);
+void get(std::string path, rest_server::handler handler, std::string description, std::vector<rest_server::parameter> parameters);
 void post(...);  void bearer_get(...);  void bearer_post(...);   // the same arguments
 ```
 

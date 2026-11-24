@@ -2,7 +2,8 @@
 
 Headers: `<sc/mupdf/mupdf.h>` (reading), `<sc/mupdf/mupdf_writer.h>` (writing) · Namespace: `sc::mupdf` · CMake:
 `find_package(sc-mupdf CONFIG REQUIRED)`, target `sc::sc-mupdf` (static) or
-`sc::sc-mupdf-shared` · Packages: `simply-cpp-mupdf`, `simply-cpp-mupdf-dev` · **Licence:
+`sc::sc-mupdf-shared` · Packages: `simply-cpp-mupdf6` (runtime, 6.x), `simply-cpp-mupdf-dev`, the demos in
+`simply-cpp-mupdf-tools` · **Licence:
 AGPL-3.0** (see [PDF engines](PDF-Engines); [sc-pdflite](Reference-sc-pdflite#writerh) is the Apache-2.0
 alternative for writing)
 
@@ -13,7 +14,7 @@ For a task-oriented introduction, see the [MuPDF guide](MuPDF).
 - [mupdf.h](#mupdfh): [error](#error), [document](#document), [pages](#pages), [page](#page), [blocks](#blocks), [block](#block), [line](#line), [iterator](#iterator)
 - [mupdf_writer.h](#mupdf_writerh): [writer](#writer)
 
-Positions are `sc::rect`s in points (1/72 inch) from the page's top-left corner, x to the right
+Positions are `sc::rect`s ([sc-geometry](Reference-sc-geometry)) in points (1/72 inch) from the page's top-left corner, x to the right
 and y down.
 
 ---
@@ -67,9 +68,10 @@ when first needed.
 |---|---|
 | `index()`, `number()` | From 0, and from 1. |
 | `bounds()` | The page's size and position, in points. |
-| `blocks()` | The page's text, read now, as a range of blocks. |
+| `blocks(images = image_blocks::kept)` | The page's text, read now, as a range of blocks, with its images as blocks of their own unless `image_blocks::left_out` (since 4.3.0): kept, an image between two runs of text splits them into separate text blocks; left out, MuPDF groups the text as if the images weren't there. |
 | `text(block_separator = "\n\n", line_separator = "\n")` | All its text. |
 | `png(scale = 1.5)` | The page drawn as PNG bytes, `scale` pixels per point. A scale of 0 or less throws `std::invalid_argument`. |
+| `jpeg(scale = 1.5, quality = 85)` | The same as a JPEG of `quality` 1 to 100, smaller for a preview. Needs MuPDF 1.23 or newer (noble's, resolute's); with an older one it throws `error`. Since 4.2.0. |
 
 ### blocks
 
@@ -86,6 +88,7 @@ them. Move-only.
 | `line_count()` | The number of lines. |
 | `text(line_separator = "\n")` | Its lines' text, those with any, joined. |
 | `font_size()`, `bold()`, `font_name()` | Its first line's (see `line`). |
+| `image_png()` | An image block's picture as a PNG at its own resolution (the pixels the PDF holds, not the page drawn), drawn into `bbox()` on the page; empty for other blocks. Since 4.4.0. |
 
 ### line
 
@@ -112,10 +115,10 @@ Used by `pages`, `blocks` and `block`: each iteration has its own place.
 ### writer
 
 ```cpp
-class writer : public canvas {
+class writer : public graphics::canvas {
 public:
-    explicit writer(const std::filesystem::path &filename, page_size size = page_size::A4,
-                    orientation turned = orientation::portrait);   // sc-graphics' page.h
+    explicit writer(const std::filesystem::path &filename, graphics::page_size size = graphics::page_size::A4,
+                    graphics::orientation turned = graphics::orientation::portrait);   // sc-graphics' page.h
     ~writer() override;
     writer(writer &&) noexcept;
     writer &operator=(writer &&) noexcept;
@@ -129,15 +132,15 @@ public:
     double page_height() const;
     void draw_image(const std::filesystem::path &filename, const rect &pos);
     void add_link(const std::string &url, const rect &pos);
-    // and everything sc::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
+    // and everything sc::graphics::canvas has: draw(shape, appearance), draw(line, stroke), draw(text, fill),
     // draw(paragraph, fill), draw(drawing), draw(drawing, rect), text_width(text), text_x_height(font), text_cap_height(font)
 };
 ```
 
-The same members as [`sc::pdflite::writer`](Reference-sc-pdflite#pdf), written with MuPDF. Differences: MuPDF's
+The same members as [`sc::pdflite::writer`](Reference-sc-pdflite#writerh) (but for its links to pages, bookmarks, metadata, passwords, built-in fonts and image resolution), written with MuPDF. Differences: MuPDF's
 failures throw `error` (`close()` when the file can't be saved, `draw_image()` for a file MuPDF
 can't read as an image); x and cap heights come from the glyphs' outlines; fonts are subset only
 with MuPDF 1.27 and later. A colour's alpha is its transparency, as in sc-pdflite. The page size and orientation are
-`sc::page_size` and `sc::orientation` from [page.h](Reference-sc-graphics#pageh) (sc-mupdf 3.0
+`sc::graphics::page_size` and `sc::graphics::orientation` from [page.h](Reference-sc-graphics#pageh) (sc-mupdf 3.0
 dropped its own `sc::mupdf::page_size`). Not copyable; movable; not
 thread-safe.

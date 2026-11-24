@@ -1,33 +1,37 @@
 # sc-graphics reference
 
-Headers: `<sc/graphics/canvas.h>`, `<sc/graphics/drawing.h>`, `<sc/graphics/font.h>`, `<sc/graphics/text.h>`, `<sc/graphics/paint.h>`, `<sc/graphics/page.h>` · Namespace: `sc` · CMake:
+Headers: `<sc/graphics/canvas.h>`, `<sc/graphics/drawing.h>`, `<sc/graphics/font.h>`, `<sc/graphics/text.h>`, `<sc/graphics/paint.h>`, `<sc/graphics/page.h>` · Namespace: `sc::graphics` · CMake:
 `find_package(sc-graphics CONFIG REQUIRED)`, target `sc::sc-graphics` (static) or
 `sc::sc-graphics-shared` · Packages: `simply-cpp-graphics`, `simply-cpp-graphics-dev`
 
-The drawing interface that [sc-image](Reference-sc-image) (`sc::image`, OpenCV) and
-[sc-pdflite](Reference-sc-pdflite#writerh) (`sc::pdflite::writer`, sc-pdflite) implement. Shapes are sc-core's
-[geometry](Geometry) and colours `sc::color`. For a task-oriented introduction, see the
+The drawing interface that [sc-image](Reference-sc-image) (`sc::image::picture`, OpenCV),
+[sc-pdflite](Reference-sc-pdflite#writerh) (`sc::pdflite::writer`) and [sc-mupdf](Reference-sc-mupdf)
+(`sc::mupdf::writer`) implement. Since sc-graphics 8.0.0 everything here is in `sc::graphics`; shapes
+are [sc-geometry](Reference-sc-geometry)'s types (`<sc/geometry/*.h>`, CMake `sc::sc-geometry`, package
+`simply-cpp-geometry-dev`), which stay in plain `sc::` (`sc::rect`, `sc::path`, `sc::transform`), as do
+sc-core's colours (`sc::color`). Unqualified names in the declarations below are in `sc::graphics`, or
+`sc::` for the geometry. For a task-oriented introduction, see the
 [Graphics guide](Graphics).
 
 ## Contents
 
-- [canvas.h](#canvash) - `sc::font`, `sc::text`, `sc::canvas`
-- [paint.h](#painth) - `sc::stroke`, `sc::fill`, `sc::fill_rule`, `sc::appearance`
-- [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::typeface`, `sc::font_face`
-- [standard_font.h](#standard_fonth) - `sc::standard_font`, PDF's built-in fonts
-- [paragraph.h](#paragraphh) - `sc::paragraph`, `sc::align`, `sc::wrap`
-- [page.h](#pageh) - `sc::page_size`, `sc::orientation`, `sc::page_dimensions`, `sc::page_size_from`
-- [drawing.h](#drawingh) - `sc::drawing`, `sc::drawable`, `sc::label`
+- [canvas.h](#canvash) - `sc::graphics::font`, `sc::graphics::text`, `sc::graphics::canvas`
+- [paint.h](#painth) - `sc::graphics::stroke`, `sc::graphics::fill`, `sc::graphics::fill_rule`, `sc::graphics::appearance`
+- [typeface.h, font_face.h](#typefaceh-font_faceh) - `sc::graphics::typeface`, `sc::graphics::font_face`
+- [standard_font.h](#standard_fonth) - `sc::graphics::standard_font`, PDF's built-in fonts
+- [paragraph.h](#paragraphh) - `sc::graphics::paragraph`, `sc::graphics::align`, `sc::graphics::wrap`
+- [page.h](#pageh) - `sc::graphics::page_size`, `sc::graphics::orientation`, `sc::graphics::page_dimensions`, `sc::graphics::page_size_from`
+- [drawing.h](#drawingh) - `sc::graphics::drawing`, `sc::graphics::drawable`, `sc::graphics::label`
 
 ---
 
 ## canvas.h
 
 ```cpp
-#include <sc/graphics/canvas.h>   // also brings font.h, text.h, paint.h and drawing.h, and sc-core's geometry and transform.h
+#include <sc/graphics/canvas.h>   // also brings font.h, text.h, paint.h, paragraph.h, bitmap.h and drawing.h, sc-geometry's shapes and transform.h, and sc-core's color.h
 ```
 
-### `struct sc::font`
+### `struct sc::graphics::font`
 
 ```cpp
 struct font {
@@ -49,7 +53,7 @@ struct font {
 };
 ```
 
-A typeface and size. `family` is a name or a generic `"sans-serif"`, `"serif"` or `"monospace"`; `size` is the em size in the canvas's units (points on a PDF, pixels on an image); `weight` is a CSS weight (400 regular, 700 bold); `style` is a style name that wins over weight and italic where the canvas can use it. A canvas picks the closest font it has. `sc::font{"serif", 14}`, `sc::font::bold("sans-serif", 24)`.
+A typeface and size. `family` is a name or a generic `"sans-serif"`, `"serif"` or `"monospace"`; `size` is the em size in the canvas's units (points on a PDF, pixels on an image); `weight` is a CSS weight (400 regular, 700 bold); `style` is a style name that wins over weight and italic where the canvas can use it. A canvas picks the closest font it has. `sc::graphics::font{"serif", 14}`, `sc::graphics::font::bold("sans-serif", 24)`.
 
 | Member | Description |
 |---|---|
@@ -58,56 +62,56 @@ A typeface and size. `family` is a name or a generic `"sans-serif"`, `"serif"` o
 | `width(text)` | How far `text` (UTF-8) advances in its face at its size: the glyphs' advances, no kerning. 0 without a face. |
 | `ascender()`, `descender()`, `line_height()`, `x_height()`, `cap_height()` | Its face's metrics at its size (ascender and descender both positive). |
 
-### `struct sc::text`
+### `struct sc::graphics::text`
 
 ```cpp
 struct text {
     std::string content;   // UTF-8
     point position;        // where the baseline starts
-    sc::font font;
+    sc::graphics::font font;
 };
 ```
 
-A line of text to draw: `sc::text{"Total", {50, 100}, {"serif", 14}}`.
+A line of text to draw: `sc::graphics::text{"Total", {50, 100}, {"serif", 14}}`.
 
-### `class sc::canvas`
+### `class sc::graphics::canvas`
 
-Something to draw on, such as an `sc::image` (sc-image) or an `sc::pdflite::writer` (sc-pdflite), so the same calls draw on either. Coordinates are the canvas's own, from the top-left corner, y down.
+Something to draw on, such as an `sc::image::picture` (sc-image), an `sc::pdflite::writer` (sc-pdflite) or an `sc::mupdf::writer` (sc-mupdf), so the same calls draw on any of them. Coordinates are the canvas's own, from the top-left corner, y down.
 
 | Signature | Description |
 |---|---|
-| `template<typename T> void draw(const rect_<T> &shape, const sc::appearance &look = {});` | Outline painted by the appearance's stroke (black, 1 wide, by default), inside by its fill (none by default). A colour or a stroke converts to an appearance (an outline only); `{stroke, fill}` gives both. |
+| `template<typename T> void draw(const rect_<T> &shape, const sc::graphics::appearance &look = {});` | Outline painted by the appearance's stroke (black, 1 wide, by default), inside by its fill (none by default). A colour or a stroke converts to an appearance (an outline only); `{stroke, fill}` gives both. |
 | `template<Numeric T> void draw(const rounded_rect_<T> &shape, look);` | Corners rounded with its radius, at most half the shorter side; a radius of 0 is a plain rectangle. |
 | `template<Numeric T> void draw(const rotated_rect_<T> &shape, look);` | Its corner polygon. |
 | `template<Numeric T> void draw(const polygon_<T> &shape, look);` | A closed polygon; fewer than two points draw nothing. |
 | `template<Numeric T> void draw(const circle_<T> &shape, look);` | A radius of 0 draws nothing. |
-| `template<Numeric T> void draw(const line_<T> &shape, const sc::stroke &stroke = {});` | A straight line; it has no inside. |
+| `template<Numeric T> void draw(const line_<T> &shape, const sc::graphics::stroke &stroke = {});` | A straight line; it has no inside. |
 | `void draw(const bitmap &picture, const rect &position);` | A raster image (PNG or JPEG) stretched to fill `position`, as HTML places one; an empty position draws nothing. Since 5.3.0. |
-| `void draw(const text &sample, const sc::fill &fill = color::Black);` | A line of text, its glyphs filled. |
-| `std::string draw(const paragraph &text, const sc::fill &fill = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
+| `void draw(const text &sample, const sc::graphics::fill &fill = color::Black);` | A line of text, its glyphs filled. |
+| `std::string draw(const paragraph &text, const sc::graphics::fill &fill = color::Black);` | Text wrapped into `text.area` and aligned, measured with this canvas's `text_width()`: the first baseline the font's ascender below the top, then a line every `line_spacing` x the size while they fit the height. Returns the text that didn't fit, from its first line on (empty when it all did). |
 | `double text_width(const text &sample);` | How far `sample` advances in its own font, in the canvas's units: the width it takes when drawn. 0 for empty text or a size of 0. |
 | `double text_x_height(const font &font = {});` `double text_cap_height(const font &font = {});` | The height of a lowercase x and a capital H in `font`. |
 | `virtual void push_clip(const path &shape);` `virtual void pop_clip();` | Limits what's drawn to inside `shape` (nonzero) until the matching `pop_clip()`; clips nest. Public since 5.3.0 (a canvas that doesn't implement them doesn't clip). |
 
-Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. `sc::stroke::none()`, `sc::fill::none()` or a transparent colour leaves that part out, as does a stroke width of 0. The `draw()` calls reduce everything to the primitives below.
+Each shape is a template over its flavour (`rect` or `rect_i`, `circle` or `circle_i`, ...), drawn in doubles. `sc::graphics::stroke::none()`, `sc::graphics::fill::none()` or a transparent colour leaves that part out, as does a stroke width of 0. The `draw()` calls reduce everything to the primitives below.
 
 | Primitive | |
 |---|---|
-| `virtual void paint_polygon(const polygon &, const sc::appearance &) = 0;` | |
-| `virtual void paint_circle(const circle &, const sc::appearance &) = 0;` | |
-| `virtual void paint_line(const line &, const sc::stroke &) = 0;` | |
-| `virtual void paint_text(const text &, const sc::fill &) = 0;` | |
+| `virtual void paint_polygon(const polygon &, const sc::graphics::appearance &) = 0;` | |
+| `virtual void paint_circle(const circle &, const sc::graphics::appearance &) = 0;` | |
+| `virtual void paint_line(const line &, const sc::graphics::stroke &) = 0;` | |
+| `virtual void paint_text(const text &, const sc::graphics::fill &) = 0;` | |
 | `virtual void paint_bitmap(const bitmap &, const transform &placement) = 0;` | The image's unit square ((0, 0) its top-left corner, (1, 1) its bottom-right) through `placement` onto the canvas: any affine transform, so a drawing can turn or mirror it. Since 5.3.0 (which is why the engines built before it are upgraded with it). |
 | `virtual double measure_width(const text &) = 0;` | For `text_width()`: content not empty, size above 0. |
 | `virtual double measure_x_height(const font &) = 0;` `virtual double measure_cap_height(const font &) = 0;` | Size above 0. |
-| `virtual void paint_rounded_rect(const rounded_rect &, const sc::appearance &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
+| `virtual void paint_rounded_rect(const rounded_rect &, const sc::graphics::appearance &);` | The radius is above 0 and at most half the shorter side. Defaults to a polygon with eight segments per corner. |
 
 A shape's primitive gets an appearance whose stroke or fill is `none()` for a part that wouldn't show, and is only called when something shows. Which stroke and fill features it draws is up to the canvas (see [paint.h](#painth)).
 
 ```cpp
-void label(sc::canvas &on, const sc::rect &box, const std::string &name) {
+void label(sc::graphics::canvas &on, const sc::rect &box, const std::string &name) {
     on.draw(sc::rounded_rect{box, 4}, {sc::color::Black, sc::color{0.9, 0.95, 1}});
-    on.draw(sc::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
+    on.draw(sc::graphics::text{name, {box.left() + 4, box.bottom() - 4}, {"sans-serif", 10}});
 }
 ```
 
@@ -142,18 +146,18 @@ class appearance {
 public:
     appearance();                                          // a black outline 1 wide, no fill
     appearance(const sc::color &outline);                  // a colour converts: an outline only
-    appearance(const sc::stroke &stroke, const sc::fill &fill = {}); // a stroke converts; {stroke, fill}
-    static appearance filled(const sc::fill &fill);        // only the inside
+    appearance(const sc::graphics::stroke &stroke, const sc::graphics::fill &fill = {}); // a stroke converts; {stroke, fill}
+    static appearance filled(const sc::graphics::fill &fill);        // only the inside
     static appearance none();
-    const sc::stroke &stroke() const;  const sc::stroke &stroke(const sc::stroke &value);
-    const sc::fill &fill() const;      const sc::fill &fill(const sc::fill &value);
+    const sc::graphics::stroke &stroke() const;  const sc::graphics::stroke &stroke(const sc::graphics::stroke &value);
+    const sc::graphics::fill &fill() const;      const sc::graphics::fill &fill(const sc::graphics::fill &value);
     bool visible() const;                                  // a visible stroke or fill
 };
 ```
 
 How a shape is painted, apart from the shape itself: a stroke for the outline (centred on the edge, in the canvas's units), a fill for the inside. Transparency is the colour's alpha, for strokes, fills and text: 0 leaves the part out; sc-pdflite and sc-mupdf paint partial alpha as it is, sc-image paints it opaque. The fill rule decides how a path's overlapping subpaths fill: nonzero, or even-odd (a subpath inside another cuts a hole). Canvases that flatten paths into separate polygons ignore it; sc-image, sc-pdflite and sc-mupdf keep it.
 
-A fill can be an `sc::linear_gradient` (below). Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; radial gradients and patterns or images for fills.
+A fill can be an `sc::graphics::linear_gradient` (below). Planned, with each engine drawing what it supports and ignoring the rest (the calls stay the same): dash patterns, line caps and joins, nibs, and gradient or pattern paint for strokes; radial gradients and patterns or images for fills.
 
 ```cpp
 class linear_gradient {
@@ -165,7 +169,7 @@ public:
     sc::color colour_at(double offset) const;             // between the stops either side; the ends past them
     linear_gradient transformed(const transform &change) const;   // through any transform
 };
-// sc::fill: fill(const linear_gradient &, fill_rule = nonzero); gradient() gives it; colour() its middle colour
+// sc::graphics::fill: fill(const linear_gradient &, fill_rule = nonzero); gradient() gives it; colour() its middle colour
 ```
 
 Colour lines run straight across the line from `from` to `to`. sc-image draws it, each pixel the colour at its centre; sc-pdflite and sc-mupdf fill with its middle colour for now. A drawing's `apply()` and flips carry gradients with their shapes. Since sc-graphics 5.1.0.
@@ -178,31 +182,33 @@ Colour lines run straight across the line from `from` to `to`. sc-image draws it
 #include <sc/graphics/font.h>   // brings both
 ```
 
-### `class sc::typeface`
+### `class sc::graphics::typeface`
 
-A family (DejaVu Sans, Roboto) with every installed style of it, found through fontconfig (scalable fonts only). Generic names aren't typefaces: an `sc::font` resolves them to one.
+A family (DejaVu Sans, Roboto) with every installed style of it, found through fontconfig (scalable fonts only). Generic names aren't typefaces: an `sc::graphics::font` resolves them to one.
 
 | Signature | Description |
 |---|---|
 | `static std::optional<typeface> find(std::string_view name);` | The installed typeface of that name, ignoring case; empty when there's none. |
 | `static std::vector<typeface> installed();` | Every installed typeface. |
+| `static bool add_folder(const std::filesystem::path &folder);` | Adds a folder's fonts (and its subfolders') to those found, for this process only, as if installed (fonts kept with an application). Call it before any font is looked up, as lookups are kept. False when it isn't a folder or fontconfig can't read it. Since 8.1.0. |
 | `const std::string &name() const;` | Its name. |
 | `std::vector<font_face> faces() const;` | Its styles, upright ones first, each from light to heavy. |
 | `std::optional<font_face> face(int weight = 400, bool italic = false, std::string_view style = {}) const;` | The style closest to a CSS weight, slant and style name. |
 
-### `class sc::font_face`
+### `class sc::graphics::font_face`
 
 One style of a typeface in one file. A cheap handle: the file is read (by FreeType, per thread) only when it's measured.
 
 | Signature | Description |
 |---|---|
-| `sc::typeface typeface() const;` | Its family. |
+| `sc::graphics::typeface typeface() const;` | Its family. |
 | `const std::string &family() const;`, `style() const;` | Its family's and style's names ("Bold Oblique"). |
 | `int weight() const;`, `bool italic() const;` | Its own CSS weight and slant. |
 | `const std::string &file() const;`, `int index() const;` | The file, and the face's index in it (a `.ttc` holds several). |
 | `double ascender(double size) const;` ... `cap_height(double size)` | Its metrics at `size`; 0 when the file can't be read as a font. |
 | `double width(std::string_view text, double size) const;` | How far `text` advances at `size`: the glyphs' advances, no kerning. |
 | `bool covers(std::string_view text) const;` | Whether it has a glyph for every character. |
+| `sc::path outline(std::string_view text, double size, sc::point baseline = {}) const;` | The outlines of `text`'s glyphs at `size`, the pen starting at `baseline`, y down as on a canvas, each glyph advanced as `width()` measures it: what an outline renderer fills (nonzero). Empty for blank text, a colour (bitmap) font or an unreadable file. Since 7.1.0. |
 
 ---
 
@@ -212,7 +218,7 @@ One style of a typeface in one file. A cheap handle: the file is read (by FreeTy
 #include <sc/graphics/standard_font.h>   // since sc-graphics 6.1.0
 ```
 
-### `class sc::standard_font`
+### `class sc::graphics::standard_font`
 
 One of the twelve text fonts every PDF reader has built in: Helvetica, Times and Courier, each
 regular, bold, italic (oblique) and bold italic. Its metrics are Adobe's, from the Core 14 AFM
@@ -243,8 +249,8 @@ enum class align { left, center, right, justify };
 struct paragraph {
     std::string content;    // UTF-8; a newline starts a new line
     rect area;
-    sc::font font;
-    sc::align align = sc::align::left;
+    sc::graphics::font font;
+    sc::graphics::align align = sc::graphics::align::left;
     double line_spacing = 1.2;
 };
 
@@ -252,7 +258,7 @@ std::vector<std::string> wrap(std::string_view content, double width, const std:
 std::vector<std::string> wrap(std::string_view content, const font &font, double width);
 ```
 
-`wrap` breaks `content` into lines at most `width` wide by `measure` (or by `font.width()`): at spaces (dropped there) and newlines, splitting a word wider than the line between characters. With a width of 0 or less, only newlines break lines. Paragraphs are drawn with `canvas::draw(paragraph, fill)` (see [canvas](#class-sccanvas)).
+`wrap` breaks `content` into lines at most `width` wide by `measure` (or by `font.width()`): at spaces (dropped there) and newlines, splitting a word wider than the line between characters. With a width of 0 or less, only newlines break lines. Paragraphs are drawn with `canvas::draw(paragraph, fill)` (see [canvas](#class-scgraphicscanvas)).
 
 ---
 
@@ -288,7 +294,7 @@ in any case (`"A3"`, `"a4"`, `"letter"`, ...), as from a command line's `--size`
 ## line.h
 
 ```cpp
-#include <sc/core/line.h>   // included by sc.h (via geometry.h)
+#include <sc/geometry/line.h>   // sc-geometry; included by <sc/geometry/geometry.h> and by canvas.h
 ```
 
 ### `template<Numeric T> class sc::line_`
@@ -306,12 +312,12 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 | Paths and drawings | |
 |---|---|
 | `void draw(const path &shape, look);` | A path of lines and curves; an open subpath is filled as if closed (as SVG and PDF fill it) and stroked open. |
-| `template<geometry G> void draw(const G &shape, const sc::appearance &look = {});` | Any other [geometry](Reference-sc-core#geometryh) (a shape of your own), drawn as its path. sc-core's shapes have their own overloads, so engines draw them natively. |
-| `void draw(const group &shapes, const sc::appearance &look = {});` | Each of the group's shapes as itself (nested groups too), in this appearance. |
-| `void draw(const shape &held, const sc::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
+| `template<geometry G> void draw(const G &shape, const sc::graphics::appearance &look = {});` | Any other [geometry](Reference-sc-geometry#geometryh) (a shape of your own), drawn as its path. sc-geometry's shapes have their own overloads, so engines draw them natively. |
+| `void draw(const group &shapes, const sc::graphics::appearance &look = {});` | Each of the group's shapes as itself (nested groups too), in this appearance. |
+| `void draw(const shape &held, const sc::graphics::appearance &look = {});` | Whichever shape it holds, as that shape (a line by the appearance's stroke alone). |
 | `void draw(const drawing &picture);` | A drawing's items at its own coordinates, each in its clip. |
-| `void draw(const drawing &picture, const rect &position);` | A drawing scaled to fit `position` with its aspect ratio kept and centred: its page (its bounds without one), outlines and text scaled with it. SVG is drawn so: `draw(sc::drawing::load_svg("logo.svg"), box)`. |
-| `virtual void paint_path(const path &, const sc::appearance &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
+| `void draw(const drawing &picture, const rect &position);` | A drawing scaled to fit `position` with its aspect ratio kept and centred: its page (its bounds without one), outlines and text scaled with it. SVG is drawn so: `draw(sc::graphics::drawing::load_svg("logo.svg"), box)`. |
+| `virtual void paint_path(const path &, const sc::graphics::appearance &);` | Primitive; by default the curves become short straight segments and each closed subpath a polygon (subpaths fill separately, whatever the fill rule: no holes), open ones lines. A canvas with curves can do better. |
 | `virtual void push_clip(const path &);` `virtual void pop_clip();` | Primitive; limits painting to inside the path (by the nonzero rule) until the matching `pop_clip()`. By default a canvas doesn't clip. |
 
 ---
@@ -323,9 +329,9 @@ A straight line from one point to another. `using line = line_<double>;` `using 
 #include <sc/graphics/bitmap.h>   // included by canvas.h; since sc-graphics 5.3.0
 ```
 
-### `class sc::bitmap`
+### `class sc::graphics::bitmap`
 
-A raster image as its encoded file, PNG or JPEG, to draw on any canvas: PDFs embed it as it is, an `sc::image` decodes it, an `sc::drawing` keeps it (and SVG holds it as a data: URI). Copies share the bytes.
+A raster image as its encoded file, PNG or JPEG, to draw on any canvas: PDFs embed it as it is, an `sc::image::picture` decodes it, an `sc::graphics::drawing` keeps it (and SVG holds it as a data: URI). Copies share the bytes.
 
 | Signature | Description |
 |---|---|
@@ -338,7 +344,7 @@ A raster image as its encoded file, PNG or JPEG, to draw on any canvas: PDFs emb
 | `static bool recognised(std::string_view bytes);` | Whether a file's bytes start as a PNG's or a JPEG's. |
 
 ```cpp
-const auto logo = sc::bitmap::load("logo.png");
+const auto logo = sc::graphics::bitmap::load("logo.png");
 canvas.draw(logo, sc::rect{10, 10, 120, 120 * logo.size().height() / logo.size().width()}); // undistorted
 ```
 
@@ -353,13 +359,13 @@ canvas.draw(logo, sc::rect{10, 10, 120, 120 * logo.size().height() / logo.size()
 ```cpp
 struct drawable {                 // a shape and how it looks
     sc::shape shape;
-    sc::appearance appearance;
+    sc::graphics::appearance appearance;
     std::optional<path> clip;     // limits what's painted to inside it
     rect bounds() const;          // the shape's, within the clip's
 };
 
 struct figure {                   // a raster image, since 5.3.0
-    sc::bitmap bitmap;
+    sc::graphics::bitmap bitmap;
     sc::transform placement;      // its unit square onto the drawing
     std::optional<path> clip;
     static sc::transform filling(const rect &position);   // the unit square stretched over position, since 6.3.0
@@ -367,8 +373,8 @@ struct figure {                   // a raster image, since 5.3.0
 };
 
 struct label {                    // a line of text and its fill
-    sc::text text;
-    sc::fill fill;                // black by default
+    sc::graphics::text text;
+    sc::graphics::fill fill;                // black by default
     std::optional<path> clip;
     rect bounds() const;          // by its font: its advance, ascender to descender
 };
@@ -383,9 +389,9 @@ public:
     std::string to_svg() const;
     void save_svg(const std::filesystem::path &file) const;
     sc::size page() const;  void page(const sc::size &);
-    void add(sc::shape shape, sc::appearance look = {}, std::optional<path> clip = {});
-    void add(sc::text text, sc::fill fill = black, std::optional<path> clip = {});
-    void add(sc::bitmap picture, const rect &position, std::optional<path> clip = {});   // stretched to fill it
+    void add(sc::shape shape, sc::graphics::appearance look = {}, std::optional<path> clip = {});
+    void add(sc::graphics::text text, sc::graphics::fill fill = black, std::optional<path> clip = {});
+    void add(sc::graphics::bitmap picture, const rect &position, std::optional<path> clip = {});   // stretched to fill it
     void add(item thing);
     const std::vector<item> &items() const;  std::size_t size() const;  bool empty() const;  void clear();
     rect bounds() const;
@@ -394,7 +400,7 @@ public:
     drawing &flip_horizontal();                   // about its page's middle (its bounds' without one)
     drawing &flip_vertical();
     bool operator==(const drawing &) const;
-    // and everything sc::canvas has: drawing on it records what's drawn
+    // and everything sc::graphics::canvas has: drawing on it records what's drawn
 };
 ```
 

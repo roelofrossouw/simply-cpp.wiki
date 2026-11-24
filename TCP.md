@@ -8,7 +8,9 @@ few worker threads run the handlers, so thousands of connections cost a few thre
 memory, not a thread each.
 
 It was sc-tcp-server up to 1.0.2: the packages `simply-cpp-tcp(-dev)` replace
-`simply-cpp-tcp-server(-dev)`, and `tcp_server` and its handlers kept their names.
+`simply-cpp-tcp-server(-dev)`. Since 5.0.0 the names are in namespace `sc::tcp`, without their
+`tcp_` prefix: `sc::tcp::server`, `sc::tcp::client`, `sc::tcp::connection`, `sc::tcp::handlers`, ...
+(were `sc::tcp_server`, `sc::tcp_client`, ...).
 
 Full API: [Reference: sc-tcp](Reference-sc-tcp).
 
@@ -37,7 +39,8 @@ On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-
 sudo apt install simply-cpp-tcp-dev
 ```
 
-The `-dev` package pulls in sc-core; there is no other dependency. On macOS build it from source.
+The `-dev` package pulls in sc-core and sc-net (`sc::ip_endpoint`, `sc::ip_endpoints`); there is no
+other dependency. On macOS build it from source.
 
 ```cmake
 find_package(sc-tcp CONFIG REQUIRED)
@@ -52,16 +55,16 @@ target_link_libraries(myapp PRIVATE sc::sc-tcp)        # or sc::sc-tcp-shared
 #include <thread>
 
 int main() {
-    sc::tcp_server server{"0.0.0.0:7000", {
-        .connected = [](sc::tcp_connection &c) { c.send("hello\n"); },
-        .received = [](sc::tcp_connection &c, std::string_view input) -> std::size_t {
+    sc::tcp::server server{"0.0.0.0:7000", {
+        .connected = [](sc::tcp::connection &c) { c.send("hello\n"); },
+        .received = [](sc::tcp::connection &c, std::string_view input) -> std::size_t {
             const auto end = input.find('\n');
             if (end == std::string_view::npos) return 0;   // not a whole line yet
             c.send(std::string{input.substr(0, end + 1)}); // echo it
             return end + 1;                                // consumed
         },
-        .disconnected = [](sc::tcp_connection &c, sc::tcp_close_reason why) {
-            // c.remote(), sc::tcp_close_reason_name(why) ...
+        .disconnected = [](sc::tcp::connection &c, sc::tcp::close_reason why) {
+            // c.remote(), sc::tcp::close_reason_name(why) ...
         },
     }};
     std::thread serving{[&] { server.run(); }};   // until server.stop()
@@ -69,7 +72,7 @@ int main() {
 }
 ```
 
-The handlers are designated initializers of `sc::tcp_handlers`; leave out any you don't need.
+The handlers are designated initializers of `sc::tcp::handlers`; leave out any you don't need.
 
 ## Framing: the received handler
 
@@ -80,7 +83,7 @@ handler that reads one frame per call handles joined frames too:
 
 ```cpp
 // Frames of a 4-byte big-endian length, then the payload.
-.received = [](sc::tcp_connection &c, std::string_view input) -> std::size_t {
+.received = [](sc::tcp::connection &c, std::string_view input) -> std::size_t {
     if (input.size() < 4) return 0;
     const auto length = (std::uint8_t(input[0]) << 24) | (std::uint8_t(input[1]) << 16) |
                         (std::uint8_t(input[2]) << 8) | std::uint8_t(input[3]);
@@ -98,8 +101,8 @@ What isn't consumed stays, up to `max_input` (1 MB by default); a connection hol
 it, and a connection's handlers never run at once, so it needs no lock:
 
 ```cpp
-.connected = [](sc::tcp_connection &c) { c.context() = session{}; },
-.received = [](sc::tcp_connection &c, std::string_view input) -> std::size_t {
+.connected = [](sc::tcp::connection &c) { c.context() = session{}; },
+.received = [](sc::tcp::connection &c, std::string_view input) -> std::size_t {
     auto &s = std::any_cast<session &>(c.context());
     ...
 },
@@ -120,7 +123,7 @@ for (const auto &c: server.connections())
 ## Timeouts and ticks
 
 ```cpp
-sc::tcp_server server{"0.0.0.0:7000", handlers, {
+sc::tcp::server server{"0.0.0.0:7000", handlers, {
     .idle_timeout = std::chrono::minutes{15},   // close what sends nothing this long
     .tick = std::chrono::seconds{5},            // handlers.tick for each connection this often
 }};
@@ -135,7 +138,7 @@ One server can listen on several endpoints, `;`-separated (IPv4 and IPv6). `c.lo
 a connection came in on:
 
 ```cpp
-sc::tcp_server server{"0.0.0.0:5800;0.0.0.0:5900;[::]:5800", handlers};
+sc::tcp::server server{"0.0.0.0:5800;0.0.0.0:5900;[::]:5800", handlers};
 // in a handler: c.local().port is 5800 or 5900
 ```
 
@@ -152,7 +155,7 @@ sc::tcp_server server{"0.0.0.0:5800;0.0.0.0:5900;[::]:5800", handlers};
 | `stop()` | closed | `stopped` |
 | More than `max_connections` open | accepted and closed at once, counted in `stats().refused` | (no handlers) |
 
-A handler that throws is logged to stderr (warnings by default; `sc::tcp_server::log_level()`).
+A handler that throws is logged to stderr (warnings by default; `sc::tcp::server::log_level()`).
 
 ## Running and stopping
 
@@ -165,12 +168,12 @@ accepted and refused, and the bytes each way.
 
 ## A client
 
-`sc::tcp_client` makes one connection, to a server, with the same handlers:
+`sc::tcp::client` makes one connection, to a server, with the same handlers:
 
 ```cpp
-std::size_t answered(sc::tcp_connection &, std::string_view input);   // as received, for the answers
+std::size_t answered(sc::tcp::connection &, std::string_view input);   // as received, for the answers
 
-sc::tcp_client client{{"listener.example.com", 5800}, {.received = answered}, {
+sc::tcp::client client{{"listener.example.com", 5800}, {.received = answered}, {
     .reconnect = std::chrono::seconds{2},       // after a failed attempt or a dropped connection
     .max_reconnect = std::chrono::seconds{30},  // the wait doubles each time, up to this
 }};
@@ -200,7 +203,7 @@ private (in the module's `src/`, not installed):
 
 | Header | Class | |
 |---|---|---|
-| `tcp_socket.h` | `sc::tcp::socket` | a socket file descriptor, owned: listening, accepting, a non-blocking connect, reads and writes (addresses from `sc::ip_endpoint`) |
+| `tcp_socket.h` | `sc::tcp::socket` | a socket file descriptor, owned: listening, accepting, a non-blocking connect, reads and writes (addresses from sc-net's `sc::ip_endpoint`) |
 | `tcp_poller.h` | `sc::tcp::poller` | waiting on many sockets: epoll or kqueue behind one interface |
 | `tcp_worker_pool.h` | `sc::tcp::worker_pool`, `sc::tcp::strand` | worker threads; a strand's tasks run one at a time, in order (each connection is one) |
 | `tcp_event_loop.h` | `sc::tcp::event_loop` | the I/O loop: listeners, outgoing connects, timers, ticks, idle timeouts, closing |
@@ -220,5 +223,5 @@ client half, which sends the lines you type and prints the answers.
 ## See also
 
 - [Reference: sc-tcp](Reference-sc-tcp)
-- [Networking](Networking): `sc::ip_endpoint`, `sc::ip_endpoints`
+- [Networking](Networking): `sc::ip_endpoint`, `sc::ip_endpoints` (sc-net)
 - [REST server](REST-Server), for HTTP

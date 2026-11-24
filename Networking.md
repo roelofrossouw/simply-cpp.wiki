@@ -1,29 +1,29 @@
 # Networking
 
-sc-core has the network building blocks the rest of the suite uses: `ip_address` for IPv4 addresses, `sc::ip_endpoint` for one `host:port`, `sc::ip_endpoints` for a `;`-separated list of servers (the form the database, cache and messaging modules take their servers in), a small libcurl-based HTTP client `sc::http::client`, and `sc::http::ollama`, a client for a local [Ollama](https://ollama.com) server. All of them are in `sc.h`; each also has its own header. Install and link as in [Getting started](Getting-Started) (CMake target `sc::sc-core`, which brings libcurl along).
+sc-net has the network building blocks the rest of the suite uses (part of sc-core until sc-core 4.0.0): `sc::ip_address` for IPv4 addresses, `sc::ip_endpoint` for one `host:port`, `sc::ip_endpoints` for a `;`-separated list of servers (the form the database, cache and messaging modules take their servers in). Install `simply-cpp-net-dev` (apt) or `simply-cpp-net` (Homebrew) and link `sc::sc-net`. This page also covers sc-http: a small libcurl-based HTTP client `sc::http::client`, and `sc::http::ollama`, a client for a local [Ollama](https://ollama.com) server (`simply-cpp-http-dev`, target `sc::sc-http`). See [Getting started](Getting-Started).
 
-The `->` results below are real output from the `sc-core-network` demo or from compiling the snippets.
+The `->` results below are real output from the `sc-net-demo` demo or from compiling the snippets.
 
 ## ip_address.h
 
-`ip_address` holds an IPv4 address as the `s_addr` value of an `in_addr` (network byte order). Note that it is in the **global namespace**, not `sc::`.
+`sc::ip_address` holds an IPv4 address as the `s_addr` value of an `in_addr` (network byte order).
 
 ```cpp
-#include <sc/core/ip_address.h>
+#include <sc/net/ip_address.h>
 
-ip_address{"192.168.1.10"};                                   // -> 192.168.1.10
-ip_address{"192.168.1.10"} == ip_address{"192.168.1.10"};     // -> true
-ip_address{"300.1.1.1"};     // throws std::invalid_argument: invalid IPv4 address: 300.1.1.1
+sc::ip_address{"192.168.1.10"};                                   // -> 192.168.1.10
+sc::ip_address{"192.168.1.10"} == sc::ip_address{"192.168.1.10"}; // -> true
+sc::ip_address{"300.1.1.1"};     // throws std::invalid_argument: invalid IPv4 address: 300.1.1.1
 ```
 
-Construct it from a string (`std::string` or `const char *`), or from a raw `s_addr` value (`explicit ip_address(std::uint32_t)`). Read it back with `s_addr()`, `to_string()`, a conversion to `std::string`, or `<<`. `==` compares.
+Construct it from a string (`std::string` or `const char *`), or from a raw `s_addr` value (`explicit sc::ip_address(std::uint32_t)`). Read it back with `s_addr()`, `to_string()`, a conversion to `std::string`, or `<<`. `==` compares.
 
 ## ip_endpoint.h
 
 `sc::ip_endpoint` is a plain struct, `{std::string host; int port = 0;}`, where port 0 means "no port".
 
 ```cpp
-#include <sc/core/ip_endpoint.h>
+#include <sc/net/ip_endpoint.h>
 
 sc::ip_endpoint::parse("db.example.com:5432");        // -> db.example.com:5432
 sc::ip_endpoint::parse("db.example.com", 5432);       // -> db.example.com:5432 (a default port)
@@ -58,7 +58,7 @@ return back into endpoints, so code that opens sockets needn't include `arpa/ine
 call `getaddrinfo` or `inet_ntop`, or look inside a `sockaddr`:
 
 ```cpp
-#include <sc/core/ip_endpoint.h>
+#include <sc/net/ip_endpoint.h>
 #include <sys/socket.h>
 
 // Listening: resolve() for ip_use::listen ("0.0.0.0", "::" or an empty host is every interface).
@@ -89,7 +89,7 @@ sc::ip_endpoint{"192.0.2.7", 0}.ipv4();   // the IPv4 address in network byte or
 `sc::ip_endpoints` is a list of endpoints written as `host[:port]` entries separated by `;`, such as `redis1:6379;redis2:6380`. It behaves like a `std::vector<sc::ip_endpoint>` and converts implicitly to and from both that vector and the string form, so any of them can be passed wherever the suite's modules take an `ip_endpoints`.
 
 ```cpp
-#include <sc/core/ip_endpoints.h>
+#include <sc/net/ip_endpoints.h>
 
 const sc::ip_endpoints brokers{"kafka1;kafka2:9093; kafka3", 9092};   // 9092 where no port is given
 brokers;                     // -> kafka1:9092;kafka2:9093;kafka3:9092
@@ -114,7 +114,8 @@ Because it converts from both a string and a vector, don't overload your own fun
 A typical use is a server list from the environment:
 
 ```cpp
-#include <sc/core/sc.h>
+#include <sc/core/core.h>          // sc::getenv
+#include <sc/net/ip_endpoints.h>
 
 const sc::ip_endpoints servers{sc::getenv("MYAPP_REDIS", "localhost"), 6379};
 ```
@@ -207,4 +208,4 @@ const std::string result = sc::http::ollama::process(R"({
 - If `instruction` is shorter than 1000 characters and names a readable file, the file's contents are used as the instruction, so prompts can live in files.
 - The result is the model's JSON answer (or `{"response": "<text>"}` when it isn't JSON), with an `ai_data` object added: the server's statistics with durations formatted as `HH:MM:SS.nnnnnnnnn`, `server`, `requested_model` and `processing_time`. A failure is reported in an `error` field rather than thrown.
 
-See also: [Configuration files](Configuration-Files) (the `ip-endpoint` format), [Core utilities](Core-Utilities), [sc-core reference](Reference-sc-core).
+See also: [Configuration files](Configuration-Files) (the `ip-endpoint` format), [Core utilities](Core-Utilities), [sc-net reference](Reference-sc-net), [sc-http reference](Reference-sc-http).

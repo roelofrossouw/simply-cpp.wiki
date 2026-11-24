@@ -1,19 +1,23 @@
 # Web formats (sc-web)
 
 `sc-web` reads the web's document formats through ranges that feel like the standard library's.
-**XML** now, on [libxml2](https://gitlab.gnome.org/GNOME/libxml2), the parser PostgreSQL, the GNOME
-desktop and much of Linux use; **HTML** and **CSS** are planned. sc-graphics reads SVG with it into
-an [`sc::drawing`](Graphics#paths-drawings-and-svg). Every declaration is in the
+**XML** on [libxml2](https://gitlab.gnome.org/GNOME/libxml2), the parser PostgreSQL, the GNOME
+desktop and much of Linux use; CSS `style` declarations; **Markdown** turned into HTML (on
+[md4c](https://github.com/mity/md4c)); and HTML's character references. Reading HTML and CSS
+stylesheets is planned. sc-graphics reads SVG with it into
+an [`sc::graphics::drawing`](Graphics#paths-drawings-and-svg). Every declaration is in the
 [sc-web reference](Reference-sc-web).
 
 ## Install
 
 ```bash
-sudo apt install simply-cpp-web-dev   # Ubuntu; pulls in libxml2-dev
+sudo apt install simply-cpp-web-dev   # Ubuntu; pulls in libxml2-dev and libmd4c-dev
+brew install simply-cpp-web           # macOS
 ```
 
 libxml2 is already on practically every Ubuntu machine (CMake, GLib's MIME data and PostgreSQL
-depend on it) and comes with macOS, so nothing is needed from Homebrew.
+depend on it) and comes with macOS; md4c, for Markdown, is Ubuntu's `libmd4c-dev` or Homebrew's
+`md4c`. The runtime library is `simply-cpp-web3` (its major version in the name).
 
 ```cmake
 find_package(sc-web CONFIG REQUIRED)
@@ -70,6 +74,39 @@ trimmed. A `;` inside quotes or parentheses doesn't end a declaration, so
 `url(data:image/png;base64,...)` stays whole; comments are dropped, `!important` comes off the
 value, and a property given twice keeps its last value.
 
+## Markdown
+
+`sc::web::markdown` (`markdown.h`, since 3.1.0) turns Markdown into HTML: CommonMark, with
+GitHub's tables (each column's alignment kept as `style="text-align: ..."`), strikethrough, task
+lists and bare links. Text is escaped (HTML in the Markdown is text, unless `raw_html`), fenced
+code is `<pre><code class="language-x">`, and every heading gets the id GitHub gives it, so
+`[see](#12-in-scope)` reaches `## 1.2 In scope`. `headings()` lists them, for a table of contents.
+
+```cpp
+#include <sc/web/markdown.h>
+
+const sc::web::markdown page{"# Report\n\n| Item | Amount |\n|---|--:|\n| Tea | 12.50 |\n"};
+page.html();                 // <h1 id="report">Report</h1>\n<table>...
+page.headings()[0].id;       // "report"; .level and .text too
+sc::web::markdown::anchor("6.4 Backup layers");   // "64-backup-layers"
+sc::web::markdown plain{text, {.tables = false, .raw_html = true}};   // sc::web::markdown_options
+```
+
+## HTML entities
+
+```cpp
+#include <sc/web/html_entities.h>
+
+sc::web::encode_entities("Café <b> & €5");             // Café &lt;b&gt; &amp; &euro;5
+sc::web::decode_entities("&lt;p&gt;caf&eacute;&#169");  // <p>café©
+```
+
+Encoded and decoded the way Perl's HTML::HTML5::Entities does it with its defaults: `encode_entities`
+escapes what isn't a word character, white space or plain ASCII punctuation (HTML 4's named entity
+where there is one, else a hex one); `decode_entities` knows every named reference of the HTML
+Standard and numeric ones, with or without the closing `;`. (They were `sc::html::` until sc-web
+2.1.0; those names remain, deprecated.)
+
 ## Handles and lifetimes
 
 An `sc::web::element` is a cheap handle that keeps its document alive: copy it freely, keep it
@@ -94,6 +131,6 @@ sc::web: Premature end of data in tag svg line 1 (line 1)
 
 ## Demo
 
-`sc-web-xml` (installed with `simply-cpp-web`) reads an XML file, or without one a small SVG of
+`sc-web-xml` (installed with `simply-cpp-web-tools`) reads an XML file, or without one a small SVG of
 its own, and shows its root, attributes, children and text: `sc-web-xml drawing.svg`, or
 `sc-web-xml --help`.

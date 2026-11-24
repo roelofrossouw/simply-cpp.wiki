@@ -22,12 +22,15 @@ curl -fsSL https://apt.roelof.co.za/setup.sh | bash -s -- --cuda
 
 Then install the development package of each module you use.
 
-### Ubuntu (jammy, noble, resolute)
+### Ubuntu (noble, resolute)
 
 Each module's package pulls in sc-core and the other modules it needs.
 
 ```bash
 sudo apt -y install simply-cpp-dev            # sc-core
+sudo apt -y install simply-cpp-geometry-dev   # sc-geometry: points, shapes, transforms
+sudo apt -y install simply-cpp-net-dev        # sc-net: IP addresses and server lists
+sudo apt -y install simply-cpp-http-dev       # sc-http: HTTP and Ollama clients (libcurl)
 sudo apt -y install simply-cpp-db-dev         # sc-db: PostgreSQL
 sudo apt -y install simply-cpp-redis-dev      # sc-redis
 sudo apt -y install simply-cpp-cassandra-dev  # sc-cassandra
@@ -68,20 +71,22 @@ A machine that only runs your program needs the runtime packages, without `-dev`
 
 ```bash
 brew install simply-cpp                       # sc-core, needed by every module
-brew install simply-cpp simply-cpp-db         # sc-db
+brew install simply-cpp-geometry              # sc-geometry
+brew install simply-cpp-net                   # sc-net
+brew install simply-cpp-http                  # sc-http (libcurl comes with macOS)
+brew install simply-cpp-db                    # sc-db
 brew install simply-cpp-web                   # sc-web (libxml2 comes with macOS)
 brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
+brew install simply-cpp-qrencode              # sc-qrencode
 brew install simply-cpp-pdflite               # sc-pdflite: our own PDF writer
 brew install simply-cpp-litehtml              # sc-litehtml: HTML and CSS on any canvas
 brew install simply-cpp-html2pdf              # sc-html2pdf: HTML as pages of a PDF
 brew install html2pdf                         # the html2pdf program
 ```
 
-The sc-db formula doesn't pull in sc-core yet, so install `simply-cpp` alongside it.
-
-sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-qrencode, sc-pgformat, sc-sftp, sc-smtp, sc-s3, sc-barcode, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika, sc-mupdf and sc-pdf2txt are currently packaged for apt only.
+sc-redis, sc-cassandra, sc-tcp, sc-archive, sc-office, sc-mime, sc-cbor, sc-pgformat, sc-sftp, sc-smtp, sc-s3, sc-barcode, sc-firebase, sc-passkey, sc-kafka, sc-rest-server, sc-teltonika, sc-mupdf and sc-pdf2txt are currently packaged for apt only.
 
 ## Your first program
 
@@ -180,10 +185,13 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | Module | `find_package` | Target | Header(s) |
 |---|---|---|---|
 | sc-core | `sc-core` | `sc::sc-core` | `sc.h`, plus `config.h` and `params.h` |
+| sc-geometry | `sc-geometry` | `sc::sc-geometry` | `geometry.h`, `transform.h`, `matrix.h` ... |
+| sc-net | `sc-net` | `sc::sc-net` | `ip_endpoints.h`, `ip_endpoint.h`, `ip_address.h` |
+| sc-http | `sc-http` | `sc::sc-http` | `client.h`, `ollama.h` |
 | sc-db | `sc-db` | `sc::sc-db` | `db.h` |
 | sc-redis | `sc-redis` | `sc::sc-redis` | `redis.h` |
 | sc-cassandra | `sc-cassandra` | `sc::sc-cassandra` | `cassandra.h` |
-| sc-tcp | `sc-tcp` | `sc::sc-tcp` | `tcp.h` |
+| sc-tcp | `sc-tcp` | `sc::sc-tcp` | `tcp.h` (`server.h`, `client.h` ...) |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
 | sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
 | sc-archive | `sc-archive` | `sc::sc-archive` | `archive.h`, `codec_gzip.h` ... |
@@ -200,8 +208,9 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-passkey | `sc-passkey` | `sc::sc-passkey` | `passkey.h` |
 | sc-graphics | `sc-graphics` | `sc::sc-graphics` | `canvas.h` |
 | sc-image | `sc-image` | `sc::sc-image` | `image.h`, `svg2png.h` |
-| sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `identity.h` |
-| sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `rest_server.h` |
+| sc-ai | `sc-image`, then `sc-ai` | `sc::sc-ai` | `yolo.h`, `facedetector.h`, `ocr.h`, `onnx.h` |
+| sc-doc-classifier | `sc-doc-classifier` | `sc::sc-doc-classifier` | `identity.h` |
+| sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `server.h` |
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `teltonika.h`, `command.h` |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
 | sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |

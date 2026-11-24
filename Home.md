@@ -33,7 +33,10 @@ int main(int argc, char *argv[]) {
 
 | Module | What it does | Guide | Reference |
 |---|---|---|---|
-| **sc-core** | The base: configuration files, command-line parameters, text, dates and times, geometry (shapes, groups, transforms), network endpoints, an HTTP client | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities), [Geometry](Geometry), [Networking](Networking) | [sc-core](Reference-sc-core) |
+| **sc-core** | The base: configuration files, command-line parameters, text, dates and times, colours, console output | [Configuration files](Configuration-Files), [Command-line parameters](Command-Line-Parameters), [Core utilities](Core-Utilities) | [sc-core](Reference-sc-core) |
+| **sc-geometry** | Points, sizes and shapes, groups, affine transforms, distances in real units, percentages, small matrices, dual numbers, DBSCAN clustering (from sc-core 4.0.0 on, its own module) | [Geometry](Geometry) | [sc-geometry](Reference-sc-geometry) |
+| **sc-net** | IPv4 addresses, `host:port` endpoints with name resolution, `;`-separated server lists (from sc-core 4.0.0 on, its own module) | [Networking](Networking) | [sc-net](Reference-sc-net) |
+| **sc-http** | An HTTP client on libcurl and an Ollama client | [Networking](Networking) | [sc-http](Reference-sc-http) |
 | **sc-db** | PostgreSQL through libpq | [Database](Database) | [sc-db](Reference-sc-db) |
 | **sc-redis** | Redis Cluster client | [Redis](Redis) | [sc-redis](Reference-sc-redis) |
 | **sc-cassandra** | Cassandra (CQL) client: the native protocol, no driver | [Cassandra](Cassandra) | [sc-cassandra](Reference-sc-cassandra) |
@@ -58,7 +61,7 @@ int main(int argc, char *argv[]) {
 | **sc-doc-classifier** | Identity documents found in photos and scans, identified and cut out straight: SA ID cards, driving licences (card and temporary), passports | [AI](AI) | [sc-doc-classifier](Reference-sc-doc-classifier) |
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
-| **sc-pdflite** | Our own PDF writer: strict PDF 1.7, drawn as an sc::canvas (`sc::pdflite::writer`) or object by object, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
+| **sc-pdflite** | Our own PDF writer: strict PDF 1.7, drawn as an `sc::graphics::canvas` (`sc::pdflite::writer`) or object by object, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-pdf2txt** | A PDF's text for language models: pages as markdown in reading order (headings, tables, anchors), OCR for pages without text, and `pdf2txt` (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-pdf2txt](Reference-sc-pdf2txt) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |

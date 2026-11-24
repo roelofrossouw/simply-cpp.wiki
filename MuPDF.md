@@ -29,11 +29,12 @@ Every declaration is listed in the [sc-mupdf reference](Reference-sc-mupdf).
 On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-Started)):
 
 ```bash
-sudo apt install simply-cpp-mupdf-dev   # headers and CMake files; pulls in libmupdf-dev
-sudo apt install simply-cpp-mupdf       # runtime library and the demos only
+sudo apt install simply-cpp-mupdf-dev     # headers and CMake files; pulls in libmupdf-dev
+sudo apt install simply-cpp-mupdf-tools   # the demos
 ```
 
-MuPDF comes from Ubuntu (`libmupdf-dev`: 1.19 on jammy, 1.23 on noble, 1.27 on resolute) or, on
+The runtime library is `simply-cpp-mupdf6` (its major version in the name), which the others pull in.
+MuPDF comes from Ubuntu (`libmupdf-dev`: 1.23 on noble, 1.27 on resolute) or, on
 macOS, Homebrew's `mupdf`; CMake installs it when it's missing. sc-mupdf uses only what all of
 these have.
 
@@ -92,7 +93,12 @@ without text through a reader you give it. Its `pdf2txt` program prints it.
 
 ```cpp
 const std::string png = page.png(2);   // 2 pixels per point: 144 dpi; 1 is 72 dpi
+const std::string jpeg = page.jpeg(1, 70);   // a smaller preview: scale, quality 1 to 100 (MuPDF 1.23+)
 ```
+
+An image block's own picture, at the resolution the PDF holds it (a scan's fine detail, such as a
+barcode's modules), is `block.image_png()`. `page.blocks(sc::mupdf::image_blocks::left_out)` leaves
+images out of the blocks, so text either side of one isn't split into separate blocks.
 
 ## Writing a PDF
 
@@ -102,10 +108,10 @@ in the [PDF guide](PDF) applies, with this class:
 ```cpp
 #include <sc/mupdf/mupdf_writer.h>
 
-sc::mupdf::writer pdf{"hello.pdf"};                      // A4; or sc::page_size::A3, sc::orientation::landscape
-pdf.draw(sc::text{"Hello, PDF", {72, 72}, sc::font::bold("sans-serif", 24)});
+sc::mupdf::writer pdf{"hello.pdf"};   // A4; or sc::graphics::page_size::A3, sc::graphics::orientation::landscape
+pdf.draw(sc::graphics::text{"Hello, PDF", {72, 72}, sc::graphics::font::bold("sans-serif", 24)});
 pdf.draw(sc::rounded_rect{sc::rect{72, 100, 200, 80}, 8}, {sc::color::Black, sc::color{0.9, 0.95, 1}});
-pdf.draw(sc::drawing::load_svg("logo.svg"), sc::rect{300, 100, 100, 100});
+pdf.draw(sc::graphics::drawing::load_svg("logo.svg"), sc::rect{300, 100, 100, 100});
 pdf.draw_image("photo.jpg", {72, 200, 300, 200});
 pdf.add_link("https://example.com", {72, 50, 120, 25});
 pdf.new_page();
@@ -113,8 +119,8 @@ pdf.close();
 ```
 
 Fonts are found through fontconfig with sc-pdflite's lookup, so both embed the same fonts. With
-MuPDF 1.27 and later (resolute, Homebrew) they're subset to the glyphs used; jammy's and noble's
-MuPDF embed whole fonts, so their files are much larger (about 1.2 MB instead of 100 KB for the
+MuPDF 1.27 and later (resolute, Homebrew) they're subset to the glyphs used; noble's
+MuPDF embeds whole fonts, so their files are much larger (about 1.2 MB instead of 100 KB for the
 demo page).
 
 ## Errors
@@ -126,7 +132,7 @@ won't open, a wrong password, a damaged page, an unreadable image, a file that c
 
 ## Demos and tests
 
-Installed with `simply-cpp-mupdf`:
+Installed with `simply-cpp-mupdf-tools`:
 
 ```bash
 sc-mupdf-demo                      # reads a small PDF it makes itself: pages, lines, text, a PNG

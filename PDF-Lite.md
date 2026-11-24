@@ -1,18 +1,19 @@
 # PDF lite: our own writer
 
 **sc-pdflite** is simply-cpp's own PDF writer: strict ISO 32000-1 (PDF 1.7), on zlib, FreeType
-and OpenSSL. It's the engine under [sc-pdflite](PDF), whose `sc::pdflite::writer` canvas draws through it (since
-sc-pdflite 4.0.0, in place of PDFHummus); use it directly for PDFs object by object. It isn't an
-[`sc::canvas`](Graphics) itself: you write a page's content operator by operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
-[`sc::distance`](Reference-sc-core#distanceh) (`sc::dist::mm`, `sc::dist::inch` or a plain
+and OpenSSL. Its [`sc::pdflite::writer`](PDF) is an [`sc::graphics::canvas`](Graphics) that draws
+through the `sc::pdflite::document` underneath (since 4.0.0 in place of PDFHummus; the canvas was
+sc-pdf's `sc::pdf` until sc-pdf was merged into sc-pdflite 5.0.0). Use `document` directly for PDFs
+object by object: you write a page's content operator by operator. Positions are the canvas's, though: from the page's top-left corner, y down, as
+[`sc::distance`](Reference-sc-geometry#distanceh) (sc-geometry: `sc::dist::mm`, `sc::dist::inch` or a plain
 number of points), and areas are `sc::rect`. They're turned into PDF's own as they're written.
 
 ```cpp
 #include <sc/pdflite/pdflite.h>
 
-sc::pdflite::document pdf{"hello.pdf", sc::page_size::A4};  // sc-graphics' paper sizes, or any size
+sc::pdflite::document pdf{"hello.pdf", sc::graphics::page_size::A4};  // sc-graphics' paper sizes, or any size
 auto &page = pdf.page_content();
-const auto font = pdf.standard_font(sc::standard_font::face::helvetica_bold); // built in: nothing embedded
+const auto font = pdf.standard_font(sc::graphics::standard_font::face::helvetica_bold); // built in: nothing embedded
 
 page.begin_text();
 page.font(font, 24);
@@ -38,7 +39,7 @@ pdf.close();
 
 - **The file:** objects written as they're finished, a cross-reference table of exact 20-byte
   entries, a trailer with the file's identifier.
-- **Pages**, each of its own size (`sc::page_size` and `sc::orientation`, or any width and height), with
+- **Pages**, each of its own size (`sc::graphics::page_size` and `sc::graphics::orientation`, or any width and height), with
   content streams compressed with zlib; an earlier page can be drawn on again (`set_page()`)
   until `close()`.
 - **Content:** paths (`move`, `line`, `curve`, `rectangle`, `close_path`, or a whole `sc::path`
@@ -48,8 +49,8 @@ pdf.close();
   an ExtGState ("GS1") to set with `content::state()`.
 - **The twelve Latin built-in fonts** (Helvetica, Times-Roman and Courier, each with bold and
   italic), in WinAnsiEncoding. Measure text with sc-graphics'
-  [`sc::standard_font`](Reference-sc-graphics#standard_fonth), which has Adobe's metrics for them.
-- **Embedded fonts** (`pdflite/font.h`): any font FreeType reads, found as an `sc::font` asks
+  [`sc::graphics::standard_font`](Reference-sc-graphics#standard_fonth), which has Adobe's metrics for them.
+- **Embedded fonts** (`pdflite/font.h`): any font FreeType reads, found as an `sc::graphics::font` asks
   (fontconfig) or loaded from a file, embedded as a subset of the glyphs used (Type0 over
   CIDFontType2, Identity-H), with a ToUnicode map so the text can be copied and searched.
   `encode()` turns UTF-8 into its glyphs, `covers()` says whether it has them all, and `width()`,
@@ -63,12 +64,14 @@ pdf.close();
 - **The document's information:** title, author and the like (Unicode), plus the dates and the
   producer.
 - **Pictures:** JPEG (as it is), PNG (copied when it can be, else decoded, transparency kept) and
-  SVG (as vectors), each drawn into a box or through any `sc::transform`: mirrored, turned, scaled.
+  SVG (as vectors), each drawn into a box or through any `sc::transform`: mirrored, turned, scaled;
+  each written once however often it's drawn, and `image_resolution()` scales PNGs down to the
+  resolution they're shown at.
 
 Still to come: a font chosen per character when one font lacks it.
 
 ```cpp
-const sc::pdflite::font sans{sc::font{"sans-serif", 14}};   // fontconfig finds it, FreeType reads it
+const sc::pdflite::font sans{sc::graphics::font{"sans-serif", 14}};   // fontconfig finds it, FreeType reads it
 page.begin_text();
 page.font(pdf.font(sans), 14);
 page.text_position(sc::dist::mm(20), sc::dist::mm(30));
@@ -134,6 +137,27 @@ pdf.decoded(*pdf.stream(12));                             // a stream's data, Fl
 `sc-pdflite-merge a.pdf b.pdf -o all.pdf [--background L.pdf] [--stamp S.pdf] [--user-password X]
 [--owner-password Y]` does it from the command line.
 
+## Signatures
+
+Since 6.1.0 `sign.h` signs a finished PDF: a PAdES baseline signature (ETSI EN 319 142-1; B-B, or
+B-T with a time-stamp authority), added as an incremental update after the file's last byte, so
+what was there stays as it was. An owner-password file stays encrypted, with its permissions; a
+second signature leaves the first valid for the file as it was when it signed. The key is PEM or
+PKCS#12, and OpenSSL does the cryptography. `verify()` checks each signature in a file: the
+covered bytes' digest, the signature, the time-stamp, and whether it covers the whole file. Who
+signed is reported, not trusted: that's for the caller (or the reader) to decide.
+
+```cpp
+#include <sc/pdflite/sign.h>
+
+const auto key = sc::pdflite::signing_key::from_pkcs12(sc::file_get_contents("signer.p12"), "passphrase");
+sc::pdflite::signature_options options{.reason = "Approved", .location = "Head office"};
+options.timestamp = [](std::string_view request) { /* POST it to a TSA as application/timestamp-query */ return response; };
+const std::string signed_pdf = sc::pdflite::sign(pdf_bytes, key, options);
+for (const auto &check: sc::pdflite::verify(signed_pdf))
+    std::cout << check.field << ": " << (check.valid() ? "valid" : check.error) << ", " << check.subject << '\n';
+```
+
 ## Built from PDF's own objects
 
 Everything in the file is built from [`pdflite/object.h`](Reference-sc-pdflite#objecth)'s
@@ -171,6 +195,8 @@ and an A3 landscape one in one file), `sc-pdflite-images` (JPEGs mirrored, turne
 `sc-pdflite-png` (transparency over stripes), `sc-pdflite-svg` (a scene in vectors),
 `sc-pdflite-fonts` (installed fonts embedded as subsets: weights, other alphabets) and
 `sc-pdflite-passwords` (a file that asks for a password to open, and one anyone may open but only
-print).
+print), `sc-pdflite-merge` (PDFs merged, with a background or stamp and passwords) and
+`sc-pdflite-writer` (a page drawn through the `sc::pdflite::writer` canvas). They're installed with
+`simply-cpp-pdflite-tools` (all but `sc-pdflite-images`, which needs sc-image).
 
 See the [sc-pdflite reference](Reference-sc-pdflite) for every call.

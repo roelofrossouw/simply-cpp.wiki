@@ -38,7 +38,7 @@ BSD-3-Clause).
 
 ## Install
 
-### Ubuntu (22.04, 24.04, 26.04)
+### Ubuntu (24.04, 26.04)
 
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash    # adds the simply-cpp apt repository
@@ -71,7 +71,7 @@ and `em` come out as they would in print. Fonts are found on your system (fontco
 Pipe HTML in, and give just the PDF's name:
 
 ```bash
-curl -fsSL https://www.google.com | html2pdf -u https://www.google.com google.pdf
+curl -fsSL https://example.com | html2pdf -u https://example.com example.pdf
 ```
 
 `-u` (`--base-url`) tells html2pdf where the page came from, so its images and stylesheets can be
@@ -242,21 +242,22 @@ and **[sc-litehtml](Reference-sc-litehtml)** lays out HTML and CSS and draws it 
 
 ## Install the libraries
 
-### Ubuntu (22.04, 24.04, 26.04)
+### Ubuntu (24.04, 26.04)
 
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash
-sudo apt -y install simply-cpp-html2pdf-dev    # brings sc-litehtml, sc-pdflite and sc-core
+sudo apt -y install simply-cpp-html2pdf-dev    # brings sc-litehtml, sc-pdflite, sc-graphics, sc-geometry and sc-core
 ```
 
 The package brings what they load at run time too: a colour emoji font (`fonts-noto-color-emoji`).
-A machine that only runs your program needs `simply-cpp-html2pdf`, without `-dev`.
+A machine that only runs your program needs the runtime library, `simply-cpp-html2pdf3` (its major
+version in the name), without `-dev`.
 
 ### macOS
 
 ```bash
 curl -fsSL https://apt.roelof.co.za/setup.sh | bash    # adds the simply-cpp Homebrew tap
-brew install simply-cpp-html2pdf                       # brings sc-litehtml, sc-pdflite and sc-core
+brew install simply-cpp-html2pdf                       # brings sc-litehtml, sc-pdflite, sc-graphics, sc-geometry and sc-core
 ```
 
 ### CMake
@@ -273,13 +274,14 @@ See [Getting started](Getting-Started) for a whole first project.
 ```cpp
 #include <sc/html2pdf/html2pdf.h>
 
-const sc::html2pdf pdf{"<h1>Invoice</h1><p>Due in <b>30</b> days.</p>"};
+const sc::html2pdf::converter pdf{"<h1>Invoice</h1><p>Due in <b>30</b> days.</p>"};
 pdf.save("invoice.pdf");
 const std::string file = pdf.bytes();   // or the same PDF as bytes
 ```
 
-`sc::html2pdf` lays the HTML out when it's made (`page_count()` is known then) and writes it on
-`save()`.
+`sc::html2pdf::converter` (in namespace `sc::html2pdf`, beside its `options`, `margins` and `cut`;
+before sc-html2pdf 3.0.0 the class itself was `sc::html2pdf`) lays the HTML out when it's made
+(`page_count()` is known then) and writes it on `save()`.
 
 ## Settings
 
@@ -288,8 +290,8 @@ breaks, header and footer placeholders, links) is the same as [above](#using-htm
 
 ```cpp
 sc::html2pdf::options settings;
-settings.size = sc::page_size::A4;                     // A3, A4, A5, letter, legal
-settings.turned = sc::orientation::landscape;
+settings.size = sc::graphics::page_size::A4;           // A3, A4, A5, letter, legal
+settings.turned = sc::graphics::orientation::landscape;
 settings.margins = {.top = 10, .right = 10, .bottom = 10, .left = 30, .first_top = 60}; // mm
 settings.css = "body { font-family: Roboto, sans-serif; font-size: 10pt }";
 settings.html.base_url = "/srv/templates/invoice.html"; // what relative images and stylesheets are found against
@@ -300,7 +302,7 @@ settings.metadata["Author"] = "Accounts";              // Title defaults to the 
 settings.protection = sc::pdflite::protection{.user_password = "open", .owner_password = "admin"};
 settings.builtin_fonts = true;
 
-const sc::html2pdf pdf{html, settings};
+const sc::html2pdf::converter pdf{html, settings};
 ```
 
 A few more than the command line has:
@@ -309,6 +311,18 @@ A few more than the command line has:
   that fits on a page to the next one whole.
 - `outline = false` leaves out the bookmarks; `toc_title` is the table of contents' title.
 - `draw_margins = true` outlines the margins, header and footer.
+- `toc_headings = "h2, h3"` lists those headings in the table of contents (and the outline) in
+  place of `<section>`s, each linked to where it landed, in a paragraph of class `toc-h2`, `toc-h3`
+  ... for your CSS to indent, its page number in a span of class `toc-page` (since 3.1.0).
+- `keep_with_next = "h1, h2, h3"` keeps those elements on a page with the start of what follows:
+  one that would end a page, or leave less than about two lines after it there, moves to the next
+  page (since 3.1.0).
+- `repeat_table_headers` (on by default) shows a table's `<thead>` rows again at the top of each
+  page it goes on to, as browsers print it (since 3.1.0); since 3.1.2 header rows are never left
+  alone at a page's foot, but move on with the first body row.
+- `image_resolution` (150 by default) writes PNG images at most about that many pixels per inch
+  where they're shown, scaling bigger ones down; JPEGs are written as they are, and 0 keeps every
+  image as it is.
 
 The protection works as in [PDF](PDF#passwords).
 
@@ -334,7 +348,7 @@ build it from source against Homebrew's PHP.
 ## HTML on any canvas
 
 `sc::litehtml::html` (sc-litehtml) is the layer underneath: HTML laid out to a width and drawn on any
-`sc::canvas`.
+`sc::graphics::canvas`.
 
 ```cpp
 #include <sc/litehtml/html.h>
@@ -342,7 +356,7 @@ build it from source against Homebrew's PHP.
 sc::litehtml::html page{text, {.css = "body { margin: 0 }", .base_url = "https://example.com/report/"}};
 const double height = page.layout(800);               // CSS px wide; its height
 page.draw(pdf, sc::transform::scale(0.75).then(sc::transform::translate(40, 60))); // px to points, placed
-const sc::drawing picture = page.drawing();           // as data
+const sc::graphics::drawing picture = page.drawing(); // as data
 picture.save_svg("page.svg");
 
 for (const auto &row: page.select("table.items tr"))  // CSS selectors, lists too

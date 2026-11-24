@@ -2,7 +2,7 @@
 
 `sc-rest-server` is a small HTTP/REST server for C++20 services, built on
 [oatpp](https://oatpp.io/). You give it a `host:port`, register GET and POST routes as
-lambdas that take an `sc::rest_request` and return an `sc::rest_response`, and call `run()`.
+lambdas that take an `sc::rest_server::request` and return an `sc::rest_server::response`, and call `run()`.
 It handles response content types (text, JSON, CSV, binary or any `Content-Type` string),
 gives every handler the client's IP address, and has optional JWT bearer authentication:
 one call adds login and refresh endpoints, and `bearer_get()`/`bearer_post()` routes then
@@ -38,8 +38,8 @@ sudo apt install simply-cpp-rest-server-dev   # headers and CMake files
 sudo apt install simply-cpp-rest-server       # runtime library and sc-rest-server-demo
 ```
 
-The development package pulls in `simply-cpp-dev` (sc-core), `simply-cpp-oatpp-dev` (oatpp),
-`nlohmann-json3-dev` and `libssl-dev`. There is no Homebrew formula for this module; on macOS,
+The development package pulls in `simply-cpp-dev` (sc-core), `simply-cpp-net-dev` (sc-net, for
+`sc::ip_endpoint`), `simply-cpp-oatpp-dev` (oatpp), `nlohmann-json3-dev` and `libssl-dev`. There is no Homebrew formula for this module; on macOS,
 build it from source with CMake.
 
 In CMake:
@@ -50,24 +50,26 @@ target_link_libraries(myapp PRIVATE sc::sc-rest-server)          # static
 # or: target_link_libraries(myapp PRIVATE sc::sc-rest-server-shared)
 ```
 
-The target requires C++20 and brings sc-core, oatpp, nlohmann_json and OpenSSL (libcrypto)
-along with it. The header is `#include <sc/rest-server/rest_server.h>`.
+The target requires C++20 and brings sc-core, sc-net, oatpp, nlohmann_json and OpenSSL (libcrypto)
+along with it. The header is `#include <sc/rest-server/server.h>`, and everything is in the
+namespace `sc::rest_server` (since 3.0.0; before that the names were `sc::rest_server`,
+`sc::rest_request`, `sc::rest_response`, ... in `sc::`, from `<sc/rest-server/rest_server.h>`).
 
 ## A first server
 
 ```cpp
-#include <sc/rest-server/rest_server.h>
+#include <sc/rest-server/server.h>
 
-sc::rest_response health(const sc::rest_request &) {
+sc::rest_server::response health(const sc::rest_server::request &) {
     return {200, "ready"};
 }
 
-sc::rest_response echo(const sc::rest_request &request) {
-    return {201, request.body, sc::content_type::json};
+sc::rest_server::response echo(const sc::rest_server::request &request) {
+    return {201, request.body, sc::rest_server::content_type::json};
 }
 
 int main() {
-    sc::rest_server server{{"127.0.0.1", 8080}};
+    sc::rest_server::server server{{"127.0.0.1", 8080}};
     server.get("/health", health);
     server.post("/echo", echo);
     server.run(); // blocks until stop() is called from another thread
@@ -81,7 +83,7 @@ curl -X POST -d '{"a":1}' http://127.0.0.1:8080/echo    # {"a":1}
 
 Things to know:
 
-- The constructor takes an `sc::ip_endpoint` (`{"host", port}`, or
+- The constructor takes an `sc::ip_endpoint` from sc-net (`{"host", port}`, or
   `sc::ip_endpoint::parse("127.0.0.1:8080")`). The host must not be empty and the port must be
   1 to 65535, or it throws `std::invalid_argument`. The server listens on **IPv4**; use
   `"0.0.0.0"` to listen on all interfaces.
@@ -89,14 +91,14 @@ Things to know:
   is running throws `std::logic_error`.
 - A path must start with `/`, and the handler must not be empty, or `std::invalid_argument` is
   thrown.
-- Routes are matched on method and path; a request for anything else gets oatpp's
-  `404 Not Found`. The query string does not take part in matching: `/echo?one=1` reaches the
+- Routes are matched on method and path; a request for anything else gets `404 Not Found`
+  (with the list of routes, see [Documentation of the API](#documentation-of-the-api)). The query string does not take part in matching: `/echo?one=1` reaches the
   `/echo` route.
 - Only GET and POST routes can be registered.
 
 ## Requests
 
-Each handler receives a `const sc::rest_request &`:
+Each handler receives a `const sc::rest_server::request &`:
 
 | Field | What it holds |
 |---|---|
@@ -106,15 +108,16 @@ Each handler receives a `const sc::rest_request &`:
 | `parameters` | The route's `{name}` segments, decoded: `{"device": "100000002623"}` (see [Path parameters](#path-parameters); since 1.3.0) |
 | `query` | The query string as a JSON object of decoded strings: `{"one": "abc", "two": "5"}` |
 | `query_string` | The raw query string, without the `?`: `one=abc&two=5` |
-| `body` | The request body. Read only when the request has a `Content-Length` header; otherwise empty |
+| `body` | The request body, when the request has a `Content-Length` header or a chunked body (since 2.0.3); otherwise empty |
 | `json` | The body as JSON, when it is JSON (see below); otherwise `null` |
 | `content_type` | The request's `Content-Type` header, or empty |
 | `authorization` | The raw `Authorization` header, or empty |
-| `remote_address` | The client's IP address, e.g. `127.0.0.1` |
+| `remote_address` | The client's IP address, e.g. `127.0.0.1` (behind a trusted proxy, the client it served: see [Behind a proxy](#behind-a-proxy)) |
+| `peer_address` | The connection's own address: the proxy's, when there is one. Since 1.5.0 |
 | `claims` | For `bearer_` routes, the verified token's payload (`nlohmann::json`); `null` for other routes |
 
 ```cpp
-sc::rest_response whoami(const sc::rest_request &request) {
+sc::rest_server::response whoami(const sc::rest_server::request &request) {
     return {200, request.remote_address + " asked for " + request.path};
 }
 
@@ -129,10 +132,10 @@ A `{name}` segment in a route matches any one segment of the path, and the handl
 `/tel/gps` and `/tel/gps/{device}` are separate routes.
 
 ```cpp
-server.get("/tel/location/{lat}/{lng}", [](const sc::rest_request &request) {
+server.get("/tel/location/{lat}/{lng}", [](const sc::rest_server::request &request) {
     const auto lat = std::stod(request.parameters["lat"].get<std::string>());
     const auto lng = std::stod(request.parameters["lng"].get<std::string>());
-    return sc::rest_response{200, nlohmann::json{{"lat", lat}, {"lng", lng}}.dump(), sc::content_type::json};
+    return sc::rest_server::response{200, nlohmann::json{{"lat", lat}, {"lng", lng}}.dump(), sc::rest_server::content_type::json};
 });
 // curl http://127.0.0.1:8080/tel/location/-26.96/28.97  ->  {"lat":-26.96,"lng":28.97}
 ```
@@ -148,7 +151,7 @@ or ending in `[]`, becomes a list; a name without `=` has the value `""`.
 
 ```cpp
 // GET /search?q=red+shoes&page=2&tag=sale&tag=new
-sc::rest_response search(const sc::rest_request &request) {
+sc::rest_server::response search(const sc::rest_server::request &request) {
     const auto q = request.query.value("q", "");                  // "red shoes"
     const int page = std::stoi(request.query.value("page", "1"));  // 2
     const auto tags = request.query.value("tag", nlohmann::json::array()); // ["sale", "new"]
@@ -158,7 +161,7 @@ sc::rest_response search(const sc::rest_request &request) {
 server.get("/search", search);
 ```
 
-There are no path parameters; the route must match the path exactly.
+Path parameters are in `request.parameters` instead (see [Path parameters](#path-parameters)).
 
 ### JSON bodies
 
@@ -169,11 +172,11 @@ the text.
 
 ## Responses and content types
 
-A handler returns an `sc::rest_response{status, body, content_type}`. The status defaults to
-`200` and the content type to `sc::content_type::text`. The body is a `std::string` of bytes,
+A handler returns an `sc::rest_server::response{status, body, content_type}`. The status defaults to
+`200` and the content type to `sc::rest_server::content_type::text`. The body is a `std::string` of bytes,
 sent with its exact length, so binary bodies may contain zero bytes.
 
-| `sc::content_type` | `Content-Type` header |
+| `sc::rest_server::content_type` | `Content-Type` header |
 |---|---|
 | `text` (default) | `text/plain; charset=utf-8` |
 | `json` | `application/json` |
@@ -183,16 +186,16 @@ sent with its exact length, so binary bodies may contain zero bytes.
 Any other type can be given as a string:
 
 ```cpp
-sc::rest_response report(const sc::rest_request &) {
-    return {200, "name,kind\nsimply-cpp,library\n", sc::content_type::csv};
+sc::rest_server::response report(const sc::rest_server::request &) {
+    return {200, "name,kind\nsimply-cpp,library\n", sc::rest_server::content_type::csv};
 }
 
-sc::rest_response blob(const sc::rest_request &) {
-    return {200, std::string("a\0b\xff", 4), sc::content_type::binary};
+sc::rest_server::response blob(const sc::rest_server::request &) {
+    return {200, std::string("a\0b\xff", 4), sc::rest_server::content_type::binary};
 }
 
 // sc::file_get_contents() is in sc-core (#include <sc/core/sc.h>)
-sc::rest_response logo(const sc::rest_request &) {
+sc::rest_server::response logo(const sc::rest_server::request &) {
     static const auto svg = sc::file_get_contents("logo.svg"); // read once
     return {200, svg, "image/svg+xml"};
 }
@@ -202,8 +205,8 @@ server.get("/blob", blob);
 server.get("/logo.svg", logo);
 ```
 
-`sc::content_type_header(type)` returns the header string for a `content_type`, and
-`sc::content_type_headers` holds all four in the enum's order.
+`sc::rest_server::content_type_header(type)` returns the header string for a `content_type`, and
+`sc::rest_server::content_type_headers` holds all four in the enum's order.
 
 ## JSON in, JSON out
 
@@ -212,15 +215,15 @@ code through the target:
 
 ```cpp
 #include <nlohmann/json.hpp>
-#include <sc/rest-server/rest_server.h>
+#include <sc/rest-server/server.h>
 
-sc::rest_response add_item(const sc::rest_request &request) {
+sc::rest_server::response add_item(const sc::rest_server::request &request) {
     const auto &item = request.json; // null when the body isn't valid JSON
     if (!item.is_object() || !item.contains("name")) {
-        return {400, R"({"error":"name is required"})", sc::content_type::json};
+        return {400, R"({"error":"name is required"})", sc::rest_server::content_type::json};
     }
     const nlohmann::json created{{"created", item.at("name")}};
-    return {201, created.dump(), sc::content_type::json};
+    return {201, created.dump(), sc::rest_server::content_type::json};
 }
 
 server.post("/items", add_item);
@@ -233,7 +236,7 @@ curl -X POST -d '{}'             http://127.0.0.1:8080/items   # 400 {"error":"n
 
 ## Errors and status codes
 
-- Return any status from 100 to 599 in `rest_response::status`.
+- Return any status from 100 to 599 in `sc::rest_server::response::status`.
 - If a handler throws a `std::exception` (including a JSON parse error), the client gets
   `500` with the plain body `Internal Server Error`. Nothing else is reported, so log inside
   the handler if you need the details.
@@ -253,13 +256,13 @@ std::string login(const std::string_view username, const std::string_view passwo
     return {};
 }
 
-sc::rest_response account(const sc::rest_request &request) {
+sc::rest_server::response account(const sc::rest_server::request &request) {
     const auto user = request.claims.at("sub").get<std::string>();
     return {200, "Hello " + user};
 }
 
-sc::rest_response add_note(const sc::rest_request &request) {
-    return {201, request.claims.dump(), sc::content_type::json};
+sc::rest_server::response add_note(const sc::rest_server::request &request) {
+    return {201, request.claims.dump(), sc::rest_server::content_type::json};
 }
 
 server.configure_jwt({
@@ -274,7 +277,7 @@ server.bearer_post("/notes", add_note);
 
 ### Configuration
 
-| `sc::jwt_configuration` field | Default | Notes |
+| `sc::rest_server::jwt_configuration` field | Default | Notes |
 |---|---|---|
 | `secret` | (none) | HMAC-SHA256 signing key. Must not be empty |
 | `access_token_lifetime` | 15 minutes | Must be positive |
@@ -349,18 +352,18 @@ token.
 shutdown; tests and tools often run a client in the same process.
 
 ```cpp
-#include <sc/rest-server/rest_server.h>
+#include <sc/rest-server/server.h>
 
 #include <functional>
 #include <iostream>
 #include <thread>
 
-sc::rest_response health(const sc::rest_request &) {
+sc::rest_server::response health(const sc::rest_server::request &) {
     return {200, "ready"};
 }
 
 // Serves until stop(). run() blocks, so this runs on a thread of its own.
-void serve(sc::rest_server &server) {
+void serve(sc::rest_server::server &server) {
     try {
         server.run();
     } catch (const std::exception &error) {   // e.g. the port is already in use
@@ -369,7 +372,7 @@ void serve(sc::rest_server &server) {
 }
 
 int main() {
-    sc::rest_server server{{"127.0.0.1", 8080}};
+    sc::rest_server::server server{{"127.0.0.1", 8080}};
     server.get("/health", health);
 
     std::thread server_thread{serve, std::ref(server)};
@@ -395,7 +398,7 @@ int main() {
   error if it cannot bind (for example, the address is not local or the port is taken).
 - `stop()` is safe to call from any thread and does nothing if the server is not running.
   The destructor calls it too, but you still need to join your thread before the
-  `rest_server` is destroyed.
+  `server` is destroyed.
 
 The [demo](#the-demo) wraps stop-and-join in a small RAII guard so an exception on the main
 thread cannot leave a joinable `std::thread` behind.
@@ -433,7 +436,7 @@ GET  /hello          A greeting, as plain text
 ...
 ```
 
-Routes can document their parameters too (since 1.4.0), as a last argument, an `sc::rest_parameter`
+Routes can document their parameters too (since 1.4.0), as a last argument, an `sc::rest_server::parameter`
 each: `{name, description, required, type, example}`. A name like one of the path's `{segments}`
 describes that path parameter; any other is a query parameter. Swagger UI shows a field for each,
 filled in with the example, and the list at `/` shows them under the route:
@@ -442,7 +445,7 @@ filled in with the example, and the list at `/` shows them under the route:
 server.get("/loci/{device}", loci, "A device's positions, newest first", {
     {.name = "device", .description = "the VMS device", .example = "100000002955"},
     {.name = "before", .description = "up to this time (default now)", .example = "202610011500"},
-    {.name = "limit", .description = "how many (10; at most 1000)", .type = sc::rest_parameter_type::integer, .example = "10"},
+    {.name = "limit", .description = "how many (10; at most 1000)", .type = sc::rest_server::parameter_type::integer, .example = "10"},
 });
 ```
 
@@ -525,7 +528,7 @@ Apache's `ProxyPass` sends the header by default; nginx needs
 
 oatpp, underneath, writes its errors and warnings to stderr; since 1.3.2 not its info and debug
 messages, which it shows by default (such as `assignThreadToCpu ... error code - 22` in a container
-that doesn't let it pin threads). `sc::rest_server::log_level(sc::log_level::debug)` brings them back,
+that doesn't let it pin threads). `sc::rest_server::server::log_level(sc::log_level::debug)` brings them back,
 for every server in the process; `sc::log_level::error` keeps only errors. It can be called before or
 while a server runs.
 
@@ -559,10 +562,8 @@ means `127.0.0.1:18080`, and an invalid value is an error.
 
 - GET and POST only; no PUT, PATCH or DELETE routes.
 - Path parameters take whole segments (`/items/{id}`), not parts of one (`/items/{id}.json`).
-- Request headers other than `Authorization` and `Content-Type` (and `Content-Length`) are not
-  exposed, and
-  responses cannot set headers other than `Content-Type`.
-- Request bodies are read only when `Content-Length` is present (chunked uploads arrive empty).
+- Responses cannot set headers other than `Content-Type` (every request header is in
+  `request.headers`).
 - IPv4 listening only; plain HTTP (put TLS in a reverse proxy in front of it).
 - The OpenAPI document describes paths and descriptions only, not request or response schemas
   (except `/create_token`'s body); oatpp's own OpenAPI/Swagger extension is not used.
@@ -570,5 +571,5 @@ means `127.0.0.1:18080`, and an invalid value is an error.
 ## See also
 
 - [sc-rest-server reference](Reference-sc-rest-server)
-- [Networking](Networking): `sc::ip_endpoint` and the `sc::http::client` HTTP client
+- [Networking](Networking): `sc::ip_endpoint` (sc-net) and the `sc::http::client` HTTP client
 - [Configuration files](Configuration-Files): loading the listen address and JWT secret with `sc::config`

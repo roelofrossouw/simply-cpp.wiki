@@ -43,6 +43,9 @@
 
 **Reference**
 - [sc-core](Reference-sc-core)
+- [sc-geometry](Reference-sc-geometry)
+- [sc-net](Reference-sc-net)
+- [sc-http](Reference-sc-http)
 - [sc-db](Reference-sc-db)
 - [sc-redis](Reference-sc-redis)
 - [sc-cassandra](Reference-sc-cassandra)
