@@ -43,6 +43,7 @@ sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-cbor-dev       # sc-cbor: CBOR (RFC 8949)
 sudo apt -y install simply-cpp-firebase-dev   # sc-firebase: Google Firebase (Realtime Database)
 sudo apt -y install simply-cpp-qrencode-dev   # sc-qrencode: QR codes as SVG or PNG
+sudo apt -y install simply-cpp-vnc-snapshot-dev # sc-vnc-snapshot: a VNC screenshot as PNG
 sudo apt -y install simply-cpp-pgformat-dev   # sc-pgformat: PostgreSQL SQL formatting (pgFormatter)
 sudo apt -y install simply-cpp-sftp-dev       # sc-sftp: an SFTP client
 sudo apt -y install simply-cpp-smtp-dev       # sc-smtp: sending mail over SMTP
@@ -80,6 +81,7 @@ brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
 brew install simply-cpp-qrencode              # sc-qrencode
+brew install simply-cpp-vnc-snapshot          # sc-vnc-snapshot
 brew install simply-cpp-pdflite               # sc-pdflite: our own PDF writer
 brew install simply-cpp-litehtml              # sc-litehtml: HTML and CSS on any canvas
 brew install simply-cpp-html2pdf              # sc-html2pdf: HTML as pages of a PDF
@@ -200,6 +202,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-cbor | `sc-cbor` | `sc::sc-cbor` | `cbor.h` |
 | sc-firebase | `sc-firebase` | `sc::sc-firebase` | `firebase.h` |
 | sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `qrencode.h` |
+| sc-vnc-snapshot | `sc-vnc-snapshot` | `sc::sc-vnc-snapshot` | `vnc.h` |
 | sc-pgformat | `sc-pgformat` | `sc::sc-pgformat` | `pgformat.h` |
 | sc-sftp | `sc-sftp` | `sc::sc-sftp` | `sftp.h` |
 | sc-smtp | `sc-smtp` | `sc::sc-smtp` | `smtp.h` |

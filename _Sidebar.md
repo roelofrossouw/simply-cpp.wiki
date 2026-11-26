@@ -58,6 +58,7 @@
 - [sc-cbor](Reference-sc-cbor)
 - [sc-firebase](Reference-sc-firebase)
 - [sc-qrencode](Reference-sc-qrencode)
+- [sc-vnc-snapshot](Reference-sc-vnc-snapshot)
 - [sc-pgformat](Reference-sc-pgformat)
 - [sc-sftp](Reference-sc-sftp)
 - [sc-smtp](Reference-sc-smtp)

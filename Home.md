@@ -48,6 +48,7 @@ int main(int argc, char *argv[]) {
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
 | **sc-firebase** | Google Firebase for servers: a service account's access tokens and the Realtime Database | [Firebase](Firebase) | [sc-firebase](Reference-sc-firebase) |
 | **sc-qrencode** | QR codes from text or bytes, as SVG or PNG with no image library | [QR codes](QR-Codes) | [sc-qrencode](Reference-sc-qrencode) |
+| **sc-vnc-snapshot** | One screenshot of a VNC server (an iDRAC console, say) as PNG, and `sc-vnc-snapshot` | [sc-vnc-snapshot](Reference-sc-vnc-snapshot) | [sc-vnc-snapshot](Reference-sc-vnc-snapshot) |
 | **sc-pgformat** | PostgreSQL SQL and PL/pgSQL formatted as pgFormatter does it (a port, same output), and `pgformat` | [SQL formatting](SQL-Formatting) | [sc-pgformat](Reference-sc-pgformat) |
 | **sc-sftp** | An SFTP client on libssh2 with known_hosts checking, and sftp-tool | [SFTP](SFTP) | [sc-sftp](Reference-sc-sftp) |
 | **sc-smtp** | Sending mail over SMTP (libcurl: STARTTLS, TLS, AUTH), no sendmail | [Mail](Mail) | [sc-smtp](Reference-sc-smtp) |
