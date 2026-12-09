@@ -2,7 +2,7 @@
 
 The `sc` PHP extension (apt `simply-cpp-phplib`, [repo](https://github.com/roelofrossouw/simply-cpp-phplib))
 brings simply-cpp to PHP in the `SC` namespace. It's a thin wrapper: the work is done by the
-modules' shared libraries (sc-html2pdf, sc-pdflite, sc-office, sc-passkey, sc-bootstrap-email, sc-qrencode, sc-image, sc-core), which the package depends on.
+modules' shared libraries (sc-html2pdf, sc-pdflite, sc-office, sc-passkey, sc-bootstrap-email, sc-qrencode, sc-image (images and video), sc-core), which the package depends on.
 Apache-2.0; AGPL modules (sc-mupdf) stay out of it.
 
 Only need HTML to PDF? **[html2pdf-php](https://github.com/roelofrossouw/html2pdf-php)** is that part
@@ -322,6 +322,42 @@ SC\Passkey::credentialId($answerJson);                                    // whi
 - In the browser: `/usr/share/simply-cpp-passkey/sc-passkey.js` (installed with the extension),
   `scPasskey.create(options)` and `scPasskey.get(options)`, which give the answer to post back,
   also in browsers without `PublicKeyCredential.toJSON()`.
+
+## Dashcam videos tiled into one
+
+`SC\VideoTiler` (sc-phplib 1.31.0, sc-image's `sc::image::video_tiler`) puts several cameras' videos
+side by side in one MP4, lined up by when each was recorded, so what the front, rear and cabin
+cameras saw at the same moment plays together. The MP4 is H.264 without sound, its index in front, so
+a browser's `<video>` plays it while it downloads.
+
+```php
+$tiler = new SC\VideoTiler([
+    'fps'        => 15,         // 0 (default): the fastest input's, at most 30
+    'cell'       => [640, 360], // each camera's cell; default the largest input's shape, the grid at most 1920 wide
+    'columns'    => 2,          // 0 (default): as square as the cameras allow
+    'labels'     => true,       // camera name and time in each cell's corner
+    'skip_idle'  => true,       // skip moments no camera recorded (a parked vehicle)
+    'time_limit' => 1800,       // seconds for write(); default sc.time_limit (300), 0 for none
+]);
+foreach (glob("$dir/*_F.MP4") as $file) $tiler->add($file, 'Front');   // files of one camera share its cell
+foreach (glob("$dir/*_R.MP4") as $file) $tiler->add($file, 'Rear');
+$tiler->add("$dir/cabin.mp4", 'Cabin', '2026-12-09 10:30:00');
+$tiler->cameras();                // ['Front', 'Rear', 'Cabin']
+$tiler->start(); $tiler->end();   // '2026-12-09 10:30:00', '2026-12-09 10:41:12.400'
+$made = $tiler->write("$dir/trip.mp4");
+// ['width' => 1280, 'height' => 720, 'frames' => 10086, 'seconds' => 672.4, 'start' => ..., 'end' => ...]
+```
+
+A file's start time comes from its name (`20261209_103015_F.MP4`, `2026_1209_103015_001.MP4`,
+`NO20261209-103015-000123F.MP4`, `FILE261209-103015F.MP4`, ...), else from the MP4's own creation
+time, else `add()` throws and it must be given, as `'Y-m-d H:i:s'` (with `.v` milliseconds, or a `T`)
+or a Unix timestamp. Times are as the cameras wrote them, without a time zone: give the start times
+when the cameras' clocks differ. `SC\VideoTiler::startOf($file)` says what it would read, or null.
+
+A camera with no video at a moment shows black with "no video". Tiling takes about a quarter of the
+footage's length (three 1080p cameras at 30 fps), with PHP's own `max_execution_time` paused; give
+long footage a `time_limit` to match and tile outside a web request (a queue job, the command line).
+Past its limit `write()` throws and leaves no file.
 
 ## In your IDE
 
