@@ -1,6 +1,6 @@
 # Images (sc-image)
 
-sc-image is a small C++20 wrapper around OpenCV for loading, saving, displaying and preparing images, plus SVG-to-PNG rendering (SVG read by sc-graphics' [`sc::graphics::drawing`](Graphics#paths-drawings-and-svg) and drawn with OpenCV). Everything is in namespace `sc::image`. Its main type, `sc::image::picture`, loads a file, resizes, crops, rotates and straightens it, draws sc-geometry shapes ([Geometry](Geometry)) on it, finds shapes in it, and turns it into the float "blob" a neural network expects (and back). `sc::image::svg2png` renders an SVG string or file to PNG bytes, `sc::image::video` reads video files frame by frame, and `sc::image::quality` tells whether a camera's picture is fit to look at. sc-image is also the image layer that [sc-ai](AI) builds on.
+sc-image is a small C++20 wrapper around OpenCV for loading, saving, displaying and preparing images, plus SVG-to-PNG rendering (SVG read by sc-graphics' [`sc::graphics::drawing`](Graphics#paths-drawings-and-svg) and drawn with OpenCV). Everything is in namespace `sc::image`. Its main type, `sc::image::picture`, loads a file, resizes, crops, rotates and straightens it, draws sc-geometry shapes ([Geometry](Geometry)) on it, finds shapes in it, and turns it into the float "blob" a neural network expects (and back). `sc::image::svg2png` renders an SVG string or file to PNG bytes, `sc::image::video` reads video files frame by frame, `sc::image::video_writer` writes browser-playable MP4, `sc::image::video_tiler` tiles dashcams' videos into one by time, and `sc::image::quality` tells whether a camera's picture is fit to look at. sc-image is also the image layer that [sc-ai](AI) builds on.
 
 Full API: [Reference: sc-image](Reference-sc-image).
 
@@ -37,7 +37,7 @@ target_link_libraries(myapp PRIVATE sc::sc-image)        # or sc::sc-image-share
 
 Requirements: CMake 3.22+, a C++20 compiler.
 
-Include `<sc/image/image.h>` for everything, or `<sc/image/opencv.h>` (`sc::image::picture`), `<sc/image/svg2png.h>` (`sc::image::svg2png`), `<sc/image/video.h>` (`sc::image::video`) and `<sc/image/image_quality.h>` (`sc::image::quality`) separately.
+Include `<sc/image/image.h>` for everything, or `<sc/image/opencv.h>` (`sc::image::picture`), `<sc/image/svg2png.h>` (`sc::image::svg2png`), `<sc/image/video.h>` (`sc::image::video`), `<sc/image/video_writer.h>` (`sc::image::video_writer`), `<sc/image/video_tiler.h>` (`sc::image::video_tiler`) and `<sc/image/image_quality.h>` (`sc::image::quality`) separately.
 
 ## Loading, saving and displaying
 
@@ -206,6 +206,35 @@ rate doesn't divide it, and skips the frames between without decoding them.
 Damaged files make libjpeg, OpenCV and FFmpeg write warnings to stderr ("Corrupt JPEG data",
 "moov atom not found"). `sc::image::log_level(sc::log_level::error)` keeps them quiet; set it before
 opening the first video.
+
+## Writing video, and dashcams tiled into one
+
+`sc::image::video_writer` (`<sc/image/video_writer.h>`, since sc-image 7.2.0) writes pictures to an
+H.264 MP4 a browser plays as it downloads (its index in front, no sound):
+
+```cpp
+sc::image::video_writer out{"clip.mp4", {1280, 720}, 15};   // even width and height
+for (const auto &picture : pictures) out.write(picture);    // each exactly 1280x720
+out.close();                                                 // clip.mp4 appears now
+```
+
+`sc::image::video_tiler` (`<sc/image/video_tiler.h>`) tiles several cameras' videos into one, lined up
+by when each was recorded, each cell labelled with its camera and the time it shows:
+
+```cpp
+sc::image::video_tiler tiler;
+for (const auto &file : front_files) tiler.add(file, "Front");   // one cell per camera name
+for (const auto &file : rear_files) tiler.add(file, "Rear");
+tiler.add("cabin.mp4", "Cabin", start);                          // a start the name doesn't give
+const auto made = tiler.write("trip.mp4", [](auto done, auto total) {
+    std::cerr << done.count() * 100 / total.count() << "%\n";
+});
+```
+
+Start times come from the file names dashcams write (`20261209_103015_F.MP4` and the like), else the
+MP4's creation time, else they must be given. Moments when no camera recorded are skipped (`.skip_idle
+= false` keeps them as black); a camera without video at a moment shows "no video". See the
+[reference](Reference-sc-image#scimagevideo_tiler) for the options.
 
 ## Camera pictures' quality
 

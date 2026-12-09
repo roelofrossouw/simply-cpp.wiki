@@ -23,6 +23,8 @@ CMake: `find_package(sc-image CONFIG REQUIRED)`, target `sc::sc-image` (static) 
   - [Warping](#warping)
 - [Log level](#log-level)
 - [sc::image::video](#scimagevideo)
+- [sc::image::video_writer](#scimagevideo_writer)
+- [sc::image::video_tiler](#scimagevideo_tiler)
 - [sc::image::quality](#scimagequality)
 - [sc::image::svg2png](#scimagesvg2png)
 
@@ -33,6 +35,8 @@ CMake: `find_package(sc-image CONFIG REQUIRED)`, target `sc::sc-image` (static) 
 | `<sc/image/image.h>` | includes the headers below |
 | `<sc/image/opencv.h>` | `sc::image::picture`, `sc::image::log_level()` |
 | `<sc/image/video.h>` | `sc::image::video` (since 5.2.0) |
+| `<sc/image/video_writer.h>` | `sc::image::video_writer` (since 7.2.0) |
+| `<sc/image/video_tiler.h>` | `sc::image::video_tiler` (since 7.2.0) |
 | `<sc/image/image_quality.h>` | `sc::image::quality`, `sc::image::quality_limits` |
 | `<sc/image/svg2png.h>` | `sc::image::svg2png` |
 
@@ -352,6 +356,78 @@ The next frame, or nothing at the end. With `every`, a frame every so often: the
 sc::image::video clip{"dashcam.mp4"};
 while (const auto frame = clip.next(std::chrono::seconds(1)))   // a frame a second
     frame->picture.save("at-" + std::to_string(frame->time.count()) + "ms.jpg");
+```
+
+## sc::image::video_writer
+
+```cpp
+class video_writer;   // <sc/image/video_writer.h>
+```
+
+A video file written frame by frame: H.264 (High profile, 4:2:0) in MP4, no sound, with its index (the `moov` box) in front of its media data, so a browser's `<video>` plays it while it downloads. Encoded by OpenCV's FFmpeg backend with x264's default quality. Written to `<file>.partial.mp4` and renamed on `close()`. Since sc-image 7.2.0. Move-only.
+
+```cpp
+video_writer(const std::filesystem::path &file, size_i size, double fps);
+```
+Starts the file. The width and height must be even and above 0, fps above 0 (`std::invalid_argument`); `std::runtime_error` when OpenCV has no FFmpeg or FFmpeg no H.264 encoder.
+
+```cpp
+void write(const picture &frame);
+void close();
+```
+`write()` adds a frame of exactly `size()`, three-channel BGR or grey (`std::invalid_argument` for another size, `std::logic_error` after `close()`). `close()` moves the index to the front and puts the file in place; it throws `std::runtime_error` when that fails or no frames were written, and removes the partial file. The destructor closes a writer that wasn't, losing any error.
+
+```cpp
+[[nodiscard]] size_i size() const;
+[[nodiscard]] double fps() const;
+[[nodiscard]] std::size_t frames() const;
+static bool fast_start(const std::filesystem::path &file);
+```
+`frames()` counts those written. `fast_start()` moves any MP4 or MOV file's index in front, in place, as `ffmpeg -movflags +faststart` does: false when it already is (or a 32-bit offset would overflow), `std::runtime_error` for a file that isn't MP4.
+
+## sc::image::video_tiler
+
+```cpp
+class video_tiler;   // <sc/image/video_tiler.h>
+using time_point = std::chrono::sys_time<std::chrono::milliseconds>;
+struct options { double fps = 0; size_i cell{0, 0}; int columns = 0; bool labels = true; bool skip_idle = true; };
+struct result { size_i size; std::size_t frames; std::chrono::milliseconds length; time_point start, end; };
+```
+
+Several cameras' videos (a vehicle's dashcams) tiled into one video in a grid, lined up by when each was recorded, written by `video_writer` (H.264 MP4 for browsers, no sound). Files with the same camera name share a cell, one after the other. Each video is scaled to fit its cell and centred; each cell is labelled, on a darkened box, with the camera's name and the time of the frame it shows, or "no video" (a black cell) when the camera has none then. Since sc-image 7.2.0.
+
+- `fps`: 0 for the fastest input's, at most 30 (15 when none declares one).
+- `cell`: 0 x 0 for the largest input's shape with the grid at most 1920 pixels wide; rounded down to even sizes.
+- `columns`: 0 for a grid as square as the cameras allow (`ceil(sqrt(cameras))` across).
+- `labels`: the name and time in each cell's top left.
+- `skip_idle`: moments when no camera has video are skipped, not filled with black.
+
+```cpp
+video_tiler();
+explicit video_tiler(options settings);
+video_tiler &add(const std::filesystem::path &file, const std::string &camera = {}, std::optional<time_point> start = {});
+```
+Adds a file for `camera` (the file's stem when empty); cameras' cells follow the order they were first added, left to right, then down. The start time is `start`, else `start_of(file)`; `std::runtime_error` when there's none or the file isn't a video. `std::invalid_argument` from the constructor for a negative fps or columns, or a cell with only one of width and height.
+
+```cpp
+[[nodiscard]] std::vector<std::string> cameras() const;
+[[nodiscard]] time_point start() const;
+[[nodiscard]] time_point end() const;
+result write(const std::filesystem::path &file, const progress &report = {}) const;
+```
+The cameras, and the earliest start and latest end of the files (`std::logic_error` when none were added). `write()` makes the video; `report(done, total)` is called about every ten seconds of footage and at the end. `std::runtime_error` when writing fails, nothing left at `file`.
+
+```cpp
+static std::optional<time_point> start_of(const std::filesystem::path &file);
+static std::optional<time_point> start_in_name(const std::string &name);
+static std::optional<time_point> start_in_mp4(const std::filesystem::path &file);
+```
+When a video was recorded: a date and time in its file name (`20261209_103015`, `2026_1209_103015`, `NO20261209-103015-000123F`, `2026-12-09 10.30.15`, `20261209T103015`, `261209-103015`: digits not inside a longer number, a valid date), else the MP4's movie header creation time (0 means none), else nothing. Times are taken as written, without a time zone: give start times when cameras' clocks differ.
+
+```cpp
+sc::image::video_tiler tiler{{.fps = 15}};
+tiler.add("20261209_103000_F.mp4", "Front").add("20261209_103000_R.mp4", "Rear");
+const auto made = tiler.write("tiled.mp4");   // 1920x540, both cameras side by side
 ```
 
 ## sc::image::quality
