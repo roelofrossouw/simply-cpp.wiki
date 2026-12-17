@@ -65,6 +65,7 @@ int main(int argc, char *argv[]) {
 | **sc-pdflite** | Our own PDF writer: strict PDF 1.7, drawn as an `sc::graphics::canvas` (`sc::pdflite::writer`) or object by object, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-pdf2txt** | A PDF's text for language models: pages as markdown in reading order (headings, tables, anchors), OCR for pages without text, and `pdf2txt` (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-pdf2txt](Reference-sc-pdf2txt) |
+| **sc-doc-reader** | Document readers on a PostgreSQL work queue: workers that claim, yield and LISTEN, Ollama requests with recorded answers, OCR with a cache, dates and amounts, Prometheus figures and a systemd service loop (**AGPL-3.0**) | [Database](Database) | [sc-doc-reader](Reference-sc-doc-reader) |
 | **sc-litehtml** | HTML and CSS laid out by litehtml and drawn on any canvas (PDF, image, SVG); elements by CSS selector | [HTML to PDF](HTML-to-PDF) | [sc-litehtml](Reference-sc-litehtml) |
 | **sc-html2pdf** | HTML as pages of a PDF: headers, footers, page numbers, a table of contents, links and bookmarks | [HTML to PDF](HTML-to-PDF) | [sc-html2pdf](Reference-sc-html2pdf) |
 | **sc-phplib** | The `sc` PHP extension: `SC\Html2Pdf`, `SC\Pdf`, `SC\Excel`, `SC\Passkey`, `SC\svg_to_png()`, base64, on the modules' shared libraries | [PHP](PHP) | |

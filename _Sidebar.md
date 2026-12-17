@@ -72,6 +72,7 @@
 - [sc-teltonika](Reference-sc-teltonika)
 - [sc-mupdf](Reference-sc-mupdf)
 - [sc-pdf2txt](Reference-sc-pdf2txt)
+- [sc-doc-reader](Reference-sc-doc-reader)
 - [sc-pdflite](Reference-sc-pdflite)
 - [sc-litehtml](Reference-sc-litehtml)
 - [sc-html2pdf](Reference-sc-html2pdf)
