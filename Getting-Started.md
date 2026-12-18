@@ -218,6 +218,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-doc-classifier | `sc-doc-classifier` | `sc::sc-doc-classifier` | `identity.h` |
 | sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `server.h` |
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `teltonika.h`, `command.h` |
+| sc-tracker | `sc-tracker` | `sc::sc-tracker` | `tracker.h` (`listener.h`, `stats.h`, `commands.h`, `service.h`) |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
 | sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |
 | sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |
