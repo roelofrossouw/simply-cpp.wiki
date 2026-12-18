@@ -49,7 +49,7 @@ sudo apt -y install simply-cpp-pgformat-dev   # sc-pgformat: PostgreSQL SQL form
 sudo apt -y install simply-cpp-sftp-dev       # sc-sftp: an SFTP client
 sudo apt -y install simply-cpp-smtp-dev       # sc-smtp: sending mail over SMTP
 sudo apt -y install simply-cpp-s3-dev         # sc-s3: AWS S3 and S3-compatible storage
-sudo apt -y install simply-cpp-barcode-dev    # sc-barcode: reading barcodes (PDF417)
+sudo apt -y install simply-cpp-barcode-dev    # sc-barcode: reading barcodes (QR, PDF417, ...)
 sudo apt -y install simply-cpp-passkey-dev    # sc-passkey: passkeys (WebAuthn), OpenSSL
 sudo apt -y install simply-cpp-graphics-dev   # sc-graphics: canvas, text, SVG
 sudo apt -y install simply-cpp-image-dev      # sc-image: OpenCV

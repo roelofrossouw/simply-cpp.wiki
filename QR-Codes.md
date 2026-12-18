@@ -129,7 +129,14 @@ The `sc` PHP extension has it as `SC\QrCode` (since sc-phplib 1.15.0): see [PHP]
 ## Reading codes
 
 Reading QR codes from photos or scans isn't part of this module, so it stays light: that needs an
-image library. A separate module for it (sc-qrdecode) is planned.
+image library. [sc-barcode](Barcodes#reading-qr-codes-and-the-other-formats) reads them (zxing-cpp,
+OpenCV), with the other common formats:
+
+```cpp
+const auto png = code.png(4);
+for (const auto &found: sc::barcode::reader{{sc::barcode::format::qr_code}}.read(sc::barcode::encoded{png}))
+    assert(found.text == "https://example.com/invoice/123");
+```
 
 ## The demo
 
