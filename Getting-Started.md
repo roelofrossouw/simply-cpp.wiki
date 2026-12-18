@@ -36,7 +36,8 @@ sudo apt -y install simply-cpp-redis-dev      # sc-redis
 sudo apt -y install simply-cpp-cassandra-dev  # sc-cassandra
 sudo apt -y install simply-cpp-tcp-dev        # sc-tcp
 sudo apt -y install simply-cpp-kafka-dev      # sc-kafka
-sudo apt -y install simply-cpp-web-dev        # sc-web: XML (HTML and CSS to follow)
+sudo apt -y install simply-cpp-xml-dev        # sc-xml: XML through ranges (libxml2)
+sudo apt -y install simply-cpp-web-dev        # sc-web: XML as JSON, Markdown, HTML entities
 sudo apt -y install simply-cpp-archive-dev    # sc-archive: ZIP, tar; gzip, bzip2, xz, zstd
 sudo apt -y install simply-cpp-office-dev     # sc-office: Word pictures, Excel cells
 sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
@@ -76,7 +77,8 @@ brew install simply-cpp-geometry              # sc-geometry
 brew install simply-cpp-net                   # sc-net
 brew install simply-cpp-http                  # sc-http (libcurl comes with macOS)
 brew install simply-cpp-db                    # sc-db
-brew install simply-cpp-web                   # sc-web (libxml2 comes with macOS)
+brew install simply-cpp-xml                   # sc-xml (libxml2 comes with macOS)
+brew install simply-cpp-web                   # sc-web
 brew install simply-cpp-graphics              # sc-graphics
 brew install simply-cpp-image                 # sc-image
 brew install simply-cpp-ai                    # sc-ai
@@ -195,7 +197,8 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-cassandra | `sc-cassandra` | `sc::sc-cassandra` | `cassandra.h` |
 | sc-tcp | `sc-tcp` | `sc::sc-tcp` | `tcp.h` (`server.h`, `client.h` ...) |
 | sc-kafka | `sc-kafka` | `sc::sc-kafka` | `kafka.h` |
-| sc-web | `sc-web` | `sc::sc-web` | `xml.h` |
+| sc-xml | `sc-xml` | `sc::sc-xml` | `xml.h` (includes `style.h`) |
+| sc-web | `sc-web` | `sc::sc-web` | `xml_json.h`, `markdown.h`, `html_entities.h` ... |
 | sc-archive | `sc-archive` | `sc::sc-archive` | `archive.h`, `codec_gzip.h` ... |
 | sc-office | `sc-office` | `sc::sc-office` | `office.h` (includes `excel.h`) |
 | sc-mime | `sc-mime` | `sc::sc-mime` | `mime.h` |

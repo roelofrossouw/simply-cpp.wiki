@@ -4,7 +4,7 @@ sc-office reads Office documents: the pictures in a Word document (`.docx`), and
 workbook's cells (`.xlsx`), which it writes too, as it reads and writes CSV files (since 1.10.1) with
 the same access to their values. Office files are ZIP archives of XML (Office Open
 XML), read and written with
-[sc-archive](Archive) and [sc-web](Web).
+[sc-archive](Archive) and [sc-xml](XML).
 
 Full API: [Reference: sc-office](Reference-sc-office).
 
@@ -16,7 +16,7 @@ On Ubuntu, with the simply-cpp apt source set up (see [Getting started](Getting-
 sudo apt install simply-cpp-office-dev
 ```
 
-It pulls in sc-core, sc-archive and sc-web. On macOS build it from source.
+It pulls in sc-core, sc-archive and sc-xml. On macOS build it from source.
 
 ```cmake
 find_package(sc-office CONFIG REQUIRED)

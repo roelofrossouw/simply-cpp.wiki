@@ -42,7 +42,8 @@ int main(int argc, char *argv[]) {
 | **sc-cassandra** | Cassandra (CQL) client: the native protocol, no driver | [Cassandra](Cassandra) | [sc-cassandra](Reference-sc-cassandra) |
 | **sc-tcp** | TCP servers and clients for many long-lived connections (devices, trackers): epoll/kqueue and a few worker threads | [TCP](TCP) | [sc-tcp](Reference-sc-tcp) |
 | **sc-kafka** | Kafka consumer | [Kafka](Kafka) | [sc-kafka](Reference-sc-kafka) |
-| **sc-web** | Web document formats through STL-style ranges: XML on libxml2 (HTML and CSS to follow); sc-graphics reads SVG with it | [Web formats](Web) | [sc-web](Reference-sc-web) |
+| **sc-xml** | XML through STL-style ranges on libxml2, and style attributes' CSS declarations; sc-graphics reads SVG with it, sc-office Word and Excel files | [XML](XML) | [sc-xml](Reference-sc-xml) |
+| **sc-web** | Web text formats: XML as JSON and back, PHP serialize() as JSON, Markdown as HTML, HTML entities | [Web formats](Web) | [sc-web](Reference-sc-web) |
 | **sc-archive** | Archives (ZIP, tar) and stream compression (gzip, deflate, bzip2, xz, zstd): formats and codecs as two families of classes | [Archives and compression](Archive) | [sc-archive](Reference-sc-archive) |
 | **sc-office** | Office documents: the pictures in a Word document, an Excel workbook's cells (read and written) | [Office documents](Office) | [sc-office](Reference-sc-office) |
 | **sc-mime** | Mail messages (MIME) on GMime: addresses, body text in UTF-8, attachments | [Mail](Mail) | [sc-mime](Reference-sc-mime) |
