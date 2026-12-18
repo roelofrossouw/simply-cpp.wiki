@@ -64,6 +64,7 @@ int main(int argc, char *argv[]) {
 | **sc-rest-server** | REST server with JSON and JWT bearer authentication, on oatpp | [REST server](REST-Server) | [sc-rest-server](Reference-sc-rest-server) |
 | **sc-teltonika** | Parser and encoder for Teltonika AVL codecs | [Teltonika](Teltonika) | [sc-teltonika](Reference-sc-teltonika) |
 | **sc-tracker** | The base of GPS tracker listeners: TCP devices to Kafka through a brand's protocol plug-in (decode, ack, commands), commands from Redis and probes, figures, REST, systemd | [GPS tracker listeners](Trackers) | [sc-tracker](Reference-sc-tracker) |
+| **sc-poller** | The base of poll-and-publish services: rounds on a schedule, retries and back-off, sessions, device state, JSON APIs with a request budget, Kafka, figures, REST, systemd | [Pollers](Pollers) | [sc-poller](Reference-sc-poller) |
 | **sc-pdflite** | Our own PDF writer: strict PDF 1.7, drawn as an `sc::graphics::canvas` (`sc::pdflite::writer`) or object by object, embedded and built-in fonts, pictures, passwords, on zlib, FreeType and OpenSSL | [PDF lite](PDF-Lite) | [sc-pdflite](Reference-sc-pdflite) |
 | **sc-mupdf** | PDFs read (text with positions and fonts, page images) and written, on MuPDF (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-mupdf](Reference-sc-mupdf) |
 | **sc-pdf2txt** | A PDF's text for language models: pages as markdown in reading order (headings, tables, anchors), OCR for pages without text, and `pdf2txt` (**AGPL-3.0**) | [MuPDF](MuPDF) | [sc-pdf2txt](Reference-sc-pdf2txt) |

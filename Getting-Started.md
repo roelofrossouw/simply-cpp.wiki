@@ -219,6 +219,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-rest-server | `sc-rest-server` | `sc::sc-rest-server` | `server.h` |
 | sc-teltonika | `sc-teltonika` | `sc::sc-teltonika` | `teltonika.h`, `command.h` |
 | sc-tracker | `sc-tracker` | `sc::sc-tracker` | `tracker.h` (`listener.h`, `stats.h`, `commands.h`, `service.h`) |
+| sc-poller | `sc-poller` | `sc::sc-poller` | `poller.h` (`runner.h`, `state.h`, `http.h`, `output.h`, `kafka.h`, `figures.h`, `program.h`) |
 | sc-mupdf | `sc-mupdf` | `sc::sc-mupdf` | `mupdf.h`, `mupdf_writer.h` |
 | sc-pdf2txt | `sc-pdf2txt` | `sc::sc-pdf2txt` | `pdf2txt.h` |
 | sc-pdflite | `sc-pdflite` | `sc::sc-pdflite` | `pdflite.h` |
