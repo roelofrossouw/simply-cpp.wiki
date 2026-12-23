@@ -25,6 +25,7 @@
 - [QR codes](QR-Codes)
 - [Barcodes](Barcodes)
 - [SQL formatting](SQL-Formatting)
+- [Syntax trees](Syntax-Trees)
 - [SFTP](SFTP)
 - [Mail](Mail)
 - [S3](S3)

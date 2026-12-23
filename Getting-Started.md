@@ -44,6 +44,7 @@ sudo apt -y install simply-cpp-mime-dev       # sc-mime: mail messages (GMime)
 sudo apt -y install simply-cpp-cbor-dev       # sc-cbor: CBOR (RFC 8949)
 sudo apt -y install simply-cpp-firebase-dev   # sc-firebase: Google Firebase (Realtime Database)
 sudo apt -y install simply-cpp-qrencode-dev   # sc-qrencode: QR codes as SVG or PNG
+sudo apt -y install simply-cpp-treesitter-dev # sc-treesitter: syntax trees of source code (PHP)
 sudo apt -y install simply-cpp-vnc-snapshot-dev # sc-vnc-snapshot: a VNC screenshot as PNG
 sudo apt -y install simply-cpp-pgformat-dev   # sc-pgformat: PostgreSQL SQL formatting (pgFormatter)
 sudo apt -y install simply-cpp-sftp-dev       # sc-sftp: an SFTP client
@@ -205,6 +206,7 @@ target_link_libraries(myapp PRIVATE sc::sc-db sc::sc-rest-server)
 | sc-cbor | `sc-cbor` | `sc::sc-cbor` | `cbor.h` |
 | sc-firebase | `sc-firebase` | `sc::sc-firebase` | `firebase.h` |
 | sc-qrencode | `sc-qrencode` | `sc::sc-qrencode` | `qrencode.h` |
+| sc-treesitter | `sc-treesitter` | `sc::sc-treesitter` | `treesitter.h` |
 | sc-vnc-snapshot | `sc-vnc-snapshot` | `sc::sc-vnc-snapshot` | `vnc.h` |
 | sc-pgformat | `sc-pgformat` | `sc::sc-pgformat` | `pgformat.h` |
 | sc-sftp | `sc-sftp` | `sc::sc-sftp` | `sftp.h` |
